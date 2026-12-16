@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-subpath/
+coverage/
+.vitest/
+playwright-report/
+test-results/
+*.tsbuildinfo
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+# Données locales et sources privées : ne jamais les placer dans public/.
+saves/
+private/
