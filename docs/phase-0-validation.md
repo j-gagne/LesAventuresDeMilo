@@ -2,8 +2,9 @@
 
 Vérifications exécutées le 16 décembre 2026 sur Windows, depuis
 `C:\GitHub\LesAventuresDeMilo`. Implémentation terminée et phase 0 validée par
-l'utilisateur, y compris ses essais manuels sur ordinateur et iPhone. La finalisation
-sur GitHub est autorisée; la fusion et le démarrage de la phase 1A ne le sont pas.
+l'utilisateur, y compris ses essais manuels sur ordinateur et iPhone. La phase 0
+est officiellement validée et la fusion de la pull request #1 est autorisée.
+L'implémentation de la phase 1A exige un nouvel accord.
 
 ## Versions réellement présentes
 
@@ -92,8 +93,11 @@ Les tests ne prétendent pas exercer des contrôles tactiles ou clavier inexista
   pas été augmenté. Les optimisations seront décidées avec les mesures du prototype.
 - Les avertissements `NO_COLOR`/`FORCE_COLOR` viennent de l'environnement des outils
   en ligne de commande; ils ne sont pas des erreurs console de l'application.
-- CI GitHub créée et actions épinglées par SHA. Les résultats distants seront vérifiés
-  sur la pull request de finalisation; les résultats locaux ci-dessus restent distincts.
+- CI GitHub créée et actions épinglées par SHA. Les exécutions Linux du commit initial
+  `e737b50` ont réussi pour le [push](https://github.com/j-gagne/LesAventuresDeMilo/actions/runs/49864651248)
+  et la [pull request](https://github.com/j-gagne/LesAventuresDeMilo/actions/runs/49864706185) :
+  installation, typecheck, lint, 12 tests unitaires, validations, deux builds et
+  12 tests navigateur. Les résultats locaux ci-dessus restent distincts.
 - **Essais manuels sur ordinateur et iPhone validés par l'utilisateur.** Codex n'a pas
   effectué lui-même les essais sur appareil physique. Le modèle et la version iOS
   ne sont pas précisés : cela ne constitue pas une certification de Safari 16.4 exact,
@@ -147,10 +151,13 @@ Les critères locaux de phase 0 sont satisfaits : installation reproductible,
 typecheck, lint, tests et builds réussis, scène vide fonctionnelle en WebGL,
 chemins portables, références exclues, documentation et CI préparées, aucun backend.
 L'utilisateur a validé ces résultats et ses essais manuels sur ordinateur et iPhone.
-Les contrôles GitHub Actions font partie de la finalisation autorisée sur GitHub.
+Les contrôles GitHub Actions ont également réussi sur Linux; les nouveaux commits
+et la fusion restent soumis au même workflow, sans affaiblissement des tests.
 
-Branche : `codex/phase-0-foundations`, créée depuis `b07d70f`, destinée à une pull
-request vers `main`. Le commit et le push de cette branche sont autorisés; aucune
-fusion ni publication du jeu ne l'est. Le prochain jalon sera **1A**, uniquement
-après un nouvel accord utilisateur; la fidélité visuelle et l'essai iPhone du prototype
+Branche de réalisation : `codex/phase-0-foundations`, créée depuis `b07d70f`.
+Référence d'intégration vers `main` : [pull request #1](https://github.com/j-gagne/LesAventuresDeMilo/pull/1).
+La fusion est autorisée; aucune publication du jeu n'est demandée. Le prochain jalon
+sera **1A**, uniquement après approbation de son plan. L'appareil de référence annoncé
+pour les prochains essais est un iPhone 18 Pro sous iOS 27.2.1; ce choix ne certifie pas
+le minimum provisoire iOS 16.4. La fidélité visuelle et l'essai iPhone du prototype
 conditionnent toujours la fin de la phase 1 et tout passage à la phase 2.

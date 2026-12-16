@@ -4,6 +4,9 @@ Jeu éducatif solo en français, destiné en priorité à l'iPhone en paysage.
 La phase 0 fournit uniquement une scène WebGL vide et les outils de développement.
 L'écran affiché est un témoin technique provisoire, pas une proposition artistique.
 
+**Phase 0 officiellement validée**, avec essais manuels sur ordinateur et iPhone
+confirmés par l'utilisateur. La phase 1A n'est pas commencée.
+
 ## Prérequis et installation
 
 - Node.js **24.21.0**, npm **12.1.0** : installations globales conservées.

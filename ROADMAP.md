@@ -1,6 +1,11 @@
 # Roadmap — développement par jalons
 Ne pas lancer plusieurs phases sans validation. Chaque phase : plan court, implémentation limitée, tests, démonstration, rapport des limites, validation utilisateur. Les phases suivantes sont des objectifs, pas des délais promis.
 
+**Statut : phase 0 terminée et officiellement validée par l'utilisateur**, y compris
+les essais manuels sur ordinateur et iPhone. Référence d'intégration :
+[pull request #1](https://github.com/j-gagne/LesAventuresDeMilo/pull/1).
+La phase 1A est en préparation de plan seulement; son implémentation exige un nouvel accord.
+
 | Phase | Livrable | Critères d'acceptation |
 |---|---|---|
 | 0 Fondations | Repo indépendant, Phaser/TS/Vite, scripts, CI, docs | Install/build/typecheck/tests réussis; scène vide démarre; aucun backend |

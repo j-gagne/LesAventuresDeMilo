@@ -97,7 +97,10 @@ Voir le README pour les commandes; aucune PWA ni publication n'est nécessaire.
 La CI utilise Node 24.21.0, npm 12.1.0, `npm ci`, typecheck, lint, tests unitaires,
 validation du manifeste, deux builds, contrôle de distribution et Chromium/WebKit.
 Les actions GitHub sont épinglées par SHA et les permissions limitées à la lecture.
-Le workflow ne déploie rien. Son exécution distante dépend d'un push ultérieurement autorisé.
+Le workflow ne déploie rien. Les exécutions Linux de la
+[pull request #1](https://github.com/j-gagne/LesAventuresDeMilo/actions/runs/49864706185)
+et du [push initial](https://github.com/j-gagne/LesAventuresDeMilo/actions/runs/49864651248)
+ont réussi. Les résultats de chaque commit restent consultables dans GitHub Actions.
 
 Les vérifications automatisées WebKit sur Windows ne testent ni Safari 16.4 exact,
 ni les encoches réelles, ni les contraintes mémoire, thermiques et tactiles d'un iPhone.
