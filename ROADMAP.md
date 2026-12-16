@@ -19,3 +19,22 @@ Phase 0 seulement : proposer structure, vérifier versions, créer squelette, sc
 
 ## Hors périmètre initial
 Export/import, cloud, comptes, multijoueur, App Store natif, IA runtime, autres villages, contenu exhaustif. Préserver extensibilité sans développer ces fonctionnalités. Pas de modification de Milo Apprend.
+
+## Découpage approuvé de la phase 1
+
+La phase 0 reste limitée aux fondations. La fidélité aux maquettes officielles est
+une exigence majeure et un critère d'acceptation de la phase 1.
+
+| Sous-phase | Livrable |
+|---|---|
+| 1A | Déplacements, caméra, collisions et contrôles tactiles avec des ressources temporaires explicitement identifiées |
+| 1B | Création et préparation de véritables ressources cohérentes avec la direction artistique; choix des outils et de la répartition de production avec l'utilisateur |
+| 1C | Intégration dans une petite zone représentative du Village des Érables, visant la qualité visuelle des références |
+| 1D | Validation visuelle, ergonomique et technique sur un véritable iPhone |
+
+Les ressources temporaires ne deviennent pas définitives. Les dimensions des sprites,
+des tuiles et la résolution interne ne sont pas figées avant le prototype graphique.
+Tiled ou un autre éditeur sera évalué si cela facilite les villages détaillés et évolutifs.
+Les essais iPhone sont possibles dès la phase 1 via le réseau local, sans attendre la PWA.
+**Aucun passage à la phase 2 sans validation utilisateur de la qualité visuelle et de
+l'expérience de jeu sur iPhone réel.**

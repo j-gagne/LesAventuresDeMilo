@@ -1,0 +1,56 @@
+name: Phase 0 - Qualité
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Préparer Node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Préparer npm uniquement sur le runner éphémère
+        run: npm install --global npm@12.1.0
+      - name: Installer depuis le lockfile
+        run: npm ci
+      - name: Vérifier TypeScript
+        run: npm run typecheck
+      - name: Vérifier le lint
+        run: npm run lint
+      - name: Exécuter les tests unitaires
+        run: npm test
+      - name: Valider les ressources déclarées
+        run: npm run validate:content
+      - name: Construire le site portable
+        run: npm run build
+      - name: Construire sous un chemin imbriqué
+        run: npm run build:test-path
+      - name: Vérifier le contenu distribué
+        run: npm run validate:dist
+      - name: Installer les navigateurs du runner
+        run: npx --no-install playwright install --with-deps chromium webkit
+      - name: Tester les builds dans les navigateurs
+        run: npm run test:e2e
+      - name: Conserver les diagnostics en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: playwright-diagnostics
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
