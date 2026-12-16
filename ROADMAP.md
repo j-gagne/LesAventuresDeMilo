@@ -1,0 +1,21 @@
+# Roadmap — développement par jalons
+Ne pas lancer plusieurs phases sans validation. Chaque phase : plan court, implémentation limitée, tests, démonstration, rapport des limites, validation utilisateur. Les phases suivantes sont des objectifs, pas des délais promis.
+
+| Phase | Livrable | Critères d'acceptation |
+|---|---|---|
+| 0 Fondations | Repo indépendant, Phaser/TS/Vite, scripts, CI, docs | Install/build/typecheck/tests réussis; scène vide démarre; aucun backend |
+| 1 Prototype visuel | Petite zone Érables, Milo, caméra, joystick, tap-to-move, clavier, collisions | Rendu cohérent avec concepts; déplacements fluides, diagonales normalisées, obstacles contournés; UI safe-area; validation iPhone réelle avant suite |
+| 2 Monde interactif | Coffre, arbre, NPC, porte, intérieur | Interactions à portée, tap approche, joystick annule, profondeur correcte, transitions fiables |
+| 3 Inventaire | Ressources, outils, pièces, magasin, vêtements | Piles correctes, achats atomiques, outil contextuel, persistance, aucun doublon |
+| 4 Maison | Grille mobilier, rangement, construction | Placement valide, rotation applicable, inventaire cohérent, accès porte, restauration après reload |
+| 5 Missions | Carnet, dialogues, récompenses, pont | Progression persistante, choix cadeau, monde transformé, pas de récompense double |
+| 6 Éducation | Lecture source commune, maths, audio, parent | Fallback offline, essais illimités, aide, résultats locaux, difficulté indépendante; tests de contenu |
+| 7 Érables V1 | Missions du chapitre, 5 compagnons, pêche et soccer, économie | Parcours complet jusqu'à gare, exploration libre, aucune mécanique punitive |
+| 8 Finition | Jour/nuit, météo, musique, PWA, performance | Tests iPhone, reprise fiable, offline après cache, audio contrôlable, lisibilité |
+| 9 Flocons | Nouveau village, chalet, luge, neige | Voyage aller-retour, progression conservée, nouvelle mécanique; validation avant autres villages |
+
+## Premier jalon concret
+Phase 0 seulement : proposer structure, vérifier versions, créer squelette, scripts npm dev/build/test/typecheck/lint, test minimal et workflow CI. Ne pas produire tous les assets, quêtes ou menus. Phase 1 après accord : une zone représentative avec quelques arbres, chemin, maison et obstacles; sprites temporaires clairement identifiés si assets finaux indisponibles. Faire une passe artistique avant validation, pas de centaines d'assets. Tester tactile sur iPhone (joystick + action simultanés, rotation, interruptions, safe areas), tap et clavier. L'utilisateur décide si rendu et contrôles conviennent.
+
+## Hors périmètre initial
+Export/import, cloud, comptes, multijoueur, App Store natif, IA runtime, autres villages, contenu exhaustif. Préserver extensibilité sans développer ces fonctionnalités. Pas de modification de Milo Apprend.
