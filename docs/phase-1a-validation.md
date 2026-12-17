@@ -52,7 +52,7 @@ pas la validation physique de Safari et de l'ergonomie.
 |---|---|
 | `npm run typecheck` | Succès des deux configurations strictes |
 | `npm run lint` | Succès, zéro avertissement autorisé |
-| `npm test` | **52 tests réussis**, 4 fichiers, 809 ms lors du dernier relevé |
+| `npm test` | **52 tests réussis**, 4 fichiers, 887 ms lors du dernier relevé |
 | `npm run validate:content` | Succès, manifeste vide valide, provenance des dessins en code documentée |
 | `npm run build` | Succès, base relative `./` |
 | `npm run build:test-path` | Succès, base `/LesAventuresDeMilo/` |
@@ -98,11 +98,16 @@ ci-dessus et ne doit pas être attribuée à l'émulation WebKit.
 - Les premières exécutions GitHub Actions ont échoué sur des déplacements dans
   les navigateurs Linux. Les traces Chromium montrent des images espacées
   d'environ 500 ms, susceptibles de déclencher l'arrêt de sécurité à 250 ms.
-  La CI exécute désormais les navigateurs un à la fois, sous Xvfb, avec ANGLE
-  OpenGL/Mesa pour Chromium. Aucun scénario, délai d'assertion, seuil du jeu ou
-  contrôle d'erreur n'est assoupli; les échecs conservent aussi le nom du moteur
-  graphique, l'état du jeu et les mesures disponibles dans leurs pièces jointes.
-  Cette configuration du runner ne change pas le build livré à l'iPhone.
+  Les formes temporaires utilisent désormais les triangles classiques de Phaser
+  (`render.sdfShapes: false`), moins coûteux que le SDF activé par défaut en 4.3
+  dans l'essai WebGL logiciel local. La CI exécute les navigateurs standard sans
+  interface un à la fois. Un essai de forçage OpenGL sous Xvfb n'offrait pas de
+  contexte WebGL Chromium sur ce runner et a été retiré.
+  Aucun scénario, délai d'assertion, seuil du jeu ou contrôle d'erreur n'est
+  assoupli. Après cinq échecs, le job échoue sans poursuivre les scénarios restants;
+  une exécution réussie exige toujours les 92 scénarios. Les échecs conservent
+  aussi le moteur graphique, l'état du jeu et les mesures disponibles en pièces
+  jointes. Les règles de déplacement et la protection Safari restent inchangées.
   Référence : [exécution Playwright en CI](https://playwright.dev/docs/ci).
 - Le nettoyage HMR était enregistré deux fois dans le même module : le second
   remplaçait le premier. Il est maintenant regroupé. Les contrôles se détachent
@@ -117,8 +122,8 @@ ci-dessus et ne doit pas être attribuée à l'émulation WebKit.
   une nouvelle commande : les reprises sans changement d'état sont désormais
   ignorées, avec test de régression. Le seuil d'interruption n'a pas été augmenté
   et aucun test n'a été désactivé. Un blocage volontaire de 350 ms est aussi testé.
-- Vite conserve son avertissement de bloc JavaScript volumineux : **1 574,37 kB
-  minifié / 421,67 kB gzip** à la racine, principalement Phaser. Aucun seuil augmenté.
+- Vite conserve son avertissement de bloc JavaScript volumineux : **1 574,40 kB
+  minifié / 421,69 kB gzip** à la racine, principalement Phaser. Aucun seuil augmenté.
 - La navigation est bornée à une grille statique de rectangles. Pas d'obstacles
   mobiles, polygones, interactions ou importeur Tiled. Résolution et passages seront
   réévalués sur les vrais villages; les dimensions actuelles restent provisoires.

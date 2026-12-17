@@ -12,6 +12,9 @@ export function createGame(
     parent,
     backgroundColor: '#20352d',
     banner: false,
+    // Les formes temporaires utilisent les triangles classiques : le SDF activé
+    // par défaut en Phaser 4.3 coûte trop cher au rendu WebGL logiciel de la CI.
+    render: { sdfShapes: false },
     audio: { noAudio: true },
     input: { mouse: false, touch: false, keyboard: false },
     // Valeur technique provisoire : aucun format de sprite, tuile ou zoom n'est fixé.
