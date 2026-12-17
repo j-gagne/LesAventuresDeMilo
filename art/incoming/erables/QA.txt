@@ -1,0 +1,2 @@
+128 compatible base-tile edges compared; max RGB channel difference: 0/255. All tiles/decor 32x32. No Phaser or device testing performed.
+All 21 tiles, including variations: 234 compatible oriented edge comparisons; max RGB channel difference 0.

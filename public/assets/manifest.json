@@ -2,6 +2,17 @@
   "schemaVersion": 1,
   "assets": [
     { "id": "milo.base", "path": "characters/milo/milo-spritesheet.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/source/milo, marche v2 fournie dans milo-animations-v2.zip" },
-    { "id": "milo.idle", "path": "characters/milo/milo-idle-original.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/incoming/milo, planche originale pour les poses d’attente" }
+    { "id": "milo.idle", "path": "characters/milo/milo-idle-original.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/incoming/milo, planche originale pour les poses d’attente" },
+    { "id": "erables.terrain", "path": "erables/terrain-atlas.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/incoming/erables/README.md" },
+    { "id": "erables.maple.autumn", "path": "erables/objects/maple.autumn.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/incoming/erables/README.md" },
+    { "id": "erables.cottage.green", "path": "erables/objects/cottage.green.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/incoming/erables/README.md" },
+    { "id": "erables.flowers.white", "path": "erables/decor/flowers.white.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/incoming/erables/README.md" },
+    { "id": "erables.flowers.yellow", "path": "erables/decor/flowers.yellow.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/incoming/erables/README.md" },
+    { "id": "erables.grass.tuft.01", "path": "erables/decor/grass.tuft.01.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/incoming/erables/README.md" },
+    { "id": "erables.grass.tuft.02", "path": "erables/decor/grass.tuft.02.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/incoming/erables/README.md" },
+    { "id": "erables.leaves.mixed", "path": "erables/decor/leaves.mixed.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/incoming/erables/README.md" },
+    { "id": "erables.leaves.orange", "path": "erables/decor/leaves.orange.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/incoming/erables/README.md" },
+    { "id": "erables.stones.large", "path": "erables/decor/stones.large.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/incoming/erables/README.md" },
+    { "id": "erables.stones.small", "path": "erables/decor/stones.small.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/incoming/erables/README.md" }
   ]
 }
