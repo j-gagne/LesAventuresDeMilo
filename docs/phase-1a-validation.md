@@ -95,6 +95,15 @@ ci-dessus et ne doit pas être attribuée à l'émulation WebKit.
 
 ## Difficultés corrigées et limites
 
+- Les premières exécutions GitHub Actions ont échoué sur des déplacements dans
+  les navigateurs Linux. Les traces Chromium montrent des images espacées
+  d'environ 500 ms, susceptibles de déclencher l'arrêt de sécurité à 250 ms.
+  La CI exécute désormais les navigateurs un à la fois, sous Xvfb, avec ANGLE
+  OpenGL/Mesa pour Chromium. Aucun scénario, délai d'assertion, seuil du jeu ou
+  contrôle d'erreur n'est assoupli; les échecs conservent aussi le nom du moteur
+  graphique, l'état du jeu et les mesures disponibles dans leurs pièces jointes.
+  Cette configuration du runner ne change pas le build livré à l'iPhone.
+  Référence : [exécution Playwright en CI](https://playwright.dev/docs/ci).
 - Le nettoyage HMR était enregistré deux fois dans le même module : le second
   remplaçait le premier. Il est maintenant regroupé. Les contrôles se détachent
   aussi lors de la destruction complète d'une scène, pas seulement à son arrêt.
@@ -144,10 +153,11 @@ tests/e2e/movement.spec.ts
 tests/e2e/gestures.spec.ts
 ```
 
-Modifiés (12) :
+Modifiés (13) :
 
 ```text
 .github/workflows/ci.yml
+playwright.config.ts
 README.md
 ROADMAP.md
 TECHNICAL_DESIGN.md

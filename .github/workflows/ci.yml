@@ -43,7 +43,7 @@ jobs:
       - name: Installer les navigateurs du runner
         run: npx --no-install playwright install --with-deps chromium webkit
       - name: Tester les builds dans les navigateurs
-        run: npm run test:e2e
+        run: xvfb-run --auto-servernum npm run test:e2e
       - name: Conserver les diagnostics en cas d'échec
         if: failure()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
