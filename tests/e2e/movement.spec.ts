@@ -45,6 +45,8 @@ test('tap contourne un mur puis atteint précisément la destination', async ({ 
   await boot(page);
   await tapWorld(page, 640, 320);
   await expect(page.locator('#game')).toHaveAttribute('data-destination', 'found');
+  await expect(page.locator('#game')).toHaveAttribute('data-destination-x', '640.000');
+  await expect(page.locator('#game')).toHaveAttribute('data-destination-y', '320.000');
   await expect(page.locator('#game')).toHaveAttribute('data-mode', 'auto');
   await expect.poll(async () => {
     const current = await state(page);

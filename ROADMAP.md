@@ -11,8 +11,10 @@ de 60 FPS et un essai réussi avec Milo. Aucun relevé de performance supplémen
 n'est déduit de cette validation.
 Voir [le bilan et la procédure d'acceptation](docs/phase-1a-validation.md).
 Suivi de l'intégration : [pull request #2](https://github.com/j-gagne/LesAventuresDeMilo/pull/2).
-La finalisation GitHub et la fusion sont autorisées après réussite des vérifications
-et de la CI. La phase 1B n'est ni planifiée ni commencée. Aucun déploiement du jeu.
+La PR #2 reste ouverte. La consigne utilisateur la plus récente autorise uniquement
+la correction ciblée, les validations locales et le push : aucune surveillance de CI
+ni fusion. L'utilisateur vérifiera les résultats GitHub. La phase 1B n'est ni
+planifiée ni commencée. Aucun déploiement du jeu.
 
 | Phase | Livrable | Critères d'acceptation |
 |---|---|---|

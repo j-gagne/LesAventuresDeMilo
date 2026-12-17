@@ -33,8 +33,10 @@ export class MovementScene extends Phaser.Scene {
     this.debugGraphics = this.add.graphics().setDepth(9999);
     const camera = this.cameras.main;
     camera.setBounds(0, 0, world.width, world.height).setZoom(settings.camera.zoom);
-    camera.startFollow(this.player.sprite, false, settings.camera.lerp, settings.camera.lerp);
+    // setDeadzone après startFollow recentre sans appliquer les bornes dans Phaser.
+    // Activer le suivi en dernier garantit un scroll initial déjà borné.
     camera.setDeadzone(settings.camera.deadzoneWidth, settings.camera.deadzoneHeight);
+    camera.startFollow(this.player.sprite, false, settings.camera.lerp, settings.camera.lerp);
     this.diagnostics = new Diagnostics(this.meter);
     this.controls = new Controls(this.parent, document.querySelector<HTMLElement>('#joystick')!, {
       manual: (vector, takeControl) => {

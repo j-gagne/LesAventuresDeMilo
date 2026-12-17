@@ -3,7 +3,10 @@
 Implémentation sur `codex/phase-1a-movement`, issue de `main` au commit
 `77052c9a385b2198f56eb423e6ffc47200cc34c6`. **Phase 1A officiellement validée par
 l'utilisateur le 17 décembre 2026**, avec autorisation de commit, push, pull request
-et fusion après réussite des vérifications et de GitHub Actions. Aucun début de
+et, initialement, fusion après réussite des vérifications et de GitHub Actions.
+La consigne ultérieure suspend la fusion et toute surveillance de CI : correction
+ciblée, validations locales et push seulement; l'utilisateur consultera GitHub.
+Aucun début de
 planification ou d'implémentation de 1B; 1C et 1D ne sont pas commencées.
 
 ## Validation manuelle confirmée par l'utilisateur
@@ -52,12 +55,12 @@ pas la validation physique de Safari et de l'ergonomie.
 |---|---|
 | `npm run typecheck` | Succès des deux configurations strictes |
 | `npm run lint` | Succès, zéro avertissement autorisé |
-| `npm test` | **52 tests réussis**, 4 fichiers, 887 ms lors du dernier relevé |
+| `npm test` | **52 tests réussis**, 4 fichiers, 1,31 s lors du contrôle de la correction caméra |
 | `npm run validate:content` | Succès, manifeste vide valide, provenance des dessins en code documentée |
 | `npm run build` | Succès, base relative `./` |
 | `npm run build:test-path` | Succès, base `/LesAventuresDeMilo/` |
 | `npm run validate:dist` | Succès, 4 fichiers par build, références et fichiers privés exclus |
-| `npm run test:e2e` | **92 tests réussis**, 2,5 minutes après l'ajustement du rendu, aucun ignoré, aucune nouvelle tentative |
+| `npm run test:e2e` | **92 tests réussis**, 2,4 minutes après la correction caméra, aucun ignoré, aucune nouvelle tentative |
 | `npm list --depth=0` | Neuf dépendances directes, versions attendues, aucun conflit |
 | Remplacement à chaud Vite | Trois cycles, un canvas; écouteurs clavier, touchstart, gesturestart et wheel stables; aucune erreur JavaScript |
 | Captures WebKit | Paysage 844 × 390, petit paysage 667 × 375, portrait 390 × 844 inspectés |
@@ -92,6 +95,39 @@ fournit pas de multitouch natif : les événements du second contact sont synth�
 Les transitions focus/pagehide/pageshow sont également simulées. La confirmation
 des essais manuels par l'utilisateur complète ces tests; elle est consignée séparément
 ci-dessus et ne doit pas être attribuée à l'émulation WebKit.
+
+## Correction ciblée de l'initialisation de caméra
+
+Le diagnostic utilisateur décrit un tap demandé à (640, 320), converti en clic
+(742, 195) à partir d'une observation initiale `cameraX = -102`, puis enregistré
+à (742, 320) après application des bornes. Le personnage atteint la cible reçue :
+ce défaut ne justifie pas une modification du pathfinding.
+
+La revue du code Phaser installé confirme que `setDeadzone()` appelé après
+`startFollow()` recentre le scroll sans le borner. La première télémétrie est
+publiée dans `update()`, avant que le rendu corrige ce scroll. `ready` arrive bien
+après le rendu, mais la valeur observée par `tapWorld()` reste périmée jusqu'à la
+prochaine publication. Une régression locale capturant les coordonnées à l'instant
+de `ready` reproduit exactement **−102 au lieu de 0** avant correction, sur WebKit.
+
+Correction minimale : appeler `setDeadzone()` avant `startFollow()`, qui applique
+les bornes dès l'initialisation. Aucun délai d'attente ajouté à `tapWorld()`, aucun
+changement des timeouts, du rendu WebGL, des performances ou de la navigation.
+Le test de démarrage capture la première observation via `MutationObserver`, sans
+attendre une frame qui pourrait masquer le défaut. Le test de détour exige aussi
+que la destination enregistrée soit exactement (640, 320), puis conserve son
+exigence d'arrivée à moins d'une unité en dix secondes.
+
+Validation ciblée locale : `npm run test:e2e -- --grep "manifeste local|tap contourne" --repeat-each=5`
+a réussi **40 exécutions en 1,3 minute** (deux tests, quatre projets navigateur,
+cinq répétitions), sans nouvelle tentative automatique. TypeScript, lint, les
+52 tests unitaires, les deux builds et les validations contenu/distribution passent.
+La suite complète `npm run test:e2e` réussit ensuite **92 tests en 2,4 minutes**,
+sans test ignoré ni nouvelle tentative.
+
+Les nouvelles règles d'`AGENTS.md` remplacent l'ancienne instruction de surveillance.
+Aucun workflow ne sera surveillé après le push et la PR #2 ne sera pas fusionnée
+par cette intervention. Aucun nouvel essai iPhone physique n'est revendiqué.
 
 ## Difficultés corrigées et limites
 
@@ -397,9 +433,9 @@ zoom de page, un réglage de navigateur et un problème de caméra sans débogue
 | Build portable, contrôles stricts et tests locaux | Réussis |
 | Confort d'un enfant de six ans et objectif 60 FPS sur iPhone réel | Essai réussi avec Milo et 60 FPS observés, rapportés par l'utilisateur |
 | Correctif du zoom Safari | Huit scénarios manuels validés par l'utilisateur, régressions automatisées réussies |
-| Exécution GitHub Actions sur les nouveaux changements | Requise avant fusion, puis vérifiée sur main; preuves dans l'historique GitHub Actions |
+| Exécution GitHub Actions sur les nouveaux changements | À vérifier par l'utilisateur après le push; aucune surveillance ni fusion par Codex |
 
 Les critères de phase 1A sont validés par l'utilisateur, avec les limites de mesure
-précisées ci-dessus. La finalisation GitHub est autorisée et conditionnée au succès
-des contrôles. La planification et l'implémentation de 1B restent suspendues à une
+précisées ci-dessus. La dernière consigne limite l'intervention à la correction
+ciblée, aux contrôles locaux et au push, sans fusion. La planification et l'implémentation de 1B restent suspendues à une
 future décision utilisateur; aucun travail de production graphique n'est engagé.
