@@ -4,10 +4,11 @@ Implémentation sur `codex/phase-1a-movement`, issue de `main` au commit
 `77052c9a385b2198f56eb423e6ffc47200cc34c6`. **Phase 1A officiellement validée par
 l'utilisateur le 17 décembre 2026**, avec autorisation de commit, push, pull request
 et, initialement, fusion après réussite des vérifications et de GitHub Actions.
-La consigne ultérieure suspend la fusion et toute surveillance de CI : correction
-ciblée, validations locales et push seulement; l'utilisateur consultera GitHub.
-Aucun début de
-planification ou d'implémentation de 1B; 1C et 1D ne sont pas commencées.
+La validation définitive inclut désormais `c0bfffa`, les essais ordinateur/iPhone,
+les essais avec Milo et les vérifications automatisées, confirmés par l'utilisateur.
+La PR #2 a été fusionnée (`e5f42cd`) après un contrôle ponctuel : push et PR réussis
+sur `c0bfffa`. Aucune CI après fusion n'est attendue ou surveillée par Codex.
+Seule la préparation du plan de 1B est autorisée, sans production ni implémentation.
 
 ## Validation manuelle confirmée par l'utilisateur
 
@@ -126,8 +127,9 @@ La suite complète `npm run test:e2e` réussit ensuite **92 tests en 2,4 minutes
 sans test ignoré ni nouvelle tentative.
 
 Les nouvelles règles d'`AGENTS.md` remplacent l'ancienne instruction de surveillance.
-Aucun workflow ne sera surveillé après le push et la PR #2 ne sera pas fusionnée
-par cette intervention. Aucun nouvel essai iPhone physique n'est revendiqué.
+Aucun workflow n'a été surveillé après le push de cette correction, sans fusion
+lors de cette intervention. La validation et la fusion ultérieures sont consignées
+en tête de ce bilan. Aucun essai iPhone physique réalisé par Codex n'est revendiqué.
 
 ## Difficultés corrigées et limites
 
@@ -433,9 +435,9 @@ zoom de page, un réglage de navigateur et un problème de caméra sans débogue
 | Build portable, contrôles stricts et tests locaux | Réussis |
 | Confort d'un enfant de six ans et objectif 60 FPS sur iPhone réel | Essai réussi avec Milo et 60 FPS observés, rapportés par l'utilisateur |
 | Correctif du zoom Safari | Huit scénarios manuels validés par l'utilisateur, régressions automatisées réussies |
-| Exécution GitHub Actions sur les nouveaux changements | À vérifier par l'utilisateur après le push; aucune surveillance ni fusion par Codex |
+| GitHub Actions avant fusion | Push et PR réussis sur `c0bfffa`, vérification ponctuelle |
+| GitHub Actions après fusion | Non consultée; vérification laissée à l'utilisateur |
 
 Les critères de phase 1A sont validés par l'utilisateur, avec les limites de mesure
-précisées ci-dessus. La dernière consigne limite l'intervention à la correction
-ciblée, aux contrôles locaux et au push, sans fusion. La planification et l'implémentation de 1B restent suspendues à une
-future décision utilisateur; aucun travail de production graphique n'est engagé.
+précisées ci-dessus. La phase 1A est intégrée à main. Le plan de 1B est autorisé;
+sa production et son implémentation nécessitent une nouvelle approbation.

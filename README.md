@@ -9,7 +9,10 @@ confirmés par l'utilisateur. **Phase 1A officiellement validée le 17 décembre
 essais ordinateur/iPhone réussis, huit scénarios du correctif Safari validés,
 multitouch fonctionnel, fluidité observée de 60 FPS et essai réussi avec Milo.
 Ces résultats sont rapportés par l'utilisateur, sans mesures détaillées supplémentaires.
-Les phases 1B, 1C et 1D ne sont pas commencées; aucune planification de 1B n'est engagée.
+La validation définitive inclut le correctif caméra `c0bfffa`. La
+[PR #2](https://github.com/j-gagne/LesAventuresDeMilo/pull/2) est fusionnée dans `main`.
+Seul le plan de phase 1B est en préparation; aucune ressource ni implémentation
+de 1B, 1C ou 1D n'est commencée. La CI après fusion est laissée à l'utilisateur.
 
 ## Prérequis et installation
 
