@@ -3,7 +3,6 @@ import { assetUrl } from '../../platform/assetUrl';
 
 export class BootScene extends Phaser.Scene {
   constructor(
-    private readonly onReady: () => void,
     private readonly onError: (message: string) => void,
   ) {
     super({ key: 'boot' });
@@ -18,8 +17,7 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     if (this.cache.json.exists('asset-manifest')) {
-      // Le signal de disponibilité suit une vraie frame de rendu, pas la création du DOM.
-      this.game.events.once(Phaser.Core.Events.POST_RENDER, this.onReady);
+      this.scene.start('movement');
     }
   }
 }

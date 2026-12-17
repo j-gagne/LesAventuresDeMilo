@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
+import { MovementScene } from './scenes/MovementScene';
 
 export function createGame(
   parent: HTMLElement,
@@ -11,14 +12,18 @@ export function createGame(
     parent,
     backgroundColor: '#20352d',
     banner: false,
+    // Les formes temporaires utilisent les triangles classiques : le SDF activé
+    // par défaut en Phaser 4.3 coûte trop cher au rendu WebGL logiciel de la CI.
+    render: { sdfShapes: false },
     audio: { noAudio: true },
+    input: { mouse: false, touch: false, keyboard: false },
     // Valeur technique provisoire : aucun format de sprite, tuile ou zoom n'est fixé.
     scale: {
       mode: Phaser.Scale.RESIZE,
       width: parent.clientWidth,
       height: parent.clientHeight,
     },
-    scene: new BootScene(onReady, onError),
+    scene: [new BootScene(onError), new MovementScene(parent, onReady)],
     callbacks: {
       postBoot: (instance) => {
         instance.canvas.setAttribute('aria-hidden', 'true');

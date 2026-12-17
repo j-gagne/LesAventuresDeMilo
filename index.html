@@ -9,17 +9,31 @@
   </head>
   <body>
     <main id="app">
-      <div id="game" role="img" aria-label="Les aventures de Milo : scène vide de validation technique"></div>
+      <div id="game" tabindex="0" role="application" aria-label="Terrain de déplacement. Flèches, WASD ou ZQSD pour marcher, Échap pour arrêter."></div>
       <div class="status-panel">
         <h1>Les aventures de Milo</h1>
         <p id="boot-status" role="status">Chargement…</p>
-        <p class="caption">Écran technique provisoire — phase 0</p>
+        <p class="caption">Terrain temporaire · phase 1A</p>
       </div>
+      <p id="destination-feedback" role="status" aria-live="polite"></p>
+      <div id="joystick" aria-label="Joystick tactile" data-active="false"><span class="joystick-knob"></span></div>
       <div class="orientation-message" role="status">
         <p>Tourne ton appareil pour afficher l’aventure en paysage.</p>
       </div>
       <noscript>Active JavaScript pour ouvrir Les aventures de Milo.</noscript>
     </main>
+    <!-- Outils hors de la surface de jeu : défilement, clics et zoom accessibles. -->
+    <div id="diagnostics-ui">
+      <button id="diagnostics-toggle" type="button" aria-controls="diagnostics" aria-expanded="false" hidden>Mesures</button>
+      <aside id="diagnostics" hidden aria-label="Mesures du terrain temporaire">
+        <strong>Diagnostic · terrain temporaire</strong>
+        <p id="performance-values"></p>
+        <p class="caption">p95/p99 : 600 dernières images. Jaune : pieds · rose : collisions · gris : A* · cyan : chemin simplifié.</p>
+        <p class="caption">Ces mesures ne représentent pas les performances du jeu final. Les interruptions sont exclues du temps actif.</p>
+        <button id="reset-metrics" type="button">Recommencer la mesure</button>
+      </aside>
+      <button id="touch-probe" type="button" hidden>Test tactile</button>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

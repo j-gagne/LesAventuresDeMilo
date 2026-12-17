@@ -1,11 +1,15 @@
 # Les aventures de Milo
 
 Jeu éducatif solo en français, destiné en priorité à l'iPhone en paysage.
-La phase 0 fournit uniquement une scène WebGL vide et les outils de développement.
-L'écran affiché est un témoin technique provisoire, pas une proposition artistique.
+La phase 1A fournit un terrain temporaire pour tester déplacements, collisions,
+navigation, joystick et caméra. Il ne représente pas la qualité artistique finale.
 
 **Phase 0 officiellement validée**, avec essais manuels sur ordinateur et iPhone
-confirmés par l'utilisateur. La phase 1A n'est pas commencée.
+confirmés par l'utilisateur. **Phase 1A officiellement validée le 17 décembre 2026** :
+essais ordinateur/iPhone réussis, huit scénarios du correctif Safari validés,
+multitouch fonctionnel, fluidité observée de 60 FPS et essai réussi avec Milo.
+Ces résultats sont rapportés par l'utilisateur, sans mesures détaillées supplémentaires.
+Les phases 1B, 1C et 1D ne sont pas commencées; aucune planification de 1B n'est engagée.
 
 ## Prérequis et installation
 
@@ -21,10 +25,12 @@ npx --no-install playwright install chromium webkit
 npm run dev
 ```
 
-Ouvrir `http://127.0.0.1:5173/`. Le message « La scène vide est prête. » confirme
-que Phaser a chargé le manifeste local et effectué une frame de rendu.
-Le fond vert uni est volontaire : aucune mécanique ni ressource graphique de jeu n'est intégrée.
-En portrait, une invitation à tourner l'appareil est affichée.
+Ouvrir `http://127.0.0.1:5173/` en paysage. Utiliser les flèches, WASD ou ZQSD,
+le joystick en bas à gauche, ou toucher une destination. Échap arrête le déplacement.
+Le joystick et le clavier annulent le trajet automatique. En portrait, le jeu
+s'arrête et invite à tourner l'appareil; un nouveau geste est nécessaire au retour.
+Le bouton **Mesures** active le diagnostic en développement. Pour le build de
+production, ajouter `?debug=1` à l'URL. Les mesures restent sur l'appareil.
 
 Les navigateurs Playwright sont téléchargés dans le cache utilisateur Playwright;
 aucun paquet npm global n'est ajouté ou modifié sur le poste.
@@ -71,7 +77,9 @@ des fonctionnalités plus récentes utilisées par le serveur de développement 
 2. Sur le PC, exécuter `npm run build`, puis `npm run preview:lan`.
 3. Ouvrir dans Safari l'adresse **Network** affichée, par exemple
    `http://192.168.1.25:4173/` (utiliser l'adresse réelle du PC, pas cet exemple).
-4. Tourner l'iPhone, vérifier le message de disponibilité puis portrait/paysage.
+4. Tourner l'iPhone et suivre la [procédure de validation 1A](docs/phase-1a-validation.md).
+   Ajouter `?debug=1` à l'adresse pour consulter FPS, temps de frames et navigation,
+   sans Mac ni débogueur distant. Utiliser Safari directement, sans installation PWA.
 5. Arrêter le serveur avec `Ctrl+C` une fois l'essai terminé.
 
 Si Windows demande un accès réseau, autoriser Node sur le réseau **privé** utilisé
@@ -86,16 +94,19 @@ WebKit automatisé ne constitue pas une validation d'iPhone réel ni d'iOS 16.4.
 
 ## Architecture et hébergement
 
-- `src/game/` : démarrage Phaser et scène vide.
-- `src/platform/` : chemins de ressources indépendants de l'hébergeur.
-- `src/ui/` : conteneur responsive et zones sûres.
-- `public/assets/manifest.json` : manifeste de production, vide en phase 0.
+- `src/domain/` : déplacement, collisions, navigation et réponse du joystick, sans Phaser.
+- `src/content/` : carte temporaire et réglages techniques ajustables.
+- `src/game/` : scènes Phaser, rendu temporaire et traduction des commandes DOM.
+- `src/platform/` : chemins de ressources et mesures locales de performance.
+- `src/ui/` : conteneur responsive, zones sûres et diagnostic facultatif.
+- `public/assets/manifest.json` : manifeste de fichiers de production, toujours vide.
 - `tests/` : tests unitaires et navigateur.
 - `scripts/` : contrôles du contenu et des builds.
 - `docs/references/` : références artistiques officielles, jamais copiées dans le build.
 
-Les modules métier, contenu, sauvegarde et audio seront ajoutés à leur phase;
-aucune abstraction vide n'est créée. Voir [les décisions de phase 0](docs/phase-0.md).
+Sauvegarde, audio et interactions seront ajoutés à leur phase; aucune abstraction
+vide n'est créée. Voir [les décisions de phase 0](docs/phase-0.md) et
+[l'architecture de phase 1A](docs/phase-1a.md).
 
 `npm run build` produit `dist/` avec une base relative `./`, utilisable à la racine
 ou dans un dossier d'un hébergeur statique. Pour une base explicite :
@@ -120,5 +131,5 @@ Sur son runner éphémère uniquement, il prépare npm 12.1.0 pour reproduire le
 - [Bilan réel et limites de la phase 0](docs/phase-0-validation.md)
 
 Les décisions de gameplay et les références restent inchangées. Le découpage
-1A/1B/1C/1D est consigné dans la roadmap. Aucune phase 1 n'est commencée et aucun
-passage en phase 2 n'est autorisé sans validation visuelle et ergonomique sur iPhone réel.
+1A/1B/1C/1D est consigné dans la roadmap. Aucun passage en phase 1B sans accord,
+ni en phase 2 sans validation visuelle et ergonomique sur iPhone réel.

@@ -13,3 +13,9 @@ Lire GAME_DESIGN.md, ART_DIRECTION.md, TECHNICAL_DESIGN.md et ROADMAP.md avant t
 - Ne pas créer de compte, publier, pousser, fusionner, modifier une branche protégée ou effectuer une action destructive sans autorisation. Ne pas écraser le travail existant.
 - Fin de phase : résumer changements, fichiers, commandes et résultats réels, limites, décisions prises, étapes de validation manuelle et prochain jalon. Attendre l'accord avant de poursuivre.
 - Mettre à jour la documentation uniquement si décision approuvée ou clarification technique non contradictoire; identifier les hypothèses.
+- Ne surveille jamais activement les GitHub Actions après un push, sauf demande explicite de l'utilisateur.
+- Ne fais aucun polling et n'attends pas la fin des workflows.
+- N'entreprends aucune boucle de correction automatique de la CI.
+- Ne désactive aucun test pour contourner un échec.
+- Après les validations locales et le push, termine ton intervention.
+- L'utilisateur vérifiera lui-même les résultats dans GitHub et transmettra les diagnostics si nécessaire.

@@ -18,6 +18,16 @@ public/assets/         # ressources de production uniquement
 ```
 Séparer logique pure et rendu. Identifiants stables pour zones, objets, quêtes, NPC, coffres, compétences. Définitions de contenu séparées de l'état joueur. Événements typés, pas de singleton global mutable non contrôlé. Une source de vérité, pas de sauvegarde d'objets Phaser.
 
+### Application limitée à la phase 1A
+La logique pure de déplacement, collision et navigation est dans `src/domain/`;
+`game/systems/controls.ts` traduit les événements DOM en commandes. La scène compose
+ces modules et le rendu temporaire. Une carte TypeScript normalisée définit les
+dimensions, le départ et les obstacles rectangulaires statiques. Elle remplace
+provisoirement une tilemap artistique : ni tuiles finales ni importeur Tiled en 1A.
+Un futur importeur devra produire ce même contrat, sans modifier les règles.
+La navigation A* utilise une grille technique puis simplifie les segments en
+vérifiant le balayage complet de l'empreinte. Voir [les choix et limites](docs/phase-1a.md).
+
 ## Monde et contrôles
 Tilemaps avec couches terrain, obstacles, objets, décoration et profondeur; collisions aux pieds. Caméra suit joueur, bornes de zone, zoom validé mobile. Transitions explicites et points d'arrivée. Déplacement normalisé diagonal, vitesse indépendante du framerate. Joystick multitouch avec pointer ID, deadzone, annulation sur pointercancel/blur; clavier WASD/flèches et interaction. Tap sol : grille navigable + A* (ou équivalent testé), pas de traversée de coins bloqués; destination inaccessible traitée sans boucle. Tap objet : chemin vers case adjacente, interaction unique à portée; joystick ou nouveau tap annule action en attente. UI capture ses événements, pas de déplacement derrière un menu. Mettre à jour navigation après restauration du monde. Compagnon ne bloque pas joueur.
 

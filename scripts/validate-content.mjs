@@ -33,4 +33,4 @@ for (const entry of entries) {
   assert.ok(path === 'manifest.json' || paths.has(path), `Provenance non documentée : ${path}`);
 }
 
-console.log(`Manifeste valide : ${manifest.assets.length} ressource(s) de production. Aucun contenu scolaire intégré en phase 0.`);
+console.log(`Manifeste valide : ${manifest.assets.length} ressource(s) de production. Aucun contenu scolaire intégré à ce stade.`);

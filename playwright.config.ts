@@ -8,7 +8,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: true,
   retries: 0,
-  workers: 2,
+  // Un échec reste bloquant; arrêt anticipé pour conserver vite ses diagnostics.
+  maxFailures: process.env.CI ? 5 : 0,
+  // Les navigateurs WebGL ne se disputent pas le CPU du runner sans GPU.
+  workers: process.env.CI ? 1 : 2,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     trace: 'retain-on-failure',
