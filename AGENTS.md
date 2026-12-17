@@ -13,3 +13,4 @@ Lire GAME_DESIGN.md, ART_DIRECTION.md, TECHNICAL_DESIGN.md et ROADMAP.md avant t
 - Ne pas créer de compte, publier, pousser, fusionner, modifier une branche protégée ou effectuer une action destructive sans autorisation. Ne pas écraser le travail existant.
 - Fin de phase : résumer changements, fichiers, commandes et résultats réels, limites, décisions prises, étapes de validation manuelle et prochain jalon. Attendre l'accord avant de poursuivre.
 - Mettre à jour la documentation uniquement si décision approuvée ou clarification technique non contradictoire; identifier les hypothèses.
+- Lors de l'attente des résultats de GitHub Actions, privilégie une commande bloquante comme `gh pr checks --watch --interval 30`. Évite les appels répétés au modèle pour vérifier le statut. Consulte les journaux détaillés uniquement en cas d'échec.
