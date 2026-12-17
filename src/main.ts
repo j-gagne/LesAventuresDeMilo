@@ -1,4 +1,5 @@
 import { createGame } from './game/createGame';
+import { protectGameGestures } from './platform/gameGestures';
 import './ui/shell.css';
 
 const parent = document.querySelector<HTMLElement>('#game');
@@ -10,6 +11,7 @@ if (!parent || !status) {
 
 parent.dataset.state = 'loading';
 status.textContent = 'Chargement…';
+const disposeGestures = protectGameGestures(document.querySelector<HTMLElement>('#app')!);
 
 function showError(message: string): void {
   if (parent && status) {
@@ -18,21 +20,26 @@ function showError(message: string): void {
   }
 }
 
+let disposeGame: (() => void) | undefined;
 try {
-  const dispose = createGame(
+  disposeGame = createGame(
     parent,
     () => {
       parent.dataset.state = 'ready';
-      status.textContent = 'La scène vide est prête.';
+      status.textContent = 'Le terrain est prêt.';
     },
     showError,
   );
 
   if (import.meta.hot) {
     import.meta.hot.accept();
-    import.meta.hot.dispose(dispose);
   }
 } catch (error: unknown) {
   showError('Impossible de démarrer l’affichage. Essaie de recharger la page.');
   console.error(error);
 }
+
+if (import.meta.hot) import.meta.hot.dispose(() => {
+  disposeGestures();
+  disposeGame?.();
+});

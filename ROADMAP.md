@@ -4,7 +4,14 @@ Ne pas lancer plusieurs phases sans validation. Chaque phase : plan court, impl�
 **Statut : phase 0 terminée et officiellement validée par l'utilisateur**, y compris
 les essais manuels sur ordinateur et iPhone. Référence d'intégration :
 [pull request #1](https://github.com/j-gagne/LesAventuresDeMilo/pull/1).
-La phase 1A est en préparation de plan seulement; son implémentation exige un nouvel accord.
+**Phase 1A officiellement validée le 17 décembre 2026**, réalisée sur
+`codex/phase-1a-movement`. L'utilisateur confirme les essais ordinateur/iPhone,
+les huit scénarios du correctif de zoom Safari, le multitouch, une fluidité observée
+de 60 FPS et un essai réussi avec Milo. Aucun relevé de performance supplémentaire
+n'est déduit de cette validation.
+Voir [le bilan et la procédure d'acceptation](docs/phase-1a-validation.md).
+La finalisation GitHub et la fusion sont autorisées après réussite des vérifications
+et de la CI. La phase 1B n'est ni planifiée ni commencée. Aucun déploiement du jeu.
 
 | Phase | Livrable | Critères d'acceptation |
 |---|---|---|

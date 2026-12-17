@@ -1,0 +1,151 @@
+import Phaser from 'phaser';
+import { movementTestWorld as world } from '../../content/maps/movement-test';
+import { settings } from '../../content/prototype-settings';
+import { Movement } from '../../domain/movement';
+import { Navigation } from '../../domain/navigation';
+import type { Point, World } from '../../domain/geometry';
+import { Controls } from '../systems/controls';
+import { PlayerView } from '../rendering/playerView';
+import { Diagnostics } from '../../ui/diagnostics';
+import { PerformanceMeter } from '../../platform/performance';
+
+export class MovementScene extends Phaser.Scene {
+  private readonly movement = new Movement(world, settings.footprint, settings.movement);
+  private readonly meter = new PerformanceMeter();
+  private navigation!: Navigation;
+  private controls!: Controls;
+  private player!: PlayerView;
+  private diagnostics!: Diagnostics;
+  private debugGraphics!: Phaser.GameObjects.Graphics;
+  private marker!: Phaser.GameObjects.Graphics;
+  private markerTime = 0;
+  private lastFrame = 0;
+  private telemetryTime = 0;
+
+  constructor(private readonly parent: HTMLElement, private readonly onReady: () => void) { super({ key: 'movement' }); }
+
+  create(): void {
+    this.navigation = new Navigation(world, settings.footprint, settings.navigation.cellSize);
+    this.drawTerrain(world);
+    this.player = new PlayerView(this);
+    this.player.update(this.movement.position, this.movement.facing, false, 0);
+    this.marker = this.add.graphics().setDepth(9998);
+    this.debugGraphics = this.add.graphics().setDepth(9999);
+    const camera = this.cameras.main;
+    camera.setBounds(0, 0, world.width, world.height).setZoom(settings.camera.zoom);
+    camera.startFollow(this.player.sprite, false, settings.camera.lerp, settings.camera.lerp);
+    camera.setDeadzone(settings.camera.deadzoneWidth, settings.camera.deadzoneHeight);
+    this.diagnostics = new Diagnostics(this.meter);
+    this.controls = new Controls(this.parent, document.querySelector<HTMLElement>('#joystick')!, {
+      manual: (vector, takeControl) => {
+        this.movement.setManual(vector, takeControl);
+        if (takeControl) this.marker.clear();
+      },
+      cancel: () => { this.movement.stop(); this.marker.clear(); this.lastFrame = 0; },
+      destination: (point) => this.navigate(point),
+      toWorld: (client) => {
+        const bounds = this.parent.getBoundingClientRect();
+        return camera.getWorldPoint((client.x - bounds.left) * this.scale.width / bounds.width, (client.y - bounds.top) * this.scale.height / bounds.height);
+      },
+    });
+    const cleanup = (): void => {
+      this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
+      this.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
+      this.controls.destroy();
+      this.diagnostics.destroy();
+    };
+    // La destruction du jeu (HMR) émet DESTROY sans nécessairement émettre SHUTDOWN.
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
+    this.events.once(Phaser.Scenes.Events.DESTROY, cleanup);
+    this.game.events.once(Phaser.Core.Events.POST_RENDER, this.onReady);
+  }
+
+  private navigate(point: Point): void {
+    const start = performance.now();
+    const route = this.navigation.findPath(this.movement.position, point, settings.navigation.fallbackRadius);
+    this.meter.navigation(performance.now() - start);
+    this.movement.follow(route);
+    this.parent.dataset.destination = route.status;
+    this.parent.dataset.destinationX = point.x.toFixed(3);
+    this.parent.dataset.destinationY = point.y.toFixed(3);
+    this.markerTime = performance.now();
+    this.marker.clear();
+    if (route.status === 'unreachable') {
+      this.marker.lineStyle(3, 0xffdfa3).strokeCircle(point.x, point.y, 15);
+      this.marker.lineBetween(point.x - 7, point.y - 7, point.x + 7, point.y + 7);
+      this.marker.lineBetween(point.x + 7, point.y - 7, point.x - 7, point.y + 7);
+      document.querySelector('#destination-feedback')!.textContent = 'Essaie un autre endroit.';
+    } else {
+      const target = route.path.at(-1)!;
+      this.marker.lineStyle(3, 0xfff4bd).strokeCircle(target.x, target.y, 11);
+      this.marker.fillStyle(0xfff4bd).fillCircle(target.x, target.y, 3);
+      document.querySelector('#destination-feedback')!.textContent = route.status === 'adjusted' ? 'Je peux aller ici.' : '';
+    }
+  }
+
+  override update(): void {
+    const now = performance.now();
+    const milliseconds = this.lastFrame ? now - this.lastFrame : 0;
+    this.lastFrame = now;
+    if (!this.controls.suspended) {
+      if (this.diagnostics.enabled) this.meter.frame(milliseconds);
+      if (milliseconds > settings.movement.interruptionMs) this.controls.reset();
+      else this.movement.advance(milliseconds);
+    } else this.lastFrame = 0;
+    this.player.update(this.movement.renderPosition, this.movement.facing, this.movement.moving, now);
+    if (this.markerTime && now - this.markerTime > 1600 && this.movement.mode !== 'auto') {
+      this.marker.clear();
+      document.querySelector('#destination-feedback')!.textContent = '';
+      this.markerTime = 0;
+    }
+    this.diagnostics.update(milliseconds, this.cameras.main.zoom);
+    this.drawDiagnostics();
+    if (now - this.telemetryTime >= 80) {
+      this.telemetryTime = now;
+      // Observations en lecture seule, sans API de commande ni état global mutable.
+      this.parent.dataset.playerX = this.movement.position.x.toFixed(3);
+      this.parent.dataset.playerY = this.movement.position.y.toFixed(3);
+      this.parent.dataset.facing = this.movement.facing;
+      this.parent.dataset.mode = this.movement.mode;
+      this.parent.dataset.suspended = String(this.controls.suspended);
+      this.parent.dataset.cameraX = this.cameras.main.scrollX.toFixed(3);
+      this.parent.dataset.cameraY = this.cameras.main.scrollY.toFixed(3);
+      this.parent.dataset.zoom = String(this.cameras.main.zoom);
+      this.parent.dataset.pathPoints = String(this.movement.route?.path.length ?? 0);
+    }
+  }
+
+  private drawDiagnostics(): void {
+    this.debugGraphics.clear();
+    if (!this.diagnostics.visible) return;
+    this.debugGraphics.lineStyle(2, 0xff799c, 0.9);
+    for (const obstacle of world.obstacles) this.debugGraphics.strokeRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+    const { x, y } = this.movement.position;
+    this.debugGraphics.lineStyle(2, 0xffed65).strokeRect(x - settings.footprint.halfWidth, y - settings.footprint.halfHeight, settings.footprint.halfWidth * 2, settings.footprint.halfHeight * 2);
+    const route = this.movement.route;
+    if (route) {
+      for (const [points, color, width] of [[route.rawPath, 0x9b95bd, 1], [route.path, 0x5ff5ff, 3]] as const) {
+        this.debugGraphics.lineStyle(width, color, 0.9);
+        for (let i = 1; i < points.length; i++) this.debugGraphics.lineBetween(points[i - 1]!.x, points[i - 1]!.y, points[i]!.x, points[i]!.y);
+        for (const point of points) this.debugGraphics.strokeCircle(point.x, point.y, 3);
+      }
+    }
+  }
+
+  private drawTerrain(map: World): void {
+    this.cameras.main.setBackgroundColor('#66846d');
+    const terrain = this.add.graphics();
+    terrain.fillStyle(0x66846d).fillRect(0, 0, map.width, map.height);
+    terrain.fillStyle(0xb8af85).fillRoundedRect(60, 100, map.width - 120, 56, 20);
+    terrain.fillRoundedRect(408, 100, 56, map.height - 180, 20);
+    terrain.fillRoundedRect(60, 714, map.width - 120, 56, 20);
+    terrain.lineStyle(6, 0x344e45).strokeRect(3, 3, map.width - 6, map.height - 6);
+    for (const obstacle of map.obstacles) {
+      terrain.fillStyle(0x324e4a, 0.35).fillRoundedRect(obstacle.x + 5, obstacle.y + 5, obstacle.width, obstacle.height, 5);
+      terrain.fillStyle(0x716b61).fillRoundedRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height, 5);
+      terrain.lineStyle(2, 0xb4aa8a).strokeRoundedRect(obstacle.x + 2, obstacle.y + 2, obstacle.width - 4, obstacle.height - 4, 4);
+    }
+    terrain.lineStyle(2, 0xfff1c9).strokeCircle(map.spawn.x, map.spawn.y, 28);
+    this.add.text(map.spawn.x, map.spawn.y + 36, 'Départ', { fontFamily: 'system-ui', fontSize: '16px', color: '#fff7df' }).setOrigin(0.5, 0);
+  }
+}

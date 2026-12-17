@@ -1,33 +1,12 @@
-import { test as base, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
-const test = base.extend<{ runtimeGuard: void }>({
-  runtimeGuard: [async ({ page, baseURL }, use) => {
-    const errors: string[] = [];
-    page.on('pageerror', (error) => errors.push(error.message));
-    page.on('console', (message) => {
-      if (message.type() === 'error') errors.push(message.text());
-    });
-    page.on('response', (response) => {
-      if (response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
-    });
-    page.on('requestfailed', (request) => errors.push(`Échec réseau : ${request.url()}`));
-    page.on('request', (request) => {
-      if (request.url().startsWith('http') && new URL(request.url()).origin !== new URL(baseURL ?? '').origin) {
-        errors.push(`Requête externe : ${request.url()}`);
-      }
-    });
-    await use();
-    expect(errors).toEqual([]);
-  }, { auto: true }],
-});
-
-test('démarre une scène vide avec un vrai contexte WebGL et le manifeste local', async ({ page }) => {
+test('démarre le terrain temporaire avec un vrai contexte WebGL et le manifeste local', async ({ page }) => {
   const manifestResponse = page.waitForResponse((response) => response.url().endsWith('/assets/manifest.json'));
   await page.goto('./');
   await expect(page.locator('#game')).toHaveAttribute('data-state', 'ready');
   await expect(page.locator('#game')).toHaveAttribute('data-renderer', 'webgl');
   await expect(page.locator('#game canvas')).toHaveCount(1);
-  await expect(page.locator('#boot-status')).toHaveText('La scène vide est prête.');
+  await expect(page.locator('#boot-status')).toHaveText('Le terrain est prêt.');
   await expect(page).toHaveTitle('Les aventures de Milo');
   expect((await manifestResponse).status()).toBe(200);
   expect(await page.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {

@@ -27,3 +27,17 @@ séparées et les retouches nécessaires. Documenter alors les dimensions, ancra
 pieds, orientations, cadence et conventions d'animation. Les couches de vêtements
 et accessoires devront s'aligner sur les mêmes frames. Aucune dimension n'est figée ici.
 Tiled ou un autre éditeur de cartes sera évalué lors de la préparation des villages.
+
+## Provenance des dessins temporaires de phase 1A
+
+Les formes du terrain dans `src/game/scenes/MovementScene.ts` et les quatre
+orientations du personnage dans `src/game/rendering/playerView.ts` sont des dessins
+géométriques originaux produits en code pour ce prototype, par Codex à la demande
+de l'utilisateur. Aucun fichier externe, photo, logo, dessin commercial ou extrait
+des références n'est utilisé. Ils sont identifiés à l'écran comme temporaires.
+Ils ne constituent ni des ressources validées de 1B ni une nouvelle direction artistique.
+
+Les textures sont créées en mémoire. Le manifeste de **fichiers** de production
+reste donc vide; cette section consigne leur provenance. Le remplacement du rendu
+et des textures ne doit pas modifier la logique de déplacement ni l'empreinte
+physique, qui se règle séparément des dimensions graphiques.
