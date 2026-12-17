@@ -6,5 +6,5 @@ export const settings = {
   camera: { zoom: 1, lerp: 0.12, deadzoneWidth: 44, deadzoneHeight: 30 },
   joystick: { size: 132, left: 22, bottom: 22, deadzone: 0.16, sensitivity: 1, opacity: 0.68, hysteresis: 0.12 },
   tap: { tolerance: 14, maxDurationMs: 450 },
-  placeholder: { width: 30, height: 44 },
+  milo: { scale: 1, walkFps: 10, idleFps: 2 },
 } as const;

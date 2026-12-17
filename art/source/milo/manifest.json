@@ -1,0 +1,28 @@
+{
+  "cellWidth": 80,
+  "cellHeight": 80,
+  "anchor": [
+    40,
+    72
+  ],
+  "rows": [
+    "south",
+    "east",
+    "north",
+    "west"
+  ],
+  "columns": [
+    "idle.00",
+    "idle.01",
+    "walk.00",
+    "walk.01",
+    "walk.02",
+    "walk.03",
+    "walk.04",
+    "walk.05",
+    "walk.06",
+    "walk.07"
+  ],
+  "walkFps": 10,
+  "status": "v2 - marche définitive validée en jeu dans les quatre directions"
+}

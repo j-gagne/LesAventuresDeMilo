@@ -11,8 +11,7 @@ multitouch fonctionnel, fluidité observée de 60 FPS et essai réussi avec Milo
 Ces résultats sont rapportés par l'utilisateur, sans mesures détaillées supplémentaires.
 La validation définitive inclut le correctif caméra `c0bfffa`. La
 [PR #2](https://github.com/j-gagne/LesAventuresDeMilo/pull/2) est fusionnée dans `main`.
-Seul le plan de phase 1B est en préparation; aucune ressource ni implémentation
-de 1B, 1C ou 1D n'est commencée. La CI après fusion est laissée à l'utilisateur.
+**Phase 1B.1 validée.** L’utilisateur a approuvé en jeu la marche définitive de Milo dans les quatre directions. Le terrain reste temporaire. Voir le [bilan et les essais](docs/phase-1b1.md).
 
 ## Prérequis et installation
 
@@ -99,10 +98,10 @@ WebKit automatisé ne constitue pas une validation d'iPhone réel ni d'iOS 16.4.
 
 - `src/domain/` : déplacement, collisions, navigation et réponse du joystick, sans Phaser.
 - `src/content/` : carte temporaire et réglages techniques ajustables.
-- `src/game/` : scènes Phaser, rendu temporaire et traduction des commandes DOM.
+- `src/game/` : scènes Phaser, rendu du personnage et du terrain temporaire et traduction des commandes DOM.
 - `src/platform/` : chemins de ressources et mesures locales de performance.
 - `src/ui/` : conteneur responsive, zones sûres et diagnostic facultatif.
-- `public/assets/manifest.json` : manifeste de fichiers de production, toujours vide.
+- `public/assets/manifest.json` : provenance des deux planches de Milo.
 - `tests/` : tests unitaires et navigateur.
 - `scripts/` : contrôles du contenu et des builds.
 - `docs/references/` : références artistiques officielles, jamais copiées dans le build.
@@ -134,5 +133,5 @@ Sur son runner éphémère uniquement, il prépare npm 12.1.0 pour reproduire le
 - [Bilan réel et limites de la phase 0](docs/phase-0-validation.md)
 
 Les décisions de gameplay et les références restent inchangées. Le découpage
-1A/1B/1C/1D est consigné dans la roadmap. Aucun passage en phase 1B sans accord,
+1A/1B/1C/1D est consigné dans la roadmap. Aucune étape supplémentaire sans accord,
 ni en phase 2 sans validation visuelle et ergonomique sur iPhone réel.

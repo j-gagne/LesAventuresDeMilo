@@ -14,3 +14,5 @@ Thumbs.db
 # Données locales et sources privées : ne jamais les placer dans public/.
 saves/
 private/
+# Extractions individuelles v1 conservées localement. La planche sert à l'attente.
+/art/incoming/milo/milo.base.*.png
