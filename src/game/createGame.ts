@@ -1,12 +1,18 @@
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
 import { MovementScene } from './scenes/MovementScene';
+import { movementTestWorld } from '../content/maps/movement-test';
+import { erablesWorld } from '../content/maps/erables';
 
 export function createGame(
   parent: HTMLElement,
   onReady: () => void,
   onError: (message: string) => void,
 ): () => void {
+  const technical = new URLSearchParams(location.search).get('map') === movementTestWorld.id;
+  const world = technical ? movementTestWorld : erablesWorld;
+  parent.dataset.map = world.id;
+  if (technical) document.querySelector('.status-panel .caption')!.textContent = 'Terrain temporaire · phase 1A';
   const game = new Phaser.Game({
     type: Phaser.WEBGL,
     parent,
@@ -23,7 +29,7 @@ export function createGame(
       width: parent.clientWidth,
       height: parent.clientHeight,
     },
-    scene: [new BootScene(onError), new MovementScene(parent, onReady)],
+    scene: [new BootScene(onError, !technical), new MovementScene(parent, onReady, world)],
     callbacks: {
       postBoot: (instance) => {
         instance.canvas.setAttribute('aria-hidden', 'true');

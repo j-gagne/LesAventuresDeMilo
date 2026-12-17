@@ -11,7 +11,25 @@ multitouch fonctionnel, fluidité observée de 60 FPS et essai réussi avec Milo
 Ces résultats sont rapportés par l'utilisateur, sans mesures détaillées supplémentaires.
 La validation définitive inclut le correctif caméra `c0bfffa`. La
 [PR #2](https://github.com/j-gagne/LesAventuresDeMilo/pull/2) est fusionnée dans `main`.
-**Phase 1B.1 validée.** L’utilisateur a approuvé en jeu la marche définitive de Milo dans les quatre directions. Le terrain reste temporaire. Voir le [bilan et les essais](docs/phase-1b1.md).
+**Phase 1B.1 validée.** L’utilisateur a approuvé en jeu la marche définitive de Milo dans les quatre directions. Voir le [bilan et les essais](docs/phase-1b1.md).
+
+## Calibration 1B.2 validée sur iPhone
+
+L’utilisateur a validé les proportions, les graphismes, la profondeur, les déplacements
+et le zoom actuel. Voir le [bilan de la calibration et des tests WebKit](docs/phase-1b2.md).
+
+La carte par défaut ouvre le Village des Érables. Le paramètre `?map=movement-test`
+rétablit le terrain de régression de la phase 1A. Ajouter `?debug=1` au village ou
+`?map=movement-test&debug=1` au terrain technique pour mesurer chaque scène séparément.
+
+Les PNG du kit proviennent de `art/incoming/erables/`. Seuls l’atlas, les huit décors,
+la maison et l’érable sont copiés dans `public/assets/erables/`. Le sol de cette
+petite carte est composé une fois à taille native. Les variantes changent selon
+les coordonnées. Le tracé suit les transitions de la carte témoin.
+Les emprises sont centrées horizontalement et se terminent au niveau des pieds (60 × 34 au tronc,
+234 × 96 à la maison). Tester le passage devant et derrière chaque objet, notamment
+près des racines et du seuil. Les mesures du terrain technique ne permettent pas
+de conclure sur les performances du village.
 
 ## Prérequis et installation
 

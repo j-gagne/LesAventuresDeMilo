@@ -16,7 +16,7 @@ test('démarre le terrain temporaire avec un vrai contexte WebGL et le manifeste
     observer.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-state'] });
   });
   const manifestResponse = page.waitForResponse((response) => response.url().endsWith('/assets/manifest.json'));
-  await page.goto('./');
+  await page.goto('./?map=movement-test');
   await expect(page.locator('#game')).toHaveAttribute('data-state', 'ready');
   const initialCamera = JSON.parse((await page.locator('#game').getAttribute('data-test-ready-camera'))!) as { x: number; y: number; width: number; height: number };
   expect(initialCamera.x).toBe(Math.max(0, 320 - initialCamera.width / 2));

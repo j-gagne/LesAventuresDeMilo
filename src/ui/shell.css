@@ -42,6 +42,10 @@ body { margin: 0; }
   pointer-events: none;
 }
 
+#game[data-map="erables"][data-state="ready"] ~ .status-panel {
+  clip-path: inset(50%);
+}
+
 h1 { margin: 0 0 4px; font-size: clamp(18px, 3vw, 24px); }
 p { margin: 8px 0; }
 .caption { font-size: 14px; }

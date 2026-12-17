@@ -8,14 +8,19 @@ Lire GAME_DESIGN.md, ART_DIRECTION.md, TECHNICAL_DESIGN.md et ROADMAP.md avant t
 - iPhone paysage prioritaire, contrôles tactiles robustes, clavier desktop, lisibilité enfant, français, audio réécoutable. Aucun combat, santé, faim obligatoire, pression temporelle éducative, publicité ou microtransaction.
 - Sauvegarde locale versionnée derrière une interface. Ne pas développer export/import ou cloud, mais ne pas bloquer leur ajout. Pas de backend ni d'API IA.
 - Lecture : réutiliser le contenu validé de MiloApprend-Content via adaptateur et fallback; ne pas modifier le projet existant. Maths indépendant. Ne pas inventer le contrat JSON réel.
-- Tests : ajouter tests unitaires et navigateur pertinents; exécuter typecheck, lint, tests, build et validation contenu quand disponibles. Ne jamais prétendre avoir testé un iPhone réel si seulement émulation. Signaler tout test non exécuté et pourquoi.
+- Ajouter des tests unitaires et navigateur pertinents selon les règles de validation ci-dessous.
 - Assets : originaux ou licences compatibles documentées; pas de copie de jeux commerciaux, pas de logo de marque. Signaler placeholders. Pas de photo source dans le repo.
 - Ne pas créer de compte, publier, pousser, fusionner, modifier une branche protégée ou effectuer une action destructive sans autorisation. Ne pas écraser le travail existant.
 - Fin de phase : résumer changements, fichiers, commandes et résultats réels, limites, décisions prises, étapes de validation manuelle et prochain jalon. Attendre l'accord avant de poursuivre.
 - Mettre à jour la documentation uniquement si décision approuvée ou clarification technique non contradictoire; identifier les hypothèses.
-- Ne surveille jamais activement les GitHub Actions après un push, sauf demande explicite de l'utilisateur.
-- Ne fais aucun polling et n'attends pas la fin des workflows.
-- N'entreprends aucune boucle de correction automatique de la CI.
-- Ne désactive aucun test pour contourner un échec.
-- Après les validations locales et le push, termine ton intervention.
-- L'utilisateur vérifiera lui-même les résultats dans GitHub et transmettra les diagnostics si nécessaire.
+
+## Validations et préservation du quota Codex
+
+- Privilégier les tests unitaires et navigateur ciblés sur les fonctionnalités modifiées. Exécuter les contrôles locaux pertinents parmi le typage, le lint, le build et la validation du contenu. Signaler les vérifications omises et pourquoi.
+- Réserver les suites complètes aux jalons importants. Ne pas lancer systématiquement la suite navigateur complète après chaque modification.
+- Pour chaque échec intermittent, limiter le travail à une seule investigation ciblée et une seule réexécution du scénario concerné.
+- Si le problème persiste, documenter l’échec et son impact potentiel, puis s’arrêter jusqu’à l’accord explicite de l’utilisateur.
+- Ne jamais affaiblir, désactiver ou supprimer un test pour obtenir un résultat positif. Éviter toute refactorisation disproportionnée pour un problème propre à l’environnement de test.
+- Accorder une importance particulière à la validation sur l’iPhone réel de l’utilisateur. Distinguer les résultats rapportés sur l’appareil des simulations navigateur. Ne jamais présenter une émulation comme un essai sur iPhone réel.
+- Ne jamais surveiller GitHub Actions, interroger périodiquement son état ni attendre la fin des workflows. Ne lancer aucune boucle de correction automatique de la CI.
+- Après les validations locales et les opérations Git explicitement autorisées, terminer l’intervention. L’utilisateur vérifiera les résultats dans GitHub et transmettra les diagnostics si nécessaire.

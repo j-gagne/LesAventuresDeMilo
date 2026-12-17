@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { movementTestWorld as world } from '../../content/maps/movement-test';
+import { drawErables } from '../rendering/erablesView';
+import { erablesWorld } from '../../content/maps/erables';
 import { settings } from '../../content/prototype-settings';
 import { Movement } from '../../domain/movement';
 import { Navigation } from '../../domain/navigation';
@@ -10,7 +11,7 @@ import { Diagnostics } from '../../ui/diagnostics';
 import { PerformanceMeter } from '../../platform/performance';
 
 export class MovementScene extends Phaser.Scene {
-  private readonly movement = new Movement(world, settings.footprint, settings.movement);
+  private readonly movement: Movement;
   private readonly meter = new PerformanceMeter();
   private navigation!: Navigation;
   private controls!: Controls;
@@ -22,11 +23,16 @@ export class MovementScene extends Phaser.Scene {
   private lastFrame = 0;
   private telemetryTime = 0;
 
-  constructor(private readonly parent: HTMLElement, private readonly onReady: () => void) { super({ key: 'movement' }); }
+  constructor(private readonly parent: HTMLElement, private readonly onReady: () => void, private readonly world: World) {
+    super({ key: 'movement' });
+    this.movement = new Movement(world, settings.footprint, settings.movement);
+  }
 
   create(): void {
+    const world = this.world;
     this.navigation = new Navigation(world, settings.footprint, settings.navigation.cellSize);
-    this.drawTerrain(world);
+    if (world === erablesWorld) drawErables(this);
+    else this.drawTerrain(world);
     this.player = new PlayerView(this);
     this.player.update(this.movement.position, this.movement.facing, false);
     this.marker = this.add.graphics().setDepth(9998);
@@ -121,7 +127,7 @@ export class MovementScene extends Phaser.Scene {
     this.debugGraphics.clear();
     if (!this.diagnostics.visible) return;
     this.debugGraphics.lineStyle(2, 0xff799c, 0.9);
-    for (const obstacle of world.obstacles) this.debugGraphics.strokeRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+    for (const obstacle of this.world.obstacles) this.debugGraphics.strokeRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
     const { x, y } = this.movement.position;
     this.debugGraphics.lineStyle(2, 0xffed65).strokeRect(x - settings.footprint.halfWidth, y - settings.footprint.halfHeight, settings.footprint.halfWidth * 2, settings.footprint.halfHeight * 2);
     const route = this.movement.route;

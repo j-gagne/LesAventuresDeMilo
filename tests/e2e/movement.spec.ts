@@ -14,7 +14,7 @@ async function tapWorld(page: Page, x: number, y: number) {
   await page.mouse.click(box.x + (x - current.cameraX) * current.zoom, box.y + (y - current.cameraY) * current.zoom);
 }
 async function boot(page: Page, debug = false) {
-  await page.goto(debug ? './?debug=1' : './');
+  await page.goto(debug ? './?map=movement-test&debug=1' : './?map=movement-test');
   await expect(page.locator('#game')).toHaveAttribute('data-state', 'ready');
   await expect(page.locator('#game')).toHaveAttribute('data-mode', 'idle');
 }
