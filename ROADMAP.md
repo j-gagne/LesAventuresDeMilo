@@ -10,6 +10,7 @@ les huit scénarios du correctif de zoom Safari, le multitouch, une fluidité ob
 de 60 FPS et un essai réussi avec Milo. Aucun relevé de performance supplémentaire
 n'est déduit de cette validation.
 Voir [le bilan et la procédure d'acceptation](docs/phase-1a-validation.md).
+Suivi de l'intégration : [pull request #2](https://github.com/j-gagne/LesAventuresDeMilo/pull/2).
 La finalisation GitHub et la fusion sont autorisées après réussite des vérifications
 et de la CI. La phase 1B n'est ni planifiée ni commencée. Aucun déploiement du jeu.
 

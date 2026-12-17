@@ -57,7 +57,7 @@ pas la validation physique de Safari et de l'ergonomie.
 | `npm run build` | Succès, base relative `./` |
 | `npm run build:test-path` | Succès, base `/LesAventuresDeMilo/` |
 | `npm run validate:dist` | Succès, 4 fichiers par build, références et fichiers privés exclus |
-| `npm run test:e2e` | **92 tests réussis**, 2,9 minutes, aucun ignoré, aucune nouvelle tentative |
+| `npm run test:e2e` | **92 tests réussis**, 2,5 minutes après l'ajustement du rendu, aucun ignoré, aucune nouvelle tentative |
 | `npm list --depth=0` | Neuf dépendances directes, versions attendues, aucun conflit |
 | Remplacement à chaud Vite | Trois cycles, un canvas; écouteurs clavier, touchstart, gesturestart et wheel stables; aucune erreur JavaScript |
 | Captures WebKit | Paysage 844 × 390, petit paysage 667 × 375, portrait 390 × 844 inspectés |
@@ -108,6 +108,9 @@ ci-dessus et ne doit pas être attribuée à l'émulation WebKit.
   une exécution réussie exige toujours les 92 scénarios. Les échecs conservent
   aussi le moteur graphique, l'état du jeu et les mesures disponibles en pièces
   jointes. Les règles de déplacement et la protection Safari restent inchangées.
+  Cet ajustement du rendu est postérieur à la validation manuelle utilisateur :
+  les captures avant/après ont été comparées sur ordinateur et la suite automatisée
+  complète a été relancée. Aucun nouvel essai physique ni relevé iPhone n'est revendiqué.
   Référence : [exécution Playwright en CI](https://playwright.dev/docs/ci).
 - Le nettoyage HMR était enregistré deux fois dans le même module : le second
   remplaçait le premier. Il est maintenant regroupé. Les contrôles se détachent
@@ -158,10 +161,11 @@ tests/e2e/movement.spec.ts
 tests/e2e/gestures.spec.ts
 ```
 
-Modifiés (13) :
+Modifiés (14) :
 
 ```text
 .github/workflows/ci.yml
+AGENTS.md
 playwright.config.ts
 README.md
 ROADMAP.md
