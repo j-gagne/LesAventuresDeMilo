@@ -28,7 +28,7 @@ export class MovementScene extends Phaser.Scene {
     this.navigation = new Navigation(world, settings.footprint, settings.navigation.cellSize);
     this.drawTerrain(world);
     this.player = new PlayerView(this);
-    this.player.update(this.movement.position, this.movement.facing, false, 0);
+    this.player.update(this.movement.position, this.movement.facing, false);
     this.marker = this.add.graphics().setDepth(9998);
     this.debugGraphics = this.add.graphics().setDepth(9999);
     const camera = this.cameras.main;
@@ -94,7 +94,7 @@ export class MovementScene extends Phaser.Scene {
       if (milliseconds > settings.movement.interruptionMs) this.controls.reset();
       else this.movement.advance(milliseconds);
     } else this.lastFrame = 0;
-    this.player.update(this.movement.renderPosition, this.movement.facing, this.movement.moving, now);
+    this.player.update(this.movement.renderPosition, this.movement.facing, this.movement.moving);
     if (this.markerTime && now - this.markerTime > 1600 && this.movement.mode !== 'auto') {
       this.marker.clear();
       document.querySelector('#destination-feedback')!.textContent = '';

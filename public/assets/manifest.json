@@ -1,4 +1,7 @@
 {
   "schemaVersion": 1,
-  "assets": []
+  "assets": [
+    { "id": "milo.base", "path": "characters/milo/milo-spritesheet.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/source/milo, marche v2 fournie dans milo-animations-v2.zip" },
+    { "id": "milo.idle", "path": "characters/milo/milo-idle-original.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/incoming/milo, planche originale pour les poses d’attente" }
+  ]
 }

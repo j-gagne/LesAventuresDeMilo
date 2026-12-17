@@ -1,5 +1,10 @@
 # Ressources de production
 
+## Milo — phase 1B.1
+
+La marche utilise la planche v2 de `art/source/milo` et l’attente conserve la planche originale de `art/incoming/milo`. Les deux PNG sont distribués sans retouche. Voir [le bilan](phase-1b1.md).
+Les sections suivantes décrivent notamment l'historique des phases 0 et 1A.
+
 `docs/references/` contient les concepts artistiques officiels. Ils ne sont ni des
 sprites, ni des atlas, ni des fichiers à distribuer avec le jeu. Aucun découpage
 automatique n'est autorisé sans validation. Aucune photo source de Milo ne doit
