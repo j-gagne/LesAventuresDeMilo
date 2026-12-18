@@ -15,16 +15,31 @@ test('habitants : dialogue proche, fermeture, approche au toucher et reprise', a
   await expect(dialog.locator('img')).toHaveJSProperty('naturalWidth', 256);
   await expect(game).toHaveAttribute('data-suspended', 'true');
   await page.keyboard.press('ArrowRight');
+  await game.evaluate(element => { element.dataset.observeResident = 'jo'; });
+  await expect(game).toHaveAttribute('data-resident-position', /.+/);
   await dialog.getByRole('button').tap();
   await expect(game).toHaveAttribute('data-suspended', 'false');
   await expect(game).toHaveAttribute('data-player-x', '1672.000');
-  await game.tap({ position: { x: 160, y: 124 } });
+  const jo = await game.evaluate(element => {
+    const d = element.dataset;
+    const { x, y }: { x: number; y: number } = JSON.parse(d.residentPosition!);
+    const bounds = element.getBoundingClientRect();
+    return {
+      x: bounds.left + (x - Number(d.cameraX)) * Number(d.zoom),
+      y: bounds.top + (y - 32 - Number(d.cameraY)) * Number(d.zoom),
+    };
+  });
+  await page.touchscreen.tap(jo.x, jo.y);
+  await expect(game).toHaveAttribute('data-mode', 'auto');
   await expect(dialog).toHaveAccessibleName('Jo');
   await expect(dialog.locator('img')).toHaveAttribute('src', /portraits\/jo\.png$/);
   await expect(dialog).toContainText('trésors');
+  const approached = Number(await game.getAttribute('data-player-x'));
+  expect(approached).toBeLessThan(1672);
   await page.keyboard.press('Escape');
   await expect(dialog).not.toBeVisible();
   await page.keyboard.down('ArrowRight');
   await expect(game).toHaveAttribute('data-mode', 'manual');
+  await expect.poll(async () => Number(await game.getAttribute('data-player-x'))).toBeGreaterThan(approached);
   await page.keyboard.up('ArrowRight');
 });

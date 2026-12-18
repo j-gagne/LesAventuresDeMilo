@@ -1,6 +1,8 @@
 name: Déployer GitHub Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -13,23 +15,9 @@ concurrency:
 jobs:
   build:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version-file: .node-version
-          cache: npm
-      - run: npm install --global npm@12.1.0
-      - run: npm ci
-      - run: npm run validate:content
-      - run: npm run build -- --base=/LesAventuresDeMilo/
-      - run: node scripts/validate-dist.mjs --pages
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
-        with:
-          path: dist
+    uses: ./.github/workflows/ci.yml
+    with:
+      publish: true
 
   deploy:
     if: github.ref == 'refs/heads/main'

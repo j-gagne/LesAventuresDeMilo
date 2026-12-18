@@ -179,10 +179,14 @@ npm run build -- --base=/mon-jeu/
 
 ## Publication sur GitHub Pages
 
-Dans **Actions → Déployer GitHub Pages → Run workflow**, choisir **main**.
-Seule cette branche peut construire et publier le jeu. Le workflow manuel
-vérifie le contenu, construit avec la base `/LesAventuresDeMilo/` et contrôle
-`dist/` avant de publier ce seul dossier. Il est indépendant de la CI Qualité.
+Chaque push sur `main` déclenche le workflow Pages. Il réutilise les contrôles
+de Qualité (typage, lint, tests unitaires, contenu et deux builds), puis publie
+uniquement le dossier vérifié `dist-subpath/` avec la base `/LesAventuresDeMilo/`.
+Pour republier manuellement, utiliser **Actions → Déployer GitHub Pages → Run workflow**
+sur **main**. Les mêmes contrôles s’appliquent.
+
+Les PR et le déclenchement manuel de **Qualité** ajoutent Playwright sur
+Chromium et WebKit, à la racine et en sous-chemin, sans publication.
 
 [Ouvrir le jeu](https://j-gagne.github.io/LesAventuresDeMilo/) sans compte.
 La sauvegarde IndexedDB reste dans le navigateur, par origine. Une partie

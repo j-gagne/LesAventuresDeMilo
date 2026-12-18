@@ -10,8 +10,9 @@ const referenceHashes = new Set(await Promise.all((await readdir(references)).ma
   return createHash('sha256').update(await readFile(resolve(references, name))).digest('hex');
 })));
 
-const pages = process.argv.includes('--pages');
-for (const directory of pages ? ['dist'] : ['dist', 'dist-subpath']) {
+const subpath = process.argv.includes('--pages-subpath');
+const pages = subpath || process.argv.includes('--pages');
+for (const directory of pages ? [subpath ? 'dist-subpath' : 'dist'] : ['dist', 'dist-subpath']) {
   const output = resolve(root, directory);
   const entries = await readdir(output, { recursive: true, withFileTypes: true });
   const html = await readFile(resolve(output, 'index.html'), 'utf8');

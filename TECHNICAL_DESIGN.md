@@ -1,7 +1,7 @@
 # Architecture technique — proposition à valider au prototype
 
 ## Stack et limites
-Projet indépendant TypeScript strict, Phaser, Vite, npm, hébergement statique et PWA future. Publication manuelle depuis main sur GitHub Pages avec une base Vite explicite. Le build par défaut conserve une base relative pour les autres hébergeurs. Versions approuvées et verrouillées via lockfile; Node 24.21.0 et npm 12.1.0 conservés sans modification globale du poste. Pas de backend, comptes, Supabase, IA distante, export/import ni synchronisation initialement. Pas de dépendance UI lourde sans justification; menus DOM accessibles ou scènes Phaser selon besoin. Ne pas modifier les dépôts Milo Apprend. Voir [les décisions de phase 0](docs/phase-0.md).
+Projet indépendant TypeScript strict, Phaser, Vite, npm, hébergement statique et PWA future. Publication automatique après les contrôles essentiels ou sur demande depuis main sur GitHub Pages avec une base Vite explicite. Le build par défaut conserve une base relative pour les autres hébergeurs. Versions approuvées et verrouillées via lockfile; Node 24.21.0 et npm 12.1.0 conservés sans modification globale du poste. Pas de backend, comptes, Supabase, IA distante, export/import ni synchronisation initialement. Pas de dépendance UI lourde sans justification; menus DOM accessibles ou scènes Phaser selon besoin. Ne pas modifier les dépôts Milo Apprend. Voir [les décisions de phase 0](docs/phase-0.md).
 
 ## Organisation proposée
 ```
