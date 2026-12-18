@@ -1,0 +1,35 @@
+import Phaser from 'phaser';
+import { tileSize } from '../../content/maps/erables';
+import { columns, rows, villageFrame, waterFrames } from '../../content/maps/erables-terrain';
+import { villageObjects } from '../../content/maps/erables-village';
+
+export function drawVillage(scene: Phaser.Scene): void {
+  // Un seul petit atlas pour la couche de sol. Phaser écarte les tuiles hors champ.
+  const atlas = document.createElement('canvas');
+  atlas.width = 7 * tileSize;
+  atlas.height = 6 * tileSize;
+  const ctx = atlas.getContext('2d')!;
+  ctx.imageSmoothingEnabled = false;
+  const source = (key: string) => scene.textures.get(key).getSourceImage() as HTMLImageElement;
+  ctx.drawImage(source('terrain'), 0, 0);
+  waterFrames.forEach((key, index) => {
+    const frame = 21 + index;
+    ctx.drawImage(source('ext.' + key), frame % 7 * tileSize, Math.floor(frame / 7) * tileSize);
+  });
+  scene.textures.addCanvas('village.tiles', atlas)!.setFilter(Phaser.Textures.FilterMode.NEAREST);
+  const data = Array.from({ length: rows }, (_, y) => Array.from({ length: columns }, (_, x) => villageFrame(x, y)));
+  const map = scene.make.tilemap({ data, tileWidth: tileSize, tileHeight: tileSize });
+  const tiles = map.addTilesetImage('village.tiles', 'village.tiles', tileSize, tileSize, 0, 0, 0)!;
+  map.createLayer(0, tiles, 0, 0)!.setDepth(-1);
+
+  for (const { key, x, y, anchorX, anchorY, depth } of villageObjects) {
+    const image = scene.add.image(x, y, key);
+    image.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    image.setOrigin(anchorX / image.width, anchorY / image.height).setDepth(depth);
+    if (key === 'ext.bridge.wood') {
+      // La lisse avant passe au premier plan, le tablier reste sous les pieds.
+      const rail = scene.add.image(x, y, key).setOrigin(image.originX, image.originY);
+      rail.setCrop(0, 67, image.width, image.height - 67).setDepth(y);
+    }
+  }
+}

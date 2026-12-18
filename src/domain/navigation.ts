@@ -80,13 +80,22 @@ export class Navigation {
     const free = this.points.map((point) => isFree(point, world, foot));
     for (let id = 0; id < this.points.length; id++) {
       if (!free[id]) continue;
+      // Les 8 voisins se trouvent à une cellule au plus sur chaque axe.
+      // Ne rejeter que les obstacles hors du balayage maximal des pieds.
+      const center = this.points[id]!;
+      const dxMax = cellSize + foot.halfWidth;
+      const dyMax = cellSize + foot.halfHeight;
+      const nearby = world.obstacles.filter(o =>
+        o.x <= center.x + dxMax && o.x + o.width >= center.x - dxMax &&
+        o.y <= center.y + dyMax && o.y + o.height >= center.y - dyMax);
+      const local = { ...world, obstacles: nearby };
       const x = id % this.columns;
       const y = Math.floor(id / this.columns);
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
         if ((!dx && !dy) || x + dx < 0 || x + dx >= this.columns || y + dy < 0 || y + dy >= rows) continue;
         const next = id + dy * this.columns + dx;
         if (!free[next] || (dx && dy && (!free[id + dx] || !free[id + dy * this.columns]))) continue;
-        if (canTravel(this.points[id]!, this.points[next]!, world, foot)) this.edges[id]!.push(next);
+        if (canTravel(center, this.points[next]!, local, foot)) this.edges[id]!.push(next);
       }
     }
     // Composantes calculées une fois : pas de recherche répétée vers une zone isolée.

@@ -13,12 +13,36 @@ La validation définitive inclut le correctif caméra `c0bfffa`. La
 [PR #2](https://github.com/j-gagne/LesAventuresDeMilo/pull/2) est fusionnée dans `main`.
 **Phase 1B.1 validée.** L’utilisateur a approuvé en jeu la marche définitive de Milo dans les quatre directions. Voir le [bilan et les essais](docs/phase-1b1.md).
 
+## Phase 1C — Village des Érables
+
+**Phase 1C officiellement validée.** L’utilisateur confirme la réussite de la validation
+visuelle et fonctionnelle sur son iPhone. Les 23 tests unitaires ciblés et les deux
+essais de traversée du pont sous Chromium et WebKit mobile simulé ont réussi.
+Aucun relevé chiffré de fluidité sur iPhone n’a été communiqué pour cette carte.
+
+La carte par défaut ouvre la place de la fontaine. Suivre la rue vers l’est pour
+traverser le pont, puis remonter vers la bibliothèque ou descendre vers le potager.
+Les commerces sont au nord de la place. Au sud, la promenade dessert la maison
+de Milo à l’ouest, la mairie à l’est et le quai au bord de la baie.
+
+Cette zone de 120 × 80 tuiles utilise les 69 PNG du kit d’extension, vérifiés avec
+le manifeste de `art/incoming/erables-extension/`. Les planches et les aperçus
+restent hors production. La grille d’eau définit les obstacles des rives. Seul
+le tablier du pont donne accès à l’autre rive. Le quai est décoratif.
+Les bâtiments, le jardin, le mobilier et les coffres n’ont aucune interaction.
+
+Pour reproduire le parcours sur iPhone, ouvrir le build en paysage sur le réseau local,
+puis comparer le passage sur le pont au joystick et au toucher depuis les deux
+rives. Essayer de sortir latéralement du pont et longer les berges. Vérifier
+aussi la profondeur près des arbres et des façades. Utiliser `?debug=1`
+pour visualiser les emprises et relever la fluidité après un tour du village.
+
 ## Calibration 1B.2 validée sur iPhone
 
 L’utilisateur a validé les proportions, les graphismes, la profondeur, les déplacements
 et le zoom actuel. Voir le [bilan de la calibration et des tests WebKit](docs/phase-1b2.md).
 
-La carte par défaut ouvre le Village des Érables. Le paramètre `?map=movement-test`
+Ouvrir la calibration avec `?map=calibration`. Le paramètre `?map=movement-test`
 rétablit le terrain de régression de la phase 1A. Ajouter `?debug=1` au village ou
 `?map=movement-test&debug=1` au terrain technique pour mesurer chaque scène séparément.
 
