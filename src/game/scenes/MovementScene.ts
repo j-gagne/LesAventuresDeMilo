@@ -1,3 +1,6 @@
+import { Pickups } from '../systems/pickups';
+import type { Pickup } from '../../domain/inventory';
+import { localSave } from '../../services/saveRepository';
 import { Residents } from '../systems/residents';
 import type { ResidentDefinition } from '../../domain/resident';
 import Phaser from 'phaser';
@@ -13,6 +16,7 @@ import { PerformanceMeter } from '../../platform/performance';
 export class MovementScene extends Phaser.Scene {
   private readonly movement: Movement;
   private readonly meter = new PerformanceMeter();
+  private pickups?: Pickups;
   private residents?: Residents;
   private navigation!: Navigation;
   private controls!: Controls;
@@ -25,7 +29,8 @@ export class MovementScene extends Phaser.Scene {
   private telemetryTime = 0;
 
   constructor(private readonly parent: HTMLElement, private readonly onReady: () => void, private readonly world: World,
-    private readonly people: ResidentDefinition[], private readonly drawMap?: (scene: Phaser.Scene) => void) {
+    private readonly people: ResidentDefinition[], private readonly drops: Pickup[],
+    private readonly drawMap?: (scene: Phaser.Scene) => void) {
     super({ key: 'movement' });
     this.movement = new Movement(world, settings.footprint, settings.movement);
   }
@@ -49,9 +54,9 @@ export class MovementScene extends Phaser.Scene {
     this.controls = new Controls(this.parent, document.querySelector<HTMLElement>('#joystick')!, {
       manual: (vector, takeControl) => {
         this.movement.setManual(vector, takeControl);
-        if (takeControl) { this.residents?.cancel(); this.marker.clear(); }
+        if (takeControl) { this.residents?.cancel(); this.pickups?.cancel(); this.marker.clear(); }
       },
-      cancel: () => { this.residents?.cancel(); this.movement.stop(); this.marker.clear(); this.lastFrame = 0; },
+      cancel: () => { this.residents?.cancel(); this.pickups?.cancel(); this.movement.stop(); this.marker.clear(); this.lastFrame = 0; },
       destination: (point) => this.navigate(point),
       toWorld: (client) => {
         const bounds = this.parent.getBoundingClientRect();
@@ -61,9 +66,17 @@ export class MovementScene extends Phaser.Scene {
     if (this.people.length) {
       this.residents = new Residents(this, world, this.people, open => this.controls.setDialogue(open));
     }
+    if (this.drops.length) {
+      this.pickups = new Pickups(this, world, this.drops, localSave, open => {
+        this.controls.setBag(open);
+        if (open) this.scene.pause();
+        else this.scene.resume();
+      });
+    }
     const cleanup = (): void => {
       this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
       this.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
+      this.pickups?.destroy();
       this.residents?.destroy();
       this.controls.destroy();
       this.diagnostics.destroy();
@@ -75,7 +88,8 @@ export class MovementScene extends Phaser.Scene {
   }
 
   private navigate(point: Point): void {
-    const selection = this.residents?.select(point, this.movement.position);
+    this.pickups?.cancel();
+    const selection = this.residents?.select(point, this.movement.position) ?? this.pickups?.select(point);
     if (selection === 'talk') return;
     if (selection) point = selection;
     const start = performance.now();
@@ -110,6 +124,7 @@ export class MovementScene extends Phaser.Scene {
       else {
         this.movement.advance(milliseconds);
         this.residents?.update(milliseconds, this.movement.position, this.movement.mode === 'auto');
+        this.pickups?.update(this.movement.position, this.movement.mode === 'auto');
       }
     } else this.lastFrame = 0;
     this.player.update(this.movement.renderPosition, this.movement.facing, this.movement.moving);

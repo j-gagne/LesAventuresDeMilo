@@ -43,3 +43,18 @@ it('valide chaque circuit, les pauses et les empreintes dans le village actuel',
     }
   }
 });
+
+it('place Flo au verger et Za sur la place avec leurs propres portraits et animations', () => {
+  for (const [id, role, start, frames] of [
+    ['flo', 'Protectrice des animaux', [3160, 1518], 7],
+    ['za', 'Exploratrice', [1760, 1232], 8],
+  ] as const) {
+    const npc = erablesResidents.find(r => r.id === id)!;
+    expect(npc.role).toContain(role);
+    expect(npc.stops[0]).toEqual(start);
+    const art = kit.characters.find(c => c.id === npc.id)!;
+    expect(art.portrait).toBe('portraits/' + id + '.png');
+    expect(art.sprite).toBe('sprites/' + id + '.png');
+    expect(art.walkFramesPerDirection).toBe(frames);
+  }
+});

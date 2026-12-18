@@ -1,0 +1,7 @@
+# Inventaire des Érables — 52 icônes
+Art approuvé, candidat à l'intégration. 52 PNG RGBA de 64 × 64 px, objets isolés, marge transparente ≥4 px; dimensions et SHA-256 dans manifest.json. Les quatre planches sources sont dans references/ et ne doivent pas être publiées. Découpage et normalisation nearest-neighbor; filtrage au plus proche voisin conseillé. Ces icônes ne sont pas des sprites du monde à l'échelle de Milo, prévoir des représentations de ramassage distinctes ou redimensionnées, à calibrer.
+## Périmètre conseillé 3A
+Données de catalogue distinctes du rendu, identifiants stables. Le manifeste est un catalogue graphique et n'établit pas les valeurs ni les règles de jeu. coin-stack est une variante visuelle du solde de pièces, pas une deuxième monnaie. Pas de mécanisme d'échange, d'ouverture de coffres, de récompenses rares ou d'utilisation d'outils à ce stade. Aucune arme ni combat. Le catalogue complet peut être intégré mais seule une petite sélection de matériaux et nourriture doit être collectable pendant la validation initiale.
+Les objets restent disponibles dans un inventaire simple, quantités numériques, filtres de catégorie, description lisible; pas de perte d'objet en cas d'erreur. Sauvegarde versionnée et isolée avec évolution future possible, sans implémenter export/import. Les objets, données et sauvegarde restent extensibles pour les futures phases.
+## Vérifications
+52 objets, 52 identifiants uniques, dimensions et transparence vérifiées, intégrité ZIP vérifiée. Aucune validation Phaser ou iPhone ici. 

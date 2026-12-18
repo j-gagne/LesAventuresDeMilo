@@ -34,6 +34,27 @@
       </aside>
       <button id="touch-probe" type="button" hidden>Test tactile</button>
     </div>
+    <button id="bag-open" class="wood-button" aria-haspopup="dialog" aria-keyshortcuts="I" hidden>
+      <svg width="36" height="36" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+        <path fill="#603718" d="M10 6V1h12v5h4v4h2v5h3v13h-4v3H5v-3H1V15h3v-5h2V6zm3 0h6V4h-6z"/>
+        <path fill="#b3652a" d="M6 12h20v16H6zM3 18h2v8H3zm24 0h2v8h-2z"/>
+        <path fill="#e5a447" d="M8 8h16v2h2v5h-2v2H8v-2H6v-5h2zM9 21h14v6H9z"/>
+        <path fill="#ffdb81" d="M9 9h13v2H9zM9 21h14v2H9z"/>
+        <path fill="#643916" d="M13 13h6v7h-6z"/><path fill="#ffe684" d="M15 15h2v3h-2z"/>
+      </svg>Mon sac
+    </button>
+    <button id="gather" class="wood-button" hidden aria-keyshortcuts="R"><img alt="" width="38" height="38">Ramasser</button>
+    <div id="pickup-feedback" role="status" aria-live="polite" hidden></div>
+    <dialog id="bag" aria-labelledby="bag-title">
+      <header>
+        <h2 id="bag-title">Mon sac</h2>
+        <span id="balance"><img alt="Pièces" width="36" height="36"><b>0</b></span>
+        <form method="dialog"><button autofocus aria-label="Fermer le sac">×</button></form>
+      </header>
+      <div id="bag-filters" role="group" aria-label="Catégories"></div>
+      <div id="bag-grid" role="group" aria-label="Objets du sac"></div>
+      <section id="bag-detail" aria-live="polite"></section>
+    </dialog>
     <button id="talk" hidden type="button" aria-haspopup="dialog" aria-keyshortcuts="E">
       <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
         <path d="M4 4h24v18H16L8 29v-7H4z" fill="#fff6db" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
