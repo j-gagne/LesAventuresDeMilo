@@ -1,6 +1,7 @@
 import { createGame } from './game/createGame';
 import { protectGameGestures } from './platform/gameGestures';
 import './ui/shell.css';
+import './ui/inventory.css';
 
 const parent = document.querySelector<HTMLElement>('#game');
 const status = document.querySelector<HTMLElement>('#boot-status');

@@ -33,18 +33,18 @@ l’habitant ciblé. La conversation suspend les commandes. Chaque habitant disp
 
 Deux tests unitaires réussis (fichiers et indices, circuits et pauses).
 Le scénario tactile a réussi dans Chromium et WebKit mobile simulé à la racine.
-Il couvre Flo et Jo, les portraits, la fermeture et la reprise des commandes.
+Lors de la phase 2, il couvrait Flo et Jo, les portraits, la fermeture et la reprise des commandes.
 Typage, lint, manifeste et build de production réussis. Suite complète non lancée.
 Aucune nouvelle régression observée dans ce périmètre. Aucun chiffre de performance
 sur iPhone réel ne peut être déduit de ces essais.
 
 ## Essai sur iPhone en paysage
 
-1. Sur la place, parler à Flo avec le bouton, puis toucher Jo. Vérifier la
+1. Sur la place, parler à Za avec le bouton, puis toucher Jo. Vérifier la
    lisibilité des portraits et fermer chaque dialogue avec « Au revoir ! ».
 2. Toucher un habitant éloigné et reprendre la main au joystick avant l’arrivée.
 3. Au nord, observer Gisèle, Pierre et Mathi. Au sud, retrouver Sophie près de
    la maison, Denis à la mairie et Maxou au quai.
-4. Traverser le pont vers Émilie à la bibliothèque et Za au verger.
+4. Traverser le pont vers Émilie à la bibliothèque et Flo au verger.
 5. Vérifier la marche, les arrêts et la profondeur de chaque personnage.
    Comparer la fluidité sur la place et près du pont avec `?debug=1`.

@@ -2,8 +2,8 @@ import type { ResidentDefinition } from '../domain/resident';
 
 // Petits circuits locaux. Les points et les segments sont vérifiés à la création.
 export const erablesResidents: ResidentDefinition[] = [
-  { id: 'flo', role: 'Exploratrice', speed: 66, firstPause: 4500,
-    greeting: 'Salut Milo ! Tu viens explorer le village ? Le pont est par là, à droite !',
+  { id: 'za', role: 'Exploratrice · Chasses au trésor et énigmes', speed: 60, firstPause: 4500,
+    greeting: 'Salut Milo ! J’adore les chasses au trésor. Une énigme pour toi : qui chante sur la place et crache de l’eau ?',
     stops: [[1760, 1232], [1840, 1220], [1800, 1144], [1670, 1160], [1670, 1210]] },
   { id: 'jo', role: 'Collectionneur · Échanges rares', speed: 54, firstPause: 1700,
     greeting: 'Salut Milo ! Je collectionne les trésors rares. Mon préféré tient dans ma poche !',
@@ -11,8 +11,8 @@ export const erablesResidents: ResidentDefinition[] = [
   { id: 'sophie', role: 'Guide de l’aventure', speed: 57, firstPause: 2300,
     greeting: 'Bienvenue chez toi, Milo ! Je suis là pour te guider dans tes aventures.',
     stops: [[906, 1876], [904, 1946], [777, 1940], [780, 1874]] },
-  { id: 'za', role: 'Protectrice des animaux', speed: 60, firstPause: 3300,
-    greeting: 'Coucou Milo ! Regarde sous les pommiers. Tu vois les petites traces de pattes ?',
+  { id: 'flo', role: 'Protectrice des animaux · Nature et jardinage', speed: 66, firstPause: 3300,
+    greeting: 'Coucou Milo ! Je plante des fleurs pour les abeilles. Tu les vois butiner près des pommiers ?',
     stops: [[3160, 1518], [3160, 1440], [3250, 1438], [3246, 1550]] },
   { id: 'pierre', role: 'Menuisier', speed: 51, firstPause: 2100,
     greeting: 'Bonjour Milo ! Tu sens le bois tout frais ? Je prépare un joli banc pour la place.',

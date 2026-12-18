@@ -17,6 +17,9 @@ Pour Milo en 1B.1 : cellules 80 × 80, hauteur visible cible 64 pixels, ancrage 
 
 Les références A pour les proportions et B pour les expressions restent les repères de conception. Tenues futures prévues pour l'exploration, l'hiver, la plage, le jardinage, la menuiserie, la magie, le soccer et le pyjama. Les compagnons prévus sont le chien, le chat, le lapin, le renard et le petit dinosaure vert amical, avec les mêmes capacités.
 
+## Flo et Za
+La phase 3A change leurs rôles et lieux de promenade. Chacune conserve son identité visuelle, son portrait et sa planche du kit v2. Flo garde ses sept poses de marche par direction et Za ses huit poses. Les rôles actuels sont définis dans le GDD et les données du village.
+
 ## Production graphique
 Proposition initiale : tuiles 32×32, personnage 48–64 px de haut, cellule de sprite à fixer après test; ancrage aux pieds stable. Quatre orientations graphiques, mouvement huit directions. Idle, marche, course, ramassage, coffre, coupe du bois, célébration; ensuite pêche, arrosage, manger, dormir, caresser, luge. Définir une grille et un atlas cohérents, transparence, noms stables, dimensions et cadence documentées. Couches corps/cheveux/vêtements/accessoires alignées par frame; vérifier clipping et ordre de profondeur. Pas d'agrandissement flou des sprites. Les illustrations conceptuelles ne doivent pas être découpées automatiquement en assets de production sans validation.
 

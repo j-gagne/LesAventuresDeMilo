@@ -13,6 +13,16 @@ La validation définitive inclut le correctif caméra `c0bfffa`. La
 [PR #2](https://github.com/j-gagne/LesAventuresDeMilo/pull/2) est fusionnée dans `main`.
 **Phase 1B.1 validée.** L’utilisateur a approuvé en jeu la marche définitive de Milo dans les quatre directions. Voir le [bilan et les essais](docs/phase-1b1.md).
 
+## Phase 3A — Mon sac
+
+Phase officiellement validée par l’utilisateur.
+
+Dans le village, toucher un objet brillant pour le rejoindre et le ramasser, ou
+utiliser « Ramasser » à proximité (touche R). « Mon sac » (I) met la partie en
+pause. Fermer avec la croix, I ou Échap. Les quantités et le solde sont enregistrés
+sur cet appareil à chaque collecte. Garder la même adresse, le même port et
+le même navigateur pour retrouver le sac. Voir [la procédure de validation](docs/phase-3-inventaire.md).
+
 ## Phase 2 — Habitants des Érables
 
 Phase officiellement validée après les essais visuels et fonctionnels sur iPhone.

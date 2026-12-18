@@ -1,0 +1,1260 @@
+{
+  "version": 1,
+  "status": "inventory icon candidates; art approved, not tested in Phaser",
+  "size": [
+    64,
+    64
+  ],
+  "visibleMax": 56,
+  "note": "coin-stack is alternate currency visual, not separate currency; no gameplay values yet",
+  "items": [
+    {
+      "id": "log",
+      "nameFr": "Bûche",
+      "category": "materials",
+      "file": "icons/log.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        9,
+        60,
+        55
+      ],
+      "sha256": "92913540a891ed0c10e36bbb2baa0450c3c32ae8ed62f57b2f31df8bcf38b090",
+      "source": "references/materials.png",
+      "sourceCrop": [
+        72,
+        97,
+        345,
+        323
+      ]
+    },
+    {
+      "id": "branches",
+      "nameFr": "Branches",
+      "category": "materials",
+      "file": "icons/branches.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        8,
+        60,
+        55
+      ],
+      "sha256": "9e12feff27801877780c1e66b23407b980067a4bc9281b8bb80077a403808c7c",
+      "source": "references/materials.png",
+      "sourceCrop": [
+        409,
+        86,
+        690,
+        324
+      ]
+    },
+    {
+      "id": "planks",
+      "nameFr": "Planches",
+      "category": "materials",
+      "file": "icons/planks.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        7,
+        60,
+        57
+      ],
+      "sha256": "4d6c0e9f9e5327d2781e09cece80fc213d1b22a6597d8990b938e04e4d5040bc",
+      "source": "references/materials.png",
+      "sourceCrop": [
+        748,
+        83,
+        1039,
+        342
+      ]
+    },
+    {
+      "id": "stone",
+      "nameFr": "Pierre",
+      "category": "materials",
+      "file": "icons/stone.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        11,
+        60,
+        52
+      ],
+      "sha256": "cba348dde7a62644d3fe83b63e80ab702eec432d6cca3413c1d8660357f706fe",
+      "source": "references/materials.png",
+      "sourceCrop": [
+        1129,
+        130,
+        1358,
+        299
+      ]
+    },
+    {
+      "id": "iron-ore",
+      "nameFr": "Minerai de fer",
+      "category": "materials",
+      "file": "icons/iron-ore.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        7,
+        60,
+        56
+      ],
+      "sha256": "cfae7d9eb9462b3246265bab2c730083b7ea64652ff07d4fd7c38efe9aa83107",
+      "source": "references/materials.png",
+      "sourceCrop": [
+        76,
+        428,
+        335,
+        654
+      ]
+    },
+    {
+      "id": "clay",
+      "nameFr": "Argile",
+      "category": "materials",
+      "file": "icons/clay.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        10,
+        60,
+        54
+      ],
+      "sha256": "c78ef6981a45106fd5902981bdb657ddc29c23cac65ffba5140db18df3f43e2e",
+      "source": "references/materials.png",
+      "sourceCrop": [
+        430,
+        453,
+        674,
+        645
+      ]
+    },
+    {
+      "id": "sand",
+      "nameFr": "Sable",
+      "category": "materials",
+      "file": "icons/sand.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        13,
+        60,
+        51
+      ],
+      "sha256": "be2d09a53e5ee779bd6539cf250a266311201431da234f4f8fe4cb913986aef3",
+      "source": "references/materials.png",
+      "sourceCrop": [
+        748,
+        455,
+        1021,
+        639
+      ]
+    },
+    {
+      "id": "plant-fiber",
+      "nameFr": "Fibres végétales",
+      "category": "materials",
+      "file": "icons/plant-fiber.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        9,
+        60,
+        55
+      ],
+      "sha256": "747596a81069d9b333930faa073c43f9df301c0eb5faa7239e75a72f20cd427c",
+      "source": "references/materials.png",
+      "sourceCrop": [
+        1090,
+        420,
+        1380,
+        659
+      ]
+    },
+    {
+      "id": "maple-leaves",
+      "nameFr": "Feuilles d’érable",
+      "category": "materials",
+      "file": "icons/maple-leaves.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        7,
+        60,
+        57
+      ],
+      "sha256": "a3b815a7b6af96a95ae0c14fa5f57aee4fedb1ce581bf3eb3323245eb24b9bfc",
+      "source": "references/materials.png",
+      "sourceCrop": [
+        55,
+        741,
+        366,
+        1018
+      ]
+    },
+    {
+      "id": "maple-sap",
+      "nameFr": "Eau d’érable",
+      "category": "materials",
+      "file": "icons/maple-sap.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        14,
+        4,
+        49,
+        60
+      ],
+      "sha256": "c0a2288b2fc562d55f82a1e838f1f08f53e8d32b3dd0e70c2f4ae953fb45ea4d",
+      "source": "references/materials.png",
+      "sourceCrop": [
+        454,
+        736,
+        627,
+        1012
+      ]
+    },
+    {
+      "id": "straw",
+      "nameFr": "Paille",
+      "category": "materials",
+      "file": "icons/straw.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        6,
+        60,
+        57
+      ],
+      "sha256": "1242e7d92bbfbd2b569bca63edc5c6e27ec17c49a35070a593538d181336bfd0",
+      "source": "references/materials.png",
+      "sourceCrop": [
+        725,
+        739,
+        1033,
+        1021
+      ]
+    },
+    {
+      "id": "fabric",
+      "nameFr": "Tissu",
+      "category": "materials",
+      "file": "icons/fabric.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        9,
+        60,
+        54
+      ],
+      "sha256": "b5e6c0295aa52ab9755e56f2b241c0e816eca1ec12cf1ff3e737ad5aadc456bd",
+      "source": "references/materials.png",
+      "sourceCrop": [
+        1082,
+        763,
+        1390,
+        1008
+      ]
+    },
+    {
+      "id": "axe",
+      "nameFr": "Hache",
+      "category": "tools",
+      "file": "icons/axe.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        5,
+        4,
+        59,
+        60
+      ],
+      "sha256": "3e59d9f8f9520039929b2b0d7d2913016c5451767955286ee407d3132a04ce35",
+      "source": "references/tools.png",
+      "sourceCrop": [
+        66,
+        66,
+        379,
+        388
+      ]
+    },
+    {
+      "id": "pickaxe",
+      "nameFr": "Pioche",
+      "category": "tools",
+      "file": "icons/pickaxe.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        6,
+        4,
+        58,
+        60
+      ],
+      "sha256": "548d79b4aa81a504f83eac7c358ed022b6e268829ba9afc9717763affc5cd981",
+      "source": "references/tools.png",
+      "sourceCrop": [
+        502,
+        62,
+        812,
+        394
+      ]
+    },
+    {
+      "id": "shovel",
+      "nameFr": "Pelle",
+      "category": "tools",
+      "file": "icons/shovel.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        8,
+        4,
+        56,
+        60
+      ],
+      "sha256": "e7521c7a5a86dfef58e4840c11b8073000783ac11ea98d8d28c1122f772970c4",
+      "source": "references/tools.png",
+      "sourceCrop": [
+        962,
+        40,
+        1274,
+        404
+      ]
+    },
+    {
+      "id": "watering-can",
+      "nameFr": "Arrosoir",
+      "category": "tools",
+      "file": "icons/watering-can.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        8,
+        60,
+        55
+      ],
+      "sha256": "41cfd2bd9483e54bce55ba99431863467cc7e4faa7f6f153ba3b1ed22e2062eb",
+      "source": "references/tools.png",
+      "sourceCrop": [
+        1367,
+        76,
+        1720,
+        373
+      ]
+    },
+    {
+      "id": "fishing-rod",
+      "nameFr": "Canne à pêche",
+      "category": "tools",
+      "file": "icons/fishing-rod.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        4,
+        59,
+        60
+      ],
+      "sha256": "0bbe195eb9646fd6814dc6cc58a82b958cf0010ba5dc55b6824f920c716b7697",
+      "source": "references/tools.png",
+      "sourceCrop": [
+        42,
+        487,
+        390,
+        844
+      ]
+    },
+    {
+      "id": "butterfly-net",
+      "nameFr": "Filet à papillons",
+      "category": "tools",
+      "file": "icons/butterfly-net.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        6,
+        4,
+        57,
+        60
+      ],
+      "sha256": "1aaf3b4edbc96af963b0a0b2b1026f53af094ca6a8c2c476d21bddc06c9fa329",
+      "source": "references/tools.png",
+      "sourceCrop": [
+        498,
+        483,
+        822,
+        840
+      ]
+    },
+    {
+      "id": "rake",
+      "nameFr": "Râteau",
+      "category": "tools",
+      "file": "icons/rake.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        6,
+        4,
+        57,
+        60
+      ],
+      "sha256": "3bbecbd403e2cfc25f4dc06716bb48db917d19031bc92f4028311e6b8039c54e",
+      "source": "references/tools.png",
+      "sourceCrop": [
+        925,
+        483,
+        1262,
+        856
+      ]
+    },
+    {
+      "id": "hammer",
+      "nameFr": "Marteau",
+      "category": "tools",
+      "file": "icons/hammer.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        7,
+        4,
+        56,
+        60
+      ],
+      "sha256": "449b9e1a0f1e22da9ab5d0b986804b51faae51a2268edbd9c74717f271e6e435",
+      "source": "references/tools.png",
+      "sourceCrop": [
+        1410,
+        497,
+        1708,
+        838
+      ]
+    },
+    {
+      "id": "apple",
+      "nameFr": "Pomme",
+      "category": "food",
+      "file": "icons/apple.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        7,
+        4,
+        57,
+        60
+      ],
+      "sha256": "481a8cf499e1cb47192da01552b896422ff1d9cbf0ebafa240e012823dc760b4",
+      "source": "references/food.png",
+      "sourceCrop": [
+        88,
+        85,
+        282,
+        301
+      ]
+    },
+    {
+      "id": "pear",
+      "nameFr": "Poire",
+      "category": "food",
+      "file": "icons/pear.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        10,
+        4,
+        54,
+        60
+      ],
+      "sha256": "4e92d4ed2045aa8bc4e59a7ad5fb34b74ad587d155ae002ee6d21444cb72d029",
+      "source": "references/food.png",
+      "sourceCrop": [
+        387,
+        69,
+        574,
+        305
+      ]
+    },
+    {
+      "id": "strawberry",
+      "nameFr": "Fraises",
+      "category": "food",
+      "file": "icons/strawberry.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        6,
+        60,
+        57
+      ],
+      "sha256": "7d8f044757abc6e6239003f5327622528596146db358d6f3a0fce2f9c1a7c2ba",
+      "source": "references/food.png",
+      "sourceCrop": [
+        647,
+        78,
+        906,
+        312
+      ]
+    },
+    {
+      "id": "blueberry",
+      "nameFr": "Bleuets",
+      "category": "food",
+      "file": "icons/blueberry.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        8,
+        60,
+        55
+      ],
+      "sha256": "0d53ee9c8aa29b58a2ac9ace67279cdb80555b3e4365baf486e5dfa157beae78",
+      "source": "references/food.png",
+      "sourceCrop": [
+        957,
+        91,
+        1196,
+        290
+      ]
+    },
+    {
+      "id": "carrot",
+      "nameFr": "Carotte",
+      "category": "food",
+      "file": "icons/carrot.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        8,
+        4,
+        56,
+        60
+      ],
+      "sha256": "ad36ad2bc6ea9bfeaa6ea33217b4b73c42d1f2d7ed9bf9bec207b6656f9c2e64",
+      "source": "references/food.png",
+      "sourceCrop": [
+        88,
+        357,
+        310,
+        616
+      ]
+    },
+    {
+      "id": "tomato",
+      "nameFr": "Tomate",
+      "category": "food",
+      "file": "icons/tomato.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        5,
+        60,
+        58
+      ],
+      "sha256": "7609c134b1a2d86d144fce0f8e7efe2aaaf0f776a04729c18dfed07732d107b4",
+      "source": "references/food.png",
+      "sourceCrop": [
+        370,
+        394,
+        593,
+        604
+      ]
+    },
+    {
+      "id": "cucumber",
+      "nameFr": "Concombre",
+      "category": "food",
+      "file": "icons/cucumber.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        4,
+        60,
+        60
+      ],
+      "sha256": "679b2d857f2bbf919bec68a8720cb3c639fae1cf4e5a519a85757d84c364fd24",
+      "source": "references/food.png",
+      "sourceCrop": [
+        668,
+        381,
+        887,
+        599
+      ]
+    },
+    {
+      "id": "green-bean",
+      "nameFr": "Fèves vertes",
+      "category": "food",
+      "file": "icons/green-bean.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        4,
+        59,
+        60
+      ],
+      "sha256": "ee509c6cd16a13e9e11d610cf6eea9c80575ca92b82260da602a22d7e49a9d30",
+      "source": "references/food.png",
+      "sourceCrop": [
+        948,
+        377,
+        1186,
+        620
+      ]
+    },
+    {
+      "id": "broccoli",
+      "nameFr": "Brocoli",
+      "category": "food",
+      "file": "icons/broccoli.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        7,
+        60,
+        57
+      ],
+      "sha256": "94aab5f01f05f8f53ff8050050aeea03dd965ce7615f5685d094f5db44018216",
+      "source": "references/food.png",
+      "sourceCrop": [
+        52,
+        658,
+        306,
+        885
+      ]
+    },
+    {
+      "id": "lettuce",
+      "nameFr": "Laitue",
+      "category": "food",
+      "file": "icons/lettuce.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        8,
+        60,
+        55
+      ],
+      "sha256": "af6eca5d16ab496c4fdf658992adaba2183225d372d0b9125662725ef103f4d2",
+      "source": "references/food.png",
+      "sourceCrop": [
+        350,
+        669,
+        607,
+        883
+      ]
+    },
+    {
+      "id": "pumpkin",
+      "nameFr": "Citrouille",
+      "category": "food",
+      "file": "icons/pumpkin.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        7,
+        60,
+        57
+      ],
+      "sha256": "64a82d6e38eb8b58f97d403c7faebbd65aada094014971e4de87726b6a0ffe97",
+      "source": "references/food.png",
+      "sourceCrop": [
+        646,
+        661,
+        905,
+        890
+      ]
+    },
+    {
+      "id": "potato",
+      "nameFr": "Pomme de terre",
+      "category": "food",
+      "file": "icons/potato.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        10,
+        60,
+        54
+      ],
+      "sha256": "0e4e6c308291a9148e8c7a109a1333107f513b00dfefff6dfe892ca555e2a4a3",
+      "source": "references/food.png",
+      "sourceCrop": [
+        982,
+        710,
+        1170,
+        858
+      ]
+    },
+    {
+      "id": "bread",
+      "nameFr": "Pain",
+      "category": "food",
+      "file": "icons/bread.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        11,
+        60,
+        53
+      ],
+      "sha256": "3d9e0b106906ab08949445f906a49b0e3f603c50c48a753c146fe61f286f457c",
+      "source": "references/food.png",
+      "sourceCrop": [
+        55,
+        972,
+        316,
+        1167
+      ]
+    },
+    {
+      "id": "bread-roll",
+      "nameFr": "Petit pain",
+      "category": "food",
+      "file": "icons/bread-roll.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        7,
+        60,
+        56
+      ],
+      "sha256": "081e406569b552c796b6aed296456e7219d8db31df74bf3c778f6a614339f3a5",
+      "source": "references/food.png",
+      "sourceCrop": [
+        370,
+        973,
+        584,
+        1162
+      ]
+    },
+    {
+      "id": "sandwich",
+      "nameFr": "Sandwich végétarien",
+      "category": "food",
+      "file": "icons/sandwich.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        9,
+        60,
+        55
+      ],
+      "sha256": "02fe76fffa82d6e3e11d954ed51ccdce2f59bafd49079788f1bcbff3865f0695",
+      "source": "references/food.png",
+      "sourceCrop": [
+        638,
+        965,
+        898,
+        1179
+      ]
+    },
+    {
+      "id": "apple-juice",
+      "nameFr": "Jus de pomme",
+      "category": "food",
+      "file": "icons/apple-juice.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        16,
+        4,
+        48,
+        60
+      ],
+      "sha256": "ab609950bcc817fcd1251009483c0bfe9e86343826d01de15e3f6fac3359f44b",
+      "source": "references/food.png",
+      "sourceCrop": [
+        994,
+        925,
+        1144,
+        1187
+      ]
+    },
+    {
+      "id": "coin",
+      "nameFr": "Pièce d’érable",
+      "category": "treasures",
+      "file": "icons/coin.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        5,
+        4,
+        58,
+        60
+      ],
+      "sha256": "bf3b49d7a5636f779f836a409babcf57c0b0e7564d3e13b1b91802bf03437611",
+      "source": "references/treasures.png",
+      "sourceCrop": [
+        63,
+        77,
+        266,
+        292
+      ]
+    },
+    {
+      "id": "coin-stack",
+      "nameFr": "Pile de pièces",
+      "category": "treasures",
+      "file": "icons/coin-stack.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        6,
+        60,
+        57
+      ],
+      "sha256": "8de75357eef3dd07509ccefc3ee1c18733d4a6a41380de265add6087ef936126",
+      "source": "references/treasures.png",
+      "sourceCrop": [
+        353,
+        73,
+        596,
+        293
+      ]
+    },
+    {
+      "id": "bronze-key",
+      "nameFr": "Clé de bronze",
+      "category": "treasures",
+      "file": "icons/bronze-key.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        10,
+        4,
+        54,
+        60
+      ],
+      "sha256": "425ecd4c9053c16573b5c2a6ee0a91774422d50618e23ac0688f520948131aa1",
+      "source": "references/treasures.png",
+      "sourceCrop": [
+        701,
+        50,
+        906,
+        309
+      ]
+    },
+    {
+      "id": "gold-key",
+      "nameFr": "Clé dorée",
+      "category": "treasures",
+      "file": "icons/gold-key.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        13,
+        4,
+        50,
+        60
+      ],
+      "sha256": "c547ea21854d5b108fb70886079dddd326b8c82608e1f2e30fd366c9de8508de",
+      "source": "references/treasures.png",
+      "sourceCrop": [
+        1023,
+        29,
+        1210,
+        314
+      ]
+    },
+    {
+      "id": "ruby",
+      "nameFr": "Rubis",
+      "category": "treasures",
+      "file": "icons/ruby.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        7,
+        60,
+        57
+      ],
+      "sha256": "4866615135c83e39850ea0344429ab085a02a1fdf2b7f4171fc795b44a915ac5",
+      "source": "references/treasures.png",
+      "sourceCrop": [
+        45,
+        381,
+        280,
+        589
+      ]
+    },
+    {
+      "id": "sapphire",
+      "nameFr": "Saphir",
+      "category": "treasures",
+      "file": "icons/sapphire.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        8,
+        4,
+        55,
+        60
+      ],
+      "sha256": "0c26e77734dc808772fd27a3fb2f054c59ad31c0c9c17ce23390ff71f8f73a70",
+      "source": "references/treasures.png",
+      "sourceCrop": [
+        375,
+        365,
+        569,
+        597
+      ]
+    },
+    {
+      "id": "emerald",
+      "nameFr": "Émeraude",
+      "category": "treasures",
+      "file": "icons/emerald.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        8,
+        4,
+        56,
+        60
+      ],
+      "sha256": "b2998827b39ad601e1ae4e851f494218b0f395955d20dde8cb029c966faf1af2",
+      "source": "references/treasures.png",
+      "sourceCrop": [
+        690,
+        368,
+        880,
+        589
+      ]
+    },
+    {
+      "id": "amethyst",
+      "nameFr": "Améthyste",
+      "category": "treasures",
+      "file": "icons/amethyst.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        6,
+        4,
+        57,
+        60
+      ],
+      "sha256": "6ac48d5d6134634fe004415c8d7a4680522a4a9f16782060996740812504ad7f",
+      "source": "references/treasures.png",
+      "sourceCrop": [
+        984,
+        351,
+        1215,
+        605
+      ]
+    },
+    {
+      "id": "ammonite",
+      "nameFr": "Fossile ammonite",
+      "category": "treasures",
+      "file": "icons/ammonite.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        5,
+        60,
+        59
+      ],
+      "sha256": "07cad209fc0902fc6ec9b0fd382826ab1a269ab1b0b5af01ad24edcd75311d99",
+      "source": "references/treasures.png",
+      "sourceCrop": [
+        33,
+        653,
+        293,
+        903
+      ]
+    },
+    {
+      "id": "leaf-fossil",
+      "nameFr": "Fossile de feuille",
+      "category": "treasures",
+      "file": "icons/leaf-fossil.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        4,
+        60,
+        60
+      ],
+      "sha256": "708d7cd838a23ae226eeb60b8f116265d3fa539a8be336d1f9a6deeb6a7435a3",
+      "source": "references/treasures.png",
+      "sourceCrop": [
+        345,
+        648,
+        602,
+        903
+      ]
+    },
+    {
+      "id": "dinosaur-track",
+      "nameFr": "Empreinte fossile",
+      "category": "treasures",
+      "file": "icons/dinosaur-track.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        5,
+        60,
+        58
+      ],
+      "sha256": "e0b156bb4ad39eb72ab5d1ef5460054b16da70b0430491b188c0a4a24faaba84",
+      "source": "references/treasures.png",
+      "sourceCrop": [
+        656,
+        652,
+        919,
+        901
+      ]
+    },
+    {
+      "id": "dino-egg",
+      "nameFr": "Œuf de dinosaure",
+      "category": "treasures",
+      "file": "icons/dino-egg.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        8,
+        4,
+        55,
+        60
+      ],
+      "sha256": "a3986435c006e36fa91463267f13535e6f7e2c073d2587dfd8591a2ba90127a2",
+      "source": "references/treasures.png",
+      "sourceCrop": [
+        1004,
+        662,
+        1204,
+        899
+      ]
+    },
+    {
+      "id": "treasure-map",
+      "nameFr": "Carte au trésor",
+      "category": "treasures",
+      "file": "icons/treasure-map.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        6,
+        60,
+        57
+      ],
+      "sha256": "d300ea1272c8957274eca517be40e15ca0def162be9bb222d38bd2a62bdb73e8",
+      "source": "references/treasures.png",
+      "sourceCrop": [
+        22,
+        952,
+        295,
+        1203
+      ]
+    },
+    {
+      "id": "star",
+      "nameFr": "Étoile",
+      "category": "treasures",
+      "file": "icons/star.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        5,
+        60,
+        58
+      ],
+      "sha256": "2bde041e2184fad10ae383a05b682b5ae3f9790b28b23b68fe77526b38e3e5ae",
+      "source": "references/treasures.png",
+      "sourceCrop": [
+        362,
+        963,
+        589,
+        1177
+      ]
+    },
+    {
+      "id": "medal",
+      "nameFr": "Médaille",
+      "category": "treasures",
+      "file": "icons/medal.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        8,
+        4,
+        55,
+        60
+      ],
+      "sha256": "567c9ceb72476d4c47d74542eb19723e42849652728571d49854bda6c2c11112",
+      "source": "references/treasures.png",
+      "sourceCrop": [
+        670,
+        938,
+        898,
+        1211
+      ]
+    },
+    {
+      "id": "gold-maple-leaf",
+      "nameFr": "Feuille d’or",
+      "category": "treasures",
+      "file": "icons/gold-maple-leaf.png",
+      "size": [
+        64,
+        64
+      ],
+      "visibleBounds": [
+        4,
+        5,
+        60,
+        58
+      ],
+      "sha256": "159a27dfbec7ce9bbf446dbc9f51fe0771e1988e8cf35463db4a379238735171",
+      "source": "references/treasures.png",
+      "sourceCrop": [
+        964,
+        943,
+        1239,
+        1205
+      ]
+    }
+  ]
+}

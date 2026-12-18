@@ -45,7 +45,7 @@ export class Residents {
     definitions: ResidentDefinition[], private readonly pause: (open: boolean) => void) {
     this.actors = definitions.map(data => createActor(scene, data, world));
     const options = { signal: this.abort.signal };
-    const interact = () => { if (this.nearby && !this.dialog.open) this.open(this.nearby); };
+    const interact = () => { if (this.nearby && !document.querySelector('dialog[open]')) this.open(this.nearby); };
     this.action.addEventListener('click', interact, options);
     this.action.addEventListener('pointerup', e => { if (e.pointerType === 'touch') interact(); }, options);
     window.addEventListener('keydown', e => {

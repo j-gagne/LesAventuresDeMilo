@@ -1,3 +1,5 @@
+import { erablesPickups } from '../content/erables-pickups';
+import { pickupIcon } from './systems/pickups';
 import { erablesResidents } from '../content/erables-residents';
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
@@ -19,6 +21,9 @@ export function createGame(
   const world = technical ? movementTestWorld : calibration ? erablesWorld : villageWorld;
   const residents = world === villageWorld ? erablesResidents : [];
   const images = technical ? [] : calibration ? erablesImages : [...erablesImages, ...extensionImages];
+  const pickups = world === villageWorld ? erablesPickups : [];
+  const textures: [string, string][] = images.map(([key, path]) => [key, 'assets/erables/' + path]);
+  for (const id of new Set(pickups.map(pickupIcon))) textures.push(['pick.' + id, 'assets/inventory/icons/' + id + '.png']);
   const draw = technical ? undefined : calibration ? drawErables : drawVillage;
   parent.dataset.map = world.id;
   if (technical) document.querySelector('.status-panel .caption')!.textContent = 'Terrain temporaire · phase 1A';
@@ -39,8 +44,8 @@ export function createGame(
       height: parent.clientHeight,
     },
     scene: [
-      new BootScene(onError, images.map(([key, path]) => [key, 'assets/erables/' + path]), residents),
-      new MovementScene(parent, onReady, world, residents, draw),
+      new BootScene(onError, textures, residents),
+      new MovementScene(parent, onReady, world, residents, pickups, draw),
     ],
     callbacks: {
       postBoot: (instance) => {

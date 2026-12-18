@@ -7,9 +7,11 @@ test('habitants : dialogue proche, fermeture, approche au toucher et reprise', a
   const game = page.locator('#game');
   const dialog = page.getByRole('dialog');
   await expect(game).toHaveAttribute('data-state', 'ready');
-  const button = page.getByRole('button', { name: 'Parler à Flo' });
+  const button = page.getByRole('button', { name: 'Parler à Za' });
   await button.tap();
-  await expect(dialog).toHaveAccessibleName('Flo');
+  await expect(dialog).toHaveAccessibleName('Za');
+  await expect(dialog.locator('img')).toHaveAttribute('src', /portraits\/za\.png$/);
+  await expect(dialog).toContainText('chasses au trésor');
   await expect(dialog.locator('img')).toHaveJSProperty('naturalWidth', 256);
   await expect(game).toHaveAttribute('data-suspended', 'true');
   await page.keyboard.press('ArrowRight');
