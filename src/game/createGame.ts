@@ -1,3 +1,4 @@
+import { erablesResidents } from '../content/erables-residents';
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
 import { MovementScene } from './scenes/MovementScene';
@@ -16,6 +17,7 @@ export function createGame(
   const technical = map === movementTestWorld.id;
   const calibration = map === 'calibration';
   const world = technical ? movementTestWorld : calibration ? erablesWorld : villageWorld;
+  const residents = world === villageWorld ? erablesResidents : [];
   const images = technical ? [] : calibration ? erablesImages : [...erablesImages, ...extensionImages];
   const draw = technical ? undefined : calibration ? drawErables : drawVillage;
   parent.dataset.map = world.id;
@@ -36,7 +38,10 @@ export function createGame(
       width: parent.clientWidth,
       height: parent.clientHeight,
     },
-    scene: [new BootScene(onError, images.map(([key, path]) => [key, 'assets/erables/' + path])), new MovementScene(parent, onReady, world, draw)],
+    scene: [
+      new BootScene(onError, images.map(([key, path]) => [key, 'assets/erables/' + path]), residents),
+      new MovementScene(parent, onReady, world, residents, draw),
+    ],
     callbacks: {
       postBoot: (instance) => {
         instance.canvas.setAttribute('aria-hidden', 'true');
