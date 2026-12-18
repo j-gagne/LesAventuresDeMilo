@@ -150,7 +150,7 @@ pour le test. En cas d'échec, vérifier le pare-feu, le VPN et l'isolation des 
 du Wi-Fi. Aucune règle de pare-feu ni de routeur n'est modifiée par les scripts.
 `ipconfig` permet de retrouver l'adresse IPv4 du PC.
 
-Cette méthode sert les fichiers construits et ne publie pas le dépôt privé sur
+Cette méthode sert les fichiers construits et ne publie pas le projet sur
 Internet. Aucun tunnel, compte ou hébergeur n'est requis. HTTP local suffit pour
 ce prototype WebGL; les futurs essais de service worker/PWA nécessiteront HTTPS.
 WebKit automatisé ne constitue pas une validation d'iPhone réel ni d'iOS 16.4.
@@ -162,13 +162,12 @@ WebKit automatisé ne constitue pas une validation d'iPhone réel ni d'iOS 16.4.
 - `src/game/` : scènes Phaser, rendu du personnage et du terrain temporaire et traduction des commandes DOM.
 - `src/platform/` : chemins de ressources et mesures locales de performance.
 - `src/ui/` : conteneur responsive, zones sûres et diagnostic facultatif.
-- `public/assets/manifest.json` : provenance des deux planches de Milo.
+- `public/assets/manifest.json` : provenance des ressources du jeu.
 - `tests/` : tests unitaires et navigateur.
 - `scripts/` : contrôles du contenu et des builds.
 - `docs/references/` : références artistiques officielles, jamais copiées dans le build.
 
-Sauvegarde, audio et interactions seront ajoutés à leur phase; aucune abstraction
-vide n'est créée. Voir [les décisions de phase 0](docs/phase-0.md) et
+Voir [les décisions de phase 0](docs/phase-0.md) et
 [l'architecture de phase 1A](docs/phase-1a.md).
 
 `npm run build` produit `dist/` avec une base relative `./`, utilisable à la racine
@@ -178,10 +177,16 @@ ou dans un dossier d'un hébergeur statique. Pour une base explicite :
 npm run build -- --base=/mon-jeu/
 ```
 
-GitHub Pages est une option, pas une exigence; ses conditions pour un dépôt privé
-seront vérifiées uniquement si cette option est retenue. Aucun hébergement n'est
-configuré. Le workflow CI contrôle le projet sans publier ni déployer.
-Sur son runner éphémère uniquement, il prépare npm 12.1.0 pour reproduire le poste.
+## Publication sur GitHub Pages
+
+Dans **Actions → Déployer GitHub Pages → Run workflow**, choisir **main**.
+Seule cette branche peut construire et publier le jeu. Le workflow manuel
+vérifie le contenu, construit avec la base `/LesAventuresDeMilo/` et contrôle
+`dist/` avant de publier ce seul dossier. Il est indépendant de la CI Qualité.
+
+[Ouvrir le jeu](https://j-gagne.github.io/LesAventuresDeMilo/) sans compte.
+La sauvegarde IndexedDB reste dans le navigateur, par origine. Une partie
+locale ne se transfère donc pas automatiquement vers GitHub Pages.
 
 ## Références et prochaine validation
 
