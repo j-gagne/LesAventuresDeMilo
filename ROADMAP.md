@@ -21,13 +21,20 @@ Voir le [bilan de la phase 1B.2](docs/phase-1b2.md).
 
 **Phase 1C officiellement validée.** Le kit d’extension validé est intégré dans une zone jouable
 du Village des Érables. L’utilisateur confirme la réussite des essais visuels et fonctionnels sur son iPhone.
-Les décors sont statiques. La phase 1D et les interactions attendent un nouvel accord.
+La [PR #5](https://github.com/j-gagne/LesAventuresDeMilo/pull/5) a été fusionnée
+manuellement malgré des échecs CI signalés par l’utilisateur. Ces échecs précèdent
+le travail sur les PNJ et restent au [backlog technique](docs/phase-2-pnj.md#backlog-technique).
+
+**Phase 2 officiellement validée.** L’utilisateur a validé sur iPhone le rendu et le
+fonctionnement des dix habitants, leurs promenades et les dialogues de proximité.
+Les autres interactions envisagées restent hors du périmètre livré. Voir le
+[bilan de phase 2](docs/phase-2-pnj.md). La phase 3 attend un nouvel accord.
 
 | Phase | Livrable | Critères d'acceptation |
 |---|---|---|
 | 0 Fondations | Repo indépendant, Phaser/TS/Vite, scripts, CI, docs | Install/build/typecheck/tests réussis; scène vide démarre; aucun backend |
 | 1 Prototype visuel | Petite zone Érables, Milo, caméra, joystick, tap-to-move, clavier, collisions | Rendu cohérent avec concepts; déplacements fluides, diagonales normalisées, obstacles contournés; UI safe-area; validation iPhone réelle avant suite |
-| 2 Monde interactif | Coffre, arbre, NPC, porte, intérieur | Interactions à portée, tap approche, joystick annule, profondeur correcte, transitions fiables |
+| 2 Monde interactif | Dix PNJ des Érables et dialogues | Promenades, profondeur, approche au toucher, annulation au joystick et salutations |
 | 3 Inventaire | Ressources, outils, pièces, magasin, vêtements | Piles correctes, achats atomiques, outil contextuel, persistance, aucun doublon |
 | 4 Maison | Grille mobilier, rangement, construction | Placement valide, rotation applicable, inventaire cohérent, accès porte, restauration après reload |
 | 5 Missions | Carnet, dialogues, récompenses, pont | Progression persistante, choix cadeau, monde transformé, pas de récompense double |

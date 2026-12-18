@@ -13,6 +13,15 @@ La validation définitive inclut le correctif caméra `c0bfffa`. La
 [PR #2](https://github.com/j-gagne/LesAventuresDeMilo/pull/2) est fusionnée dans `main`.
 **Phase 1B.1 validée.** L’utilisateur a approuvé en jeu la marche définitive de Milo dans les quatre directions. Voir le [bilan et les essais](docs/phase-1b1.md).
 
+## Phase 2 — Habitants des Érables
+
+Phase officiellement validée après les essais visuels et fonctionnels sur iPhone.
+
+Sur la carte principale, toucher un habitant pour le rejoindre et lui parler.
+À proximité, utiliser aussi le bouton « Parler à… » ou la touche E. Le joystick,
+le clavier ou une autre destination annulent l’approche. Fermer le dialogue avec
+« Au revoir ! » ou Échap. Voir le [parcours de validation](docs/phase-2-pnj.md).
+
 ## Phase 1C — Village des Érables
 
 **Phase 1C officiellement validée.** L’utilisateur confirme la réussite de la validation

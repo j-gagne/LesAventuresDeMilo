@@ -1,3 +1,5 @@
+import { Residents } from '../systems/residents';
+import type { ResidentDefinition } from '../../domain/resident';
 import Phaser from 'phaser';
 import { settings } from '../../content/prototype-settings';
 import { Movement } from '../../domain/movement';
@@ -11,6 +13,7 @@ import { PerformanceMeter } from '../../platform/performance';
 export class MovementScene extends Phaser.Scene {
   private readonly movement: Movement;
   private readonly meter = new PerformanceMeter();
+  private residents?: Residents;
   private navigation!: Navigation;
   private controls!: Controls;
   private player!: PlayerView;
@@ -22,7 +25,7 @@ export class MovementScene extends Phaser.Scene {
   private telemetryTime = 0;
 
   constructor(private readonly parent: HTMLElement, private readonly onReady: () => void, private readonly world: World,
-    private readonly drawMap?: (scene: Phaser.Scene) => void) {
+    private readonly people: ResidentDefinition[], private readonly drawMap?: (scene: Phaser.Scene) => void) {
     super({ key: 'movement' });
     this.movement = new Movement(world, settings.footprint, settings.movement);
   }
@@ -46,18 +49,22 @@ export class MovementScene extends Phaser.Scene {
     this.controls = new Controls(this.parent, document.querySelector<HTMLElement>('#joystick')!, {
       manual: (vector, takeControl) => {
         this.movement.setManual(vector, takeControl);
-        if (takeControl) this.marker.clear();
+        if (takeControl) { this.residents?.cancel(); this.marker.clear(); }
       },
-      cancel: () => { this.movement.stop(); this.marker.clear(); this.lastFrame = 0; },
+      cancel: () => { this.residents?.cancel(); this.movement.stop(); this.marker.clear(); this.lastFrame = 0; },
       destination: (point) => this.navigate(point),
       toWorld: (client) => {
         const bounds = this.parent.getBoundingClientRect();
         return camera.getWorldPoint((client.x - bounds.left) * this.scale.width / bounds.width, (client.y - bounds.top) * this.scale.height / bounds.height);
       },
     });
+    if (this.people.length) {
+      this.residents = new Residents(this, world, this.people, open => this.controls.setDialogue(open));
+    }
     const cleanup = (): void => {
       this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
       this.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
+      this.residents?.destroy();
       this.controls.destroy();
       this.diagnostics.destroy();
     };
@@ -68,6 +75,9 @@ export class MovementScene extends Phaser.Scene {
   }
 
   private navigate(point: Point): void {
+    const selection = this.residents?.select(point, this.movement.position);
+    if (selection === 'talk') return;
+    if (selection) point = selection;
     const start = performance.now();
     const route = this.navigation.findPath(this.movement.position, point, settings.navigation.fallbackRadius);
     this.meter.navigation(performance.now() - start);
@@ -97,7 +107,10 @@ export class MovementScene extends Phaser.Scene {
     if (!this.controls.suspended) {
       if (this.diagnostics.enabled) this.meter.frame(milliseconds);
       if (milliseconds > settings.movement.interruptionMs) this.controls.reset();
-      else this.movement.advance(milliseconds);
+      else {
+        this.movement.advance(milliseconds);
+        this.residents?.update(milliseconds, this.movement.position, this.movement.mode === 'auto');
+      }
     } else this.lastFrame = 0;
     this.player.update(this.movement.renderPosition, this.movement.facing, this.movement.moving);
     if (this.markerTime && now - this.markerTime > 1600 && this.movement.mode !== 'auto') {
@@ -127,6 +140,7 @@ export class MovementScene extends Phaser.Scene {
     if (!this.diagnostics.visible) return;
     this.debugGraphics.lineStyle(2, 0xff799c, 0.9);
     for (const obstacle of this.world.obstacles) this.debugGraphics.strokeRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+    this.residents?.debug(this.debugGraphics);
     const { x, y } = this.movement.position;
     this.debugGraphics.lineStyle(2, 0xffed65).strokeRect(x - settings.footprint.halfWidth, y - settings.footprint.halfHeight, settings.footprint.halfWidth * 2, settings.footprint.halfHeight * 2);
     const route = this.movement.route;

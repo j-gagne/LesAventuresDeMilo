@@ -20,7 +20,9 @@ Milo arrive aux Érables, reçoit une petite maison et un carnet. Il reconnecte 
 Explorer → récolter/découvrir → aider un habitant → gagner un objet → personnaliser/construire → débloquer une zone. Les activités libres restent disponibles sans avancer l'histoire. Missions principales (10–20 min), secondaires (2–5 min), découvertes spontanées (30–90 s), durées indicatives. Carnet illustré, objectif audio, progression et récompense; au plus trois objectifs visibles. Aide directionnelle et carte. Pas de grind important.
 
 ## Érables : lieux et habitants
-Place centrale et fontaine, maison et jardin de Milo, mairie (Arthur), menuiserie (Léo), boulangerie (Rosalie), jardin communautaire (Flora), bibliothèque (Alice), magasin (Oscar), forêt, rivière, pont, clairière/refuge, gare. Habitants fictifs, routines simples, commerces accessibles même la nuit. Bâtiments importants visitables. Les transformations du monde sont persistantes.
+Place centrale et fontaine, maison et jardin de Milo, mairie (Denis), menuiserie (Pierre), boulangerie (Gisèle), jardin communautaire, bibliothèque (Émilie), magasin (Mathi), forêt, rivière, pont, clairière/refuge, gare. Sophie guide Milo près de la maison. Flo et Jo se promènent sur la place, Za au verger et Maxou au quai. Les dix habitants validés remplacent la distribution initiale. Routines simples, commerces accessibles même la nuit. Bâtiments importants visitables. Les transformations du monde sont persistantes.
+
+Les noms du tableau de missions et de l’exemple du pont ci-dessous appartiennent au scénario initial. L’attribution des missions aux habitants du kit v2 reste à valider séparément.
 
 | Mission principale | Actions et apprentissage | Récompense |
 |---|---|---|
@@ -60,4 +62,4 @@ Lecture : source commune MiloApprend-Content, semaine active configurable, copie
 Joystick gauche, action contextuelle droite, toucher sol pour marcher et objets pour approcher/interagir, clavier ordinateur. Joystick annule chemin automatique. Destination inaccessible : point atteignable proche ou indication claire. Carte, sac, maison, réglages, mission compacte; pas de cœurs. Menus tactiles grands, audio, pause. Voir ART_DIRECTION.md et TECHNICAL_DESIGN.md.
 
 ## Périmètre
-Prototype : petite zone, personnage, caméra, collisions, deux modes de déplacement; pas de systèmes complets. V1 : Érables, environ 12 missions principales (gare comme fin provisoire), secondaires, 6 habitants, 5 choix de compagnons, deux mini-jeux, maison évolutive, lecture/maths, sauvegarde locale. Vision finale : cinq villages et extensions. Quantités, prix, durées, noms secondaires et détails d'équilibrage restent ajustables avec validation.
+Prototype : petite zone, personnage, caméra, collisions, deux modes de déplacement; pas de systèmes complets. V1 : Érables, environ 12 missions principales (gare comme fin provisoire), secondaires, 10 habitants, 5 choix de compagnons, deux mini-jeux, maison évolutive, lecture/maths, sauvegarde locale. Vision finale : cinq villages et extensions. Quantités, prix, durées, noms secondaires et détails d'équilibrage restent ajustables avec validation.

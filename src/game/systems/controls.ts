@@ -54,6 +54,7 @@ export class Controls {
     this.setSuspended('visibility', document.hidden);
   }
 
+  setDialogue(open: boolean): void { this.setSuspended('dialogue', open); }
   get suspended(): boolean { return this.reasons.size > 0; }
   private setSuspended(reason: string, active: boolean): void {
     // Un focus/pageshow initial ou répété n'est pas une reprise d'interruption.

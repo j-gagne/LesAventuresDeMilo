@@ -34,6 +34,22 @@
       </aside>
       <button id="touch-probe" type="button" hidden>Test tactile</button>
     </div>
+    <button id="talk" hidden type="button" aria-haspopup="dialog" aria-keyshortcuts="E">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+        <path d="M4 4h24v18H16L8 29v-7H4z" fill="#fff6db" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M9 13h3m3 0h3m3 0h3" stroke="currentColor" stroke-width="3"/>
+      </svg>
+      Parler à <span></span>
+    </button>
+    <dialog id="greeting" aria-labelledby="resident-name" aria-describedby="resident-message" lang="fr">
+      <img alt="" width="112" height="112">
+      <div>
+        <h2 id="resident-name"></h2>
+        <small></small>
+        <p id="resident-message"></p>
+      </div>
+      <form method="dialog"><button type="submit" autofocus>Au revoir !</button></form>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
