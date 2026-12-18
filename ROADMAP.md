@@ -16,9 +16,12 @@ fusionnée dans `main` après vérification ponctuelle des contrôles réussis.
 La CI après fusion sera vérifiée par l'utilisateur, sans surveillance par Codex.
 **Phase 1B.1 terminée.** La marche v2 est définitive après validation visuelle en jeu par l’utilisateur dans les quatre directions. Les poses d’attente originales sont conservées. Voir le [bilan](docs/phase-1b1.md).
 
-**Phase 1B.2 officiellement validée après les essais sur iPhone.** La petite zone de calibration
-du Village des Érables est la carte par défaut. Le terrain de régression reste disponible.
-Voir le [bilan de la phase 1B.2](docs/phase-1b2.md). Toute suite attend un nouvel accord.
+**Phase 1B.2 officiellement validée après les essais sur iPhone.** La zone de calibration reste accessible. Le terrain de régression reste disponible.
+Voir le [bilan de la phase 1B.2](docs/phase-1b2.md).
+
+**Phase 1C officiellement validée.** Le kit d’extension validé est intégré dans une zone jouable
+du Village des Érables. L’utilisateur confirme la réussite des essais visuels et fonctionnels sur son iPhone.
+Les décors sont statiques. La phase 1D et les interactions attendent un nouvel accord.
 
 | Phase | Livrable | Critères d'acceptation |
 |---|---|---|

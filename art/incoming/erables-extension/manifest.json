@@ -1,0 +1,1320 @@
+{
+  "version": "1B.3-calibration-v1",
+  "status": "technical candidate; not integrated into Phaser",
+  "counts": {
+    "sourceConcepts": 62,
+    "sprites": 53,
+    "riverTiles": 16,
+    "productionCandidates": 69,
+    "originalRiverSamplesReferenceOnly": 9
+  },
+  "scale": {
+    "miloVisibleHeight": 64,
+    "tileSize": 32,
+    "paddingSpritePx": 2
+  },
+  "river": {
+    "encoding": {
+      "NW": 1,
+      "NE": 2,
+      "SE": 4,
+      "SW": 8
+    },
+    "bitMeaning": "1=water",
+    "base0": "existing grass.00–03 (not included in production candidates)",
+    "base15": "water.00 or water.01",
+    "edgesCompared": 212,
+    "maxRgbDifference": 0
+  },
+  "assets": [
+    {
+      "id": "maple.green",
+      "file": "vegetation/maple.green.png",
+      "category": "vegetation",
+      "kind": "sprite",
+      "width": 435,
+      "height": 388,
+      "source": "references/source/vegetation.png",
+      "sha256": "f4c32a80dcb114f4f933b20668434b92aef81b6a743ad26689dac57302b02c76",
+      "notes": "Collision uniquement à définir au sol si nécessaire.",
+      "sourceCrop": [
+        0,
+        0,
+        751,
+        700
+      ],
+      "anchorPx": [
+        218,
+        363
+      ]
+    },
+    {
+      "id": "maple.young",
+      "file": "vegetation/maple.young.png",
+      "category": "vegetation",
+      "kind": "sprite",
+      "width": 177,
+      "height": 228,
+      "source": "references/source/vegetation.png",
+      "sha256": "4205232695335f66846cb336e932bf2e101bf9e917bf777ae670f9a6661511e2",
+      "notes": "Collision uniquement à définir au sol si nécessaire.",
+      "sourceCrop": [
+        751,
+        210,
+        1100,
+        700
+      ],
+      "anchorPx": [
+        88,
+        213
+      ]
+    },
+    {
+      "id": "spruce.adult",
+      "file": "vegetation/spruce.adult.png",
+      "category": "vegetation",
+      "kind": "sprite",
+      "width": 244,
+      "height": 356,
+      "source": "references/source/vegetation.png",
+      "sha256": "b4f7c01eab1bd1744a11f66187710a0905fd6eea42ae9db8d2f5903235eb4aba",
+      "notes": "Collision uniquement à définir au sol si nécessaire.",
+      "sourceCrop": [
+        1100,
+        0,
+        1536,
+        700
+      ],
+      "anchorPx": [
+        122,
+        333
+      ]
+    },
+    {
+      "id": "bush.low",
+      "file": "vegetation/bush.low.png",
+      "category": "vegetation",
+      "kind": "sprite",
+      "width": 105,
+      "height": 68,
+      "source": "references/source/vegetation.png",
+      "sha256": "d3cefa07eba03d32a467db77e97be68d7313a62011cbb3d4659a5cc2fb9506f7",
+      "notes": "Collision uniquement à définir au sol si nécessaire.",
+      "sourceCrop": [
+        0,
+        700,
+        300,
+        1024
+      ],
+      "anchorPx": [
+        52,
+        62
+      ]
+    },
+    {
+      "id": "bush.berries",
+      "file": "vegetation/bush.berries.png",
+      "category": "vegetation",
+      "kind": "sprite",
+      "width": 116,
+      "height": 100,
+      "source": "references/source/vegetation.png",
+      "sha256": "eddd442afc45d043430d3dfbc6a6d58a05215a32fa093ae80d0c8411d723069a",
+      "notes": "Collision uniquement à définir au sol si nécessaire.",
+      "sourceCrop": [
+        300,
+        700,
+        600,
+        1024
+      ],
+      "anchorPx": [
+        58,
+        92
+      ]
+    },
+    {
+      "id": "flowers.white",
+      "file": "vegetation/flowers.white.png",
+      "category": "vegetation",
+      "kind": "sprite",
+      "width": 48,
+      "height": 36,
+      "source": "references/source/vegetation.png",
+      "sha256": "478812cf44c766cfdad46d293af4fc60ad185dbcbd8f112cf633e7df47fb6dfd",
+      "notes": "Collision uniquement à définir au sol si nécessaire.",
+      "sourceCrop": [
+        600,
+        740,
+        800,
+        1024
+      ],
+      "anchorPx": [
+        24,
+        32
+      ]
+    },
+    {
+      "id": "flowers.purple",
+      "file": "vegetation/flowers.purple.png",
+      "category": "vegetation",
+      "kind": "sprite",
+      "width": 59,
+      "height": 52,
+      "source": "references/source/vegetation.png",
+      "sha256": "ae1b0951b9cca34aac9c4f5cb04a5ead02669d467292221f4a097ae8846f258b",
+      "notes": "Collision uniquement à définir au sol si nécessaire.",
+      "sourceCrop": [
+        800,
+        740,
+        1010,
+        1024
+      ],
+      "anchorPx": [
+        30,
+        47
+      ]
+    },
+    {
+      "id": "rocks.small",
+      "file": "vegetation/rocks.small.png",
+      "category": "vegetation",
+      "kind": "sprite",
+      "width": 94,
+      "height": 52,
+      "source": "references/source/vegetation.png",
+      "sha256": "049e34b67976d6ca768a9513c0243ef06315b40e3e88d23b8619889577227fc5",
+      "notes": "Collision uniquement à définir au sol si nécessaire.",
+      "sourceCrop": [
+        1010,
+        740,
+        1220,
+        1024
+      ],
+      "anchorPx": [
+        47,
+        47
+      ]
+    },
+    {
+      "id": "rocks.mossy",
+      "file": "vegetation/rocks.mossy.png",
+      "category": "vegetation",
+      "kind": "sprite",
+      "width": 158,
+      "height": 100,
+      "source": "references/source/vegetation.png",
+      "sha256": "cc23feca5ef8ea26d0b3e2e888490e223f41ab0d1284ee3f2203780403d63ba7",
+      "notes": "Collision uniquement à définir au sol si nécessaire.",
+      "sourceCrop": [
+        1220,
+        740,
+        1536,
+        1024
+      ],
+      "anchorPx": [
+        79,
+        92
+      ]
+    },
+    {
+      "id": "fence.horizontal",
+      "file": "mobilier/fence.horizontal.png",
+      "category": "mobilier",
+      "kind": "sprite",
+      "width": 99,
+      "height": 52,
+      "source": "references/source/mobilier.png",
+      "sha256": "4a9434e88d19bc4194d93f161968f0c81154bb3feaa9c76030be2a8012813c43",
+      "notes": "Clôture décorative: raccords modulaires à vérifier en jeu.",
+      "sourceCrop": [
+        0,
+        0,
+        420,
+        330
+      ],
+      "anchorPx": [
+        50,
+        48
+      ]
+    },
+    {
+      "id": "fence.vertical",
+      "file": "mobilier/fence.vertical.png",
+      "category": "mobilier",
+      "kind": "sprite",
+      "width": 52,
+      "height": 61,
+      "source": "references/source/mobilier.png",
+      "sha256": "7b0df8fa192f0c81dce82f5572028f62b2109f8bc8fd4a568c24a0194948e333",
+      "notes": "Clôture décorative: raccords modulaires à vérifier en jeu.",
+      "sourceCrop": [
+        420,
+        0,
+        710,
+        330
+      ],
+      "anchorPx": [
+        26,
+        57
+      ]
+    },
+    {
+      "id": "fence.corner",
+      "file": "mobilier/fence.corner.png",
+      "category": "mobilier",
+      "kind": "sprite",
+      "width": 100,
+      "height": 91,
+      "source": "references/source/mobilier.png",
+      "sha256": "cae4a4e8d0c5d174a0fd72a08e3f76312cddbb8f7523f20701c8545e781f587f",
+      "notes": "Clôture décorative: raccords modulaires à vérifier en jeu.",
+      "sourceCrop": [
+        710,
+        0,
+        1050,
+        330
+      ],
+      "anchorPx": [
+        50,
+        86
+      ]
+    },
+    {
+      "id": "gate.closed",
+      "file": "mobilier/gate.closed.png",
+      "category": "mobilier",
+      "kind": "sprite",
+      "width": 100,
+      "height": 66,
+      "source": "references/source/mobilier.png",
+      "sha256": "307558e21111e03acc0f036eff3bd2c30d7513106d78291fbabbe88bca4f97c1",
+      "notes": "Clôture décorative: raccords modulaires à vérifier en jeu.",
+      "sourceCrop": [
+        1050,
+        0,
+        1448,
+        330
+      ],
+      "anchorPx": [
+        50,
+        62
+      ]
+    },
+    {
+      "id": "bench",
+      "file": "mobilier/bench.png",
+      "category": "mobilier",
+      "kind": "sprite",
+      "width": 111,
+      "height": 68,
+      "source": "references/source/mobilier.png",
+      "sha256": "bd43fe5b93a00e5fde3383416c00fa796367b231e0488b087f944a8f8bdd54f2",
+      "notes": "",
+      "sourceCrop": [
+        0,
+        330,
+        420,
+        730
+      ],
+      "anchorPx": [
+        56,
+        63
+      ]
+    },
+    {
+      "id": "lantern.post",
+      "file": "mobilier/lantern.post.png",
+      "category": "mobilier",
+      "kind": "sprite",
+      "width": 68,
+      "height": 113,
+      "source": "references/source/mobilier.png",
+      "sha256": "c868737f665e573e91782c604fd5a511379f9a77114276e9db9af7d1eedbafb8",
+      "notes": "",
+      "sourceCrop": [
+        420,
+        330,
+        710,
+        730
+      ],
+      "anchorPx": [
+        34,
+        107
+      ]
+    },
+    {
+      "id": "sign.direction",
+      "file": "mobilier/sign.direction.png",
+      "category": "mobilier",
+      "kind": "sprite",
+      "width": 68,
+      "height": 100,
+      "source": "references/source/mobilier.png",
+      "sha256": "88641664ebd60d4e579a7f9ac8512263af30919347f270846a76de4998d80fad",
+      "notes": "",
+      "sourceCrop": [
+        710,
+        330,
+        1050,
+        730
+      ],
+      "anchorPx": [
+        34,
+        94
+      ]
+    },
+    {
+      "id": "fountain",
+      "file": "mobilier/fountain.png",
+      "category": "mobilier",
+      "kind": "sprite",
+      "width": 163,
+      "height": 148,
+      "source": "references/source/mobilier.png",
+      "sha256": "d17478ee501982a03cdcc1c1adfb98cbeccba1dd6866bd559994877f78382ad3",
+      "notes": "",
+      "sourceCrop": [
+        1050,
+        330,
+        1448,
+        730
+      ],
+      "anchorPx": [
+        82,
+        140
+      ]
+    },
+    {
+      "id": "chest.closed",
+      "file": "mobilier/chest.closed.png",
+      "category": "mobilier",
+      "kind": "sprite",
+      "width": 52,
+      "height": 47,
+      "source": "references/source/mobilier.png",
+      "sha256": "f682fcc2173833103b67d066e5140610e6c94deb4f6a3e13030387d8427a22d9",
+      "notes": "État visuel; aligner par le bas, vérifier cohérence du coffre ouvert/fermé.",
+      "sourceCrop": [
+        0,
+        730,
+        380,
+        1086
+      ],
+      "anchorPx": [
+        26,
+        43
+      ]
+    },
+    {
+      "id": "chest.open",
+      "file": "mobilier/chest.open.png",
+      "category": "mobilier",
+      "kind": "sprite",
+      "width": 52,
+      "height": 59,
+      "source": "references/source/mobilier.png",
+      "sha256": "fa4352da03cdd2f4f0f81bcd42b783272a60f6c210b22121dc743de16b896201",
+      "notes": "État visuel; aligner par le bas, vérifier cohérence du coffre ouvert/fermé.",
+      "sourceCrop": [
+        380,
+        730,
+        720,
+        1086
+      ],
+      "anchorPx": [
+        26,
+        55
+      ]
+    },
+    {
+      "id": "chest.gold",
+      "file": "mobilier/chest.gold.png",
+      "category": "mobilier",
+      "kind": "sprite",
+      "width": 60,
+      "height": 49,
+      "source": "references/source/mobilier.png",
+      "sha256": "3e0eab6fb2bbf5039e2ca186bf367f1bff27a37b7043cb55d0197c7440e02a52",
+      "notes": "",
+      "sourceCrop": [
+        720,
+        730,
+        1080,
+        1086
+      ],
+      "anchorPx": [
+        30,
+        45
+      ]
+    },
+    {
+      "id": "crate",
+      "file": "mobilier/crate.png",
+      "category": "mobilier",
+      "kind": "sprite",
+      "width": 51,
+      "height": 52,
+      "source": "references/source/mobilier.png",
+      "sha256": "b6e4dc7f17a46aabf36dc0ea933531ca05e29e6776aee29ad0cf47fce48d9b56",
+      "notes": "",
+      "sourceCrop": [
+        1080,
+        730,
+        1448,
+        1086
+      ],
+      "anchorPx": [
+        26,
+        48
+      ]
+    },
+    {
+      "id": "bridge.wood",
+      "file": "riviere/bridge.wood.png",
+      "category": "riviere",
+      "kind": "sprite",
+      "width": 260,
+      "height": 114,
+      "source": "references/source/riviere.png",
+      "sha256": "7ea84ee9bbe982f7738ddce9910b77d3f81060f937227f101ae90ca4dc80062f",
+      "notes": "Ancrage, masque de traversée et avant-plan à confirmer.",
+      "sourceCrop": [
+        890,
+        0,
+        1774,
+        430
+      ],
+      "anchorPx": [
+        130,
+        108
+      ]
+    },
+    {
+      "id": "dock.fishing",
+      "file": "riviere/dock.fishing.png",
+      "category": "riviere",
+      "kind": "sprite",
+      "width": 100,
+      "height": 114,
+      "source": "references/source/riviere.png",
+      "sha256": "bf66f09e0853d7449c90b7def6874f9f43026431f8e6889f6725cf300533543c",
+      "notes": "Ancrage, masque de traversée et avant-plan à confirmer.",
+      "sourceCrop": [
+        890,
+        430,
+        1255,
+        887
+      ],
+      "anchorPx": [
+        50,
+        108
+      ]
+    },
+    {
+      "id": "lilies",
+      "file": "riviere/lilies.png",
+      "category": "riviere",
+      "kind": "sprite",
+      "width": 84,
+      "height": 39,
+      "source": "references/source/riviere.png",
+      "sha256": "ce4973199baa3a5b0686dc21b8648f60f8a5764556a869f6b8a340e074d31d82",
+      "notes": "",
+      "sourceCrop": [
+        1335,
+        440,
+        1665,
+        605
+      ],
+      "anchorPx": [
+        42,
+        36
+      ]
+    },
+    {
+      "id": "reeds",
+      "file": "riviere/reeds.png",
+      "category": "riviere",
+      "kind": "sprite",
+      "width": 68,
+      "height": 60,
+      "source": "references/source/riviere.png",
+      "sha256": "728d8e1b85079ce3dcbedfc2105ba25032b3c142a9713b80f4206dd7c97f45ac",
+      "notes": "",
+      "sourceCrop": [
+        1255,
+        605,
+        1530,
+        865
+      ],
+      "anchorPx": [
+        34,
+        56
+      ]
+    },
+    {
+      "id": "river.rocks",
+      "file": "riviere/river.rocks.png",
+      "category": "riviere",
+      "kind": "sprite",
+      "width": 68,
+      "height": 41,
+      "source": "references/source/riviere.png",
+      "sha256": "ec7260f8b65aaacc31d8a5fb6cf539b85c874e98a3213791ad8139349b3a44ee",
+      "notes": "",
+      "sourceCrop": [
+        1530,
+        625,
+        1774,
+        865
+      ],
+      "anchorPx": [
+        34,
+        38
+      ]
+    },
+    {
+      "id": "bakery",
+      "file": "batiments/bakery.png",
+      "category": "batiments",
+      "kind": "sprite",
+      "width": 343,
+      "height": 324,
+      "source": "references/source/batiments.png",
+      "sha256": "0358435d2e0e29537deb201fd108e1b52c82d092ca6a4df52d33c172835e6a69",
+      "notes": "Ancrage provisoire. Porte et collision au sol à calibrer dans Phaser.",
+      "sourceCrop": [
+        0,
+        0,
+        500,
+        450
+      ],
+      "anchorPx": [
+        172,
+        309
+      ]
+    },
+    {
+      "id": "carpenter",
+      "file": "batiments/carpenter.png",
+      "category": "batiments",
+      "kind": "sprite",
+      "width": 399,
+      "height": 324,
+      "source": "references/source/batiments.png",
+      "sha256": "da795a7dd5f151c005b4ee0c360b1004ed0065702f07c3dbaa8db80db9edbdbb",
+      "notes": "Ancrage provisoire. Porte et collision au sol à calibrer dans Phaser.",
+      "sourceCrop": [
+        500,
+        0,
+        1025,
+        450
+      ],
+      "anchorPx": [
+        200,
+        309
+      ]
+    },
+    {
+      "id": "general-store",
+      "file": "batiments/general-store.png",
+      "category": "batiments",
+      "kind": "sprite",
+      "width": 358,
+      "height": 324,
+      "source": "references/source/batiments.png",
+      "sha256": "5eca230aa22379053f35de90d70aa3a46981760c85fa1fc7fba67b06bfcb25a2",
+      "notes": "Ancrage provisoire. Porte et collision au sol à calibrer dans Phaser.",
+      "sourceCrop": [
+        1025,
+        0,
+        1536,
+        450
+      ],
+      "anchorPx": [
+        179,
+        309
+      ]
+    },
+    {
+      "id": "town-hall",
+      "file": "batiments/town-hall.png",
+      "category": "batiments",
+      "kind": "sprite",
+      "width": 480,
+      "height": 388,
+      "source": "references/source/batiments.png",
+      "sha256": "2db2cd6ddd3f30d9c795ee298ab133f89c7d0a6f4d9be0d7ab0b12566bde90b6",
+      "notes": "Ancrage provisoire. Porte et collision au sol à calibrer dans Phaser.",
+      "sourceCrop": [
+        0,
+        450,
+        780,
+        1024
+      ],
+      "anchorPx": [
+        240,
+        371
+      ]
+    },
+    {
+      "id": "library",
+      "file": "batiments/library.png",
+      "category": "batiments",
+      "kind": "sprite",
+      "width": 455,
+      "height": 356,
+      "source": "references/source/batiments.png",
+      "sha256": "8b5ee6cb2ce45bef5cabde4c4a7c7f13dc45b64b4d3e5b5db3f89d97c1d25cfb",
+      "notes": "Ancrage provisoire. Porte et collision au sol à calibrer dans Phaser.",
+      "sourceCrop": [
+        780,
+        450,
+        1536,
+        1024
+      ],
+      "anchorPx": [
+        228,
+        340
+      ]
+    },
+    {
+      "id": "soil.patch",
+      "file": "jardin/soil.patch.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 41,
+      "height": 36,
+      "source": "references/source/jardin.png",
+      "sha256": "9f3bf03f91110a197591d3a00a7fa3140cfb4eeb68df570ea025123ba309fcd9",
+      "notes": "Patch de sol irrégulier à superposer sur une tuile, pas une texture répétable.",
+      "sourceCrop": [
+        0,
+        0,
+        385,
+        250
+      ],
+      "anchorPx": [
+        20,
+        33
+      ]
+    },
+    {
+      "id": "planter.empty",
+      "file": "jardin/planter.empty.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 101,
+      "height": 68,
+      "source": "references/source/jardin.png",
+      "sha256": "6164b9972018ea0b1f8d056a50b040592f71fc2a9580ef1102d3723c881cab1b",
+      "notes": "",
+      "sourceCrop": [
+        385,
+        0,
+        770,
+        250
+      ],
+      "anchorPx": [
+        50,
+        63
+      ]
+    },
+    {
+      "id": "carrot.young",
+      "file": "jardin/carrot.young.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 60,
+      "height": 36,
+      "source": "references/source/jardin.png",
+      "sha256": "8f315a36e90ac7e8a6d4108422c8e53d967d604443b0e108f14bae4fe36fe67c",
+      "notes": "",
+      "sourceCrop": [
+        770,
+        0,
+        1150,
+        250
+      ],
+      "anchorPx": [
+        30,
+        33
+      ]
+    },
+    {
+      "id": "carrot.ripe",
+      "file": "jardin/carrot.ripe.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 61,
+      "height": 46,
+      "source": "references/source/jardin.png",
+      "sha256": "1d75e3080760c2b7fb7a877e0aa24c3522a663da9e8198b4a96e8345cb78fc1a",
+      "notes": "",
+      "sourceCrop": [
+        1150,
+        0,
+        1536,
+        250
+      ],
+      "anchorPx": [
+        30,
+        42
+      ]
+    },
+    {
+      "id": "tomato.young",
+      "file": "jardin/tomato.young.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 53,
+      "height": 36,
+      "source": "references/source/jardin.png",
+      "sha256": "382d5e35541887a9d206e47ff7769343a6b4d9ffd6ea8d066957d4ff46f0ff5f",
+      "notes": "",
+      "sourceCrop": [
+        0,
+        250,
+        385,
+        480
+      ],
+      "anchorPx": [
+        26,
+        33
+      ]
+    },
+    {
+      "id": "tomato.ripe",
+      "file": "jardin/tomato.ripe.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 71,
+      "height": 68,
+      "source": "references/source/jardin.png",
+      "sha256": "0e8f8455b48b094581541a1fd38f881e771f3c2d4347ff33cb54b821ace4e61f",
+      "notes": "",
+      "sourceCrop": [
+        385,
+        250,
+        770,
+        480
+      ],
+      "anchorPx": [
+        36,
+        63
+      ]
+    },
+    {
+      "id": "lettuce.ripe",
+      "file": "jardin/lettuce.ripe.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 58,
+      "height": 42,
+      "source": "references/source/jardin.png",
+      "sha256": "5163fe127e75966b8f8e47830a8d638a466f6d364e82a517089c6d8d4f59152d",
+      "notes": "",
+      "sourceCrop": [
+        770,
+        250,
+        1135,
+        480
+      ],
+      "anchorPx": [
+        29,
+        38
+      ]
+    },
+    {
+      "id": "pumpkin.ripe",
+      "file": "jardin/pumpkin.ripe.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 87,
+      "height": 52,
+      "source": "references/source/jardin.png",
+      "sha256": "5fe6fc6d92a97517503f3cce76df681a2c96631d2c0a8b3ba092d59372f9daa4",
+      "notes": "",
+      "sourceCrop": [
+        1135,
+        250,
+        1536,
+        480
+      ],
+      "anchorPx": [
+        44,
+        48
+      ]
+    },
+    {
+      "id": "strawberry.young",
+      "file": "jardin/strawberry.young.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 39,
+      "height": 36,
+      "source": "references/source/jardin.png",
+      "sha256": "a4e71c0f3a333c99a9f2a202754b424f7dac0ebca6d89927b567da8d9f7dbb8c",
+      "notes": "",
+      "sourceCrop": [
+        0,
+        480,
+        385,
+        750
+      ],
+      "anchorPx": [
+        20,
+        33
+      ]
+    },
+    {
+      "id": "strawberry.ripe",
+      "file": "jardin/strawberry.ripe.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 60,
+      "height": 46,
+      "source": "references/source/jardin.png",
+      "sha256": "7d0ba23dfa53954e1972d3963458f793aaa40ccaae8d660a620fa423837d24ca",
+      "notes": "",
+      "sourceCrop": [
+        385,
+        480,
+        770,
+        750
+      ],
+      "anchorPx": [
+        30,
+        42
+      ]
+    },
+    {
+      "id": "apples.pair",
+      "file": "jardin/apples.pair.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 56,
+      "height": 36,
+      "source": "references/source/jardin.png",
+      "sha256": "7c7758a5d3eecb4b621da7c70a99065ccc4a943a0552c5ee82adaad26ac7c3cf",
+      "notes": "",
+      "sourceCrop": [
+        770,
+        480,
+        1135,
+        750
+      ],
+      "anchorPx": [
+        28,
+        33
+      ]
+    },
+    {
+      "id": "apple-tree.ripe",
+      "file": "jardin/apple-tree.ripe.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 223,
+      "height": 196,
+      "source": "references/source/jardin.png",
+      "sha256": "abccef881fb5b003070c80cd3c1b0e7e006cddaaa9ac11f38627c0cbd0bd2b68",
+      "notes": "",
+      "sourceCrop": [
+        1135,
+        480,
+        1536,
+        755
+      ],
+      "anchorPx": [
+        112,
+        186
+      ]
+    },
+    {
+      "id": "watering-can",
+      "file": "jardin/watering-can.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 56,
+      "height": 44,
+      "source": "references/source/jardin.png",
+      "sha256": "442856b2ea57f25a3430b68a512cf207be2cee0f94c07eff426851458f8c2490",
+      "notes": "",
+      "sourceCrop": [
+        0,
+        750,
+        385,
+        1024
+      ],
+      "anchorPx": [
+        28,
+        40
+      ]
+    },
+    {
+      "id": "harvest-basket",
+      "file": "jardin/harvest-basket.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 61,
+      "height": 52,
+      "source": "references/source/jardin.png",
+      "sha256": "f51b87ed050d5d84c0dbf11f3ba39b905f7b463d8baeb979bb4a409646038d7d",
+      "notes": "",
+      "sourceCrop": [
+        385,
+        750,
+        770,
+        1024
+      ],
+      "anchorPx": [
+        30,
+        48
+      ]
+    },
+    {
+      "id": "compost-bin",
+      "file": "jardin/compost-bin.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 81,
+      "height": 68,
+      "source": "references/source/jardin.png",
+      "sha256": "5fe285fe9fd82e7292ac68f0d1622dd69aa3285457ac9ff75a3b38174ca4ac7b",
+      "notes": "",
+      "sourceCrop": [
+        770,
+        750,
+        1130,
+        1024
+      ],
+      "anchorPx": [
+        40,
+        63
+      ]
+    },
+    {
+      "id": "seeds.packet",
+      "file": "jardin/seeds.packet.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 37,
+      "height": 36,
+      "source": "references/source/jardin.png",
+      "sha256": "fe4f435ae96f2067591da949af5ec21bd64c253f52f933ac15f6659a5fffa75e",
+      "notes": "",
+      "sourceCrop": [
+        1130,
+        750,
+        1536,
+        1024
+      ],
+      "anchorPx": [
+        18,
+        33
+      ]
+    },
+    {
+      "id": "cucumber.young",
+      "file": "jardin/cucumber.young.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 45,
+      "height": 36,
+      "source": "references/source/jardin-plus.png",
+      "sha256": "75b944293633983cbcd93c57b0a2a4006fac6437a1a83fdda07fb1677d2796b8",
+      "notes": "",
+      "sourceCrop": [
+        0,
+        0,
+        512,
+        440
+      ],
+      "anchorPx": [
+        22,
+        33
+      ]
+    },
+    {
+      "id": "green-bean.young",
+      "file": "jardin/green-bean.young.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 51,
+      "height": 60,
+      "source": "references/source/jardin-plus.png",
+      "sha256": "1980b593167b5333fa6cb90b92d253a8885f7318b4b7ee5e24160f813b622d2c",
+      "notes": "",
+      "sourceCrop": [
+        512,
+        0,
+        1024,
+        440
+      ],
+      "anchorPx": [
+        26,
+        56
+      ]
+    },
+    {
+      "id": "broccoli.young",
+      "file": "jardin/broccoli.young.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 49,
+      "height": 36,
+      "source": "references/source/jardin-plus.png",
+      "sha256": "1a17068485ffde951bc2d9aa4acb51ac60b661a98382395ed7bdfe4c19ca28c5",
+      "notes": "",
+      "sourceCrop": [
+        1024,
+        0,
+        1536,
+        440
+      ],
+      "anchorPx": [
+        24,
+        33
+      ]
+    },
+    {
+      "id": "cucumber.ripe",
+      "file": "jardin/cucumber.ripe.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 54,
+      "height": 52,
+      "source": "references/source/jardin-plus.png",
+      "sha256": "337654a8b09a3429c4f05fb992823b353dd5657215619bc56d6626dfd6484ccf",
+      "notes": "",
+      "sourceCrop": [
+        0,
+        440,
+        512,
+        1024
+      ],
+      "anchorPx": [
+        27,
+        48
+      ]
+    },
+    {
+      "id": "green-bean.ripe",
+      "file": "jardin/green-bean.ripe.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 68,
+      "height": 76,
+      "source": "references/source/jardin-plus.png",
+      "sha256": "816a864b9e0869423de6d69e12017592c973ed69c2d3ff9fccb36948c50ab0e4",
+      "notes": "",
+      "sourceCrop": [
+        512,
+        440,
+        1024,
+        1024
+      ],
+      "anchorPx": [
+        34,
+        71
+      ]
+    },
+    {
+      "id": "broccoli.ripe",
+      "file": "jardin/broccoli.ripe.png",
+      "category": "jardin",
+      "kind": "sprite",
+      "width": 54,
+      "height": 48,
+      "source": "references/source/jardin-plus.png",
+      "sha256": "9b4a36a41f05dc98709877ef569c6cf6ce67b0821f89a3b4706c0c3438403283",
+      "notes": "",
+      "sourceCrop": [
+        1024,
+        440,
+        1536,
+        1024
+      ],
+      "anchorPx": [
+        27,
+        44
+      ]
+    },
+    {
+      "id": "water.00",
+      "file": "riviere/tiles/water.00.png",
+      "category": "riviere",
+      "kind": "tile",
+      "width": 32,
+      "height": 32,
+      "source": "references/source/riviere.png",
+      "sha256": "c43dd24eedb434a962eeb78d972a26eaf979adb31a8c96928c5740de39a97e35",
+      "notes": "Base répétable."
+    },
+    {
+      "id": "water.01",
+      "file": "riviere/tiles/water.01.png",
+      "category": "riviere",
+      "kind": "tile",
+      "width": 32,
+      "height": 32,
+      "source": "references/source/riviere.png",
+      "sha256": "5319e482471921060b4dccc601756d2187324caa304053aacdfb69a31ba86362",
+      "notes": "Variante répétable; scintillement statique seulement."
+    },
+    {
+      "id": "water-edge.01",
+      "file": "riviere/tiles/water-edge.01.png",
+      "category": "riviere",
+      "kind": "tile",
+      "width": 32,
+      "height": 32,
+      "source": "references/source/riviere.png",
+      "sha256": "b4b9110b7631830709cf7f57ea596f2a0cb13eee3ffe6dd6c3add9ad15031ca6",
+      "notes": "Bits NW=1 NE=2 SE=4 SW=8; 1=eau. Bord sablonneux généré par masque."
+    },
+    {
+      "id": "water-edge.02",
+      "file": "riviere/tiles/water-edge.02.png",
+      "category": "riviere",
+      "kind": "tile",
+      "width": 32,
+      "height": 32,
+      "source": "references/source/riviere.png",
+      "sha256": "2e01a7cc92d8c19d6e925fc47b785d22b35b8441985050ff3f3d80e615718484",
+      "notes": "Bits NW=1 NE=2 SE=4 SW=8; 1=eau. Bord sablonneux généré par masque."
+    },
+    {
+      "id": "water-edge.03",
+      "file": "riviere/tiles/water-edge.03.png",
+      "category": "riviere",
+      "kind": "tile",
+      "width": 32,
+      "height": 32,
+      "source": "references/source/riviere.png",
+      "sha256": "1a47e6f14e7ecf995fa7d87ce9d9b35fc8d52e295a1ffdc177fe8c24b8475ee7",
+      "notes": "Bits NW=1 NE=2 SE=4 SW=8; 1=eau. Bord sablonneux généré par masque."
+    },
+    {
+      "id": "water-edge.04",
+      "file": "riviere/tiles/water-edge.04.png",
+      "category": "riviere",
+      "kind": "tile",
+      "width": 32,
+      "height": 32,
+      "source": "references/source/riviere.png",
+      "sha256": "ecf9ed54f8ae07567b641cb71f68a1af93881873bf611b8ccf9654d097e1ef2c",
+      "notes": "Bits NW=1 NE=2 SE=4 SW=8; 1=eau. Bord sablonneux généré par masque."
+    },
+    {
+      "id": "water-edge.05",
+      "file": "riviere/tiles/water-edge.05.png",
+      "category": "riviere",
+      "kind": "tile",
+      "width": 32,
+      "height": 32,
+      "source": "references/source/riviere.png",
+      "sha256": "79d190639110f0bac07ef3d17e205dd7a960d55c5875836bfc8ac390df70ac5d",
+      "notes": "Bits NW=1 NE=2 SE=4 SW=8; 1=eau. Bord sablonneux généré par masque."
+    },
+    {
+      "id": "water-edge.06",
+      "file": "riviere/tiles/water-edge.06.png",
+      "category": "riviere",
+      "kind": "tile",
+      "width": 32,
+      "height": 32,
+      "source": "references/source/riviere.png",
+      "sha256": "f1f481f1d2cc64b5f53c32078409ee53aa6e05b1761b9bc13de6039a82e46cf6",
+      "notes": "Bits NW=1 NE=2 SE=4 SW=8; 1=eau. Bord sablonneux généré par masque."
+    },
+    {
+      "id": "water-edge.07",
+      "file": "riviere/tiles/water-edge.07.png",
+      "category": "riviere",
+      "kind": "tile",
+      "width": 32,
+      "height": 32,
+      "source": "references/source/riviere.png",
+      "sha256": "535dda817b613dcf3d70598f5d7ff702021078ac78bb118f5e6670fbaa2015eb",
+      "notes": "Bits NW=1 NE=2 SE=4 SW=8; 1=eau. Bord sablonneux généré par masque."
+    },
+    {
+      "id": "water-edge.08",
+      "file": "riviere/tiles/water-edge.08.png",
+      "category": "riviere",
+      "kind": "tile",
+      "width": 32,
+      "height": 32,
+      "source": "references/source/riviere.png",
+      "sha256": "5164abdcbc043654a78f96bac2644303d4aa58e50965ecda7e9b275e0d8a29d7",
+      "notes": "Bits NW=1 NE=2 SE=4 SW=8; 1=eau. Bord sablonneux généré par masque."
+    },
+    {
+      "id": "water-edge.09",
+      "file": "riviere/tiles/water-edge.09.png",
+      "category": "riviere",
+      "kind": "tile",
+      "width": 32,
+      "height": 32,
+      "source": "references/source/riviere.png",
+      "sha256": "434a45d884ddc408980ac745dd0cf5940c86f1d9046108884fd9960d5757a83c",
+      "notes": "Bits NW=1 NE=2 SE=4 SW=8; 1=eau. Bord sablonneux généré par masque."
+    },
+    {
+      "id": "water-edge.10",
+      "file": "riviere/tiles/water-edge.10.png",
+      "category": "riviere",
+      "kind": "tile",
+      "width": 32,
+      "height": 32,
+      "source": "references/source/riviere.png",
+      "sha256": "18795a305ee8eab3580f38227ecf7690618d82d4fcc5b26fe5cd706f1c5931b6",
+      "notes": "Bits NW=1 NE=2 SE=4 SW=8; 1=eau. Bord sablonneux généré par masque."
+    },
+    {
+      "id": "water-edge.11",
+      "file": "riviere/tiles/water-edge.11.png",
+      "category": "riviere",
+      "kind": "tile",
+      "width": 32,
+      "height": 32,
+      "source": "references/source/riviere.png",
+      "sha256": "27ad3c122ba46c96d4fcd32e7bb51319e3e5282160ebf277a973c9337bcd76ba",
+      "notes": "Bits NW=1 NE=2 SE=4 SW=8; 1=eau. Bord sablonneux généré par masque."
+    },
+    {
+      "id": "water-edge.12",
+      "file": "riviere/tiles/water-edge.12.png",
+      "category": "riviere",
+      "kind": "tile",
+      "width": 32,
+      "height": 32,
+      "source": "references/source/riviere.png",
+      "sha256": "a741e6835e98553bbf7525c97c1764c3ceeb4d2371d2046ea5b589e4c1197746",
+      "notes": "Bits NW=1 NE=2 SE=4 SW=8; 1=eau. Bord sablonneux généré par masque."
+    },
+    {
+      "id": "water-edge.13",
+      "file": "riviere/tiles/water-edge.13.png",
+      "category": "riviere",
+      "kind": "tile",
+      "width": 32,
+      "height": 32,
+      "source": "references/source/riviere.png",
+      "sha256": "05af2434d0abeb3cc6924a9a86accb1a95c35dc2c4913e8a003221e20eb0b3e2",
+      "notes": "Bits NW=1 NE=2 SE=4 SW=8; 1=eau. Bord sablonneux généré par masque."
+    },
+    {
+      "id": "water-edge.14",
+      "file": "riviere/tiles/water-edge.14.png",
+      "category": "riviere",
+      "kind": "tile",
+      "width": 32,
+      "height": 32,
+      "source": "references/source/riviere.png",
+      "sha256": "8e7a858e50ac2fd26a260071215c92b2a28c69e0c7d2a663d1460b352feddc46",
+      "notes": "Bits NW=1 NE=2 SE=4 SW=8; 1=eau. Bord sablonneux généré par masque."
+    }
+  ]
+}

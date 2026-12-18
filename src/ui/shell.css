@@ -42,7 +42,7 @@ body { margin: 0; }
   pointer-events: none;
 }
 
-#game[data-map="erables"][data-state="ready"] ~ .status-panel {
+#game:not([data-map="movement-test"])[data-state="ready"] ~ .status-panel {
   clip-path: inset(50%);
 }
 
