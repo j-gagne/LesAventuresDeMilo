@@ -119,6 +119,10 @@ export class Residents {
     }
   }
 
+  positionOf(id: string): Point | undefined {
+    return this.actors.find(actor => actor.resident.data.id === id)?.resident.position;
+  }
+
   debug(graphics: Phaser.GameObjects.Graphics): void {
     const { halfWidth: w, halfHeight: h } = residentFoot;
     for (const { resident } of this.actors) graphics.strokeRect(resident.position.x - w, resident.position.y - h, 2 * w, 2 * h);

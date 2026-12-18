@@ -74,18 +74,26 @@ test('Milo anime attente et marche dans les quatre orientations', async ({ page 
   await page.goto('./');
   await expect(page.locator('#game')).toHaveAttribute('data-state', 'ready');
   const canvas = page.locator('canvas');
+  // La marche v2 et l’attente originale utilisent deux textures distinctes.
+  const columns = async (name: string) => {
+    const png = await readFile('public/assets/characters/milo/' + name);
+    return png.readUInt32BE(16) / 80; // Largeur IHDR en cellules de 80 px.
+  };
+  const walkColumns = await columns('milo-spritesheet.png');
+  const idleColumns = await columns('milo-idle-original.png');
+  expect([walkColumns, idleColumns]).toEqual([10, 8]);
   for (const [key, facing] of [['ArrowRight', 'east'], ['ArrowDown', 'south'], ['ArrowLeft', 'west'], ['ArrowUp', 'north']] as const) {
     await page.keyboard.down(key);
     await expect(canvas).toHaveAttribute('data-milo-animation', `milo.base.walk.${facing}`);
     const frame = await canvas.getAttribute('data-milo-frame');
     const row = ['south', 'east', 'north', 'west'].indexOf(facing);
-    expect(Number(frame) - row * 10).toBeGreaterThanOrEqual(2);
-    expect(Number(frame) - row * 10).toBeLessThanOrEqual(9);
+    expect(Number(frame) - row * walkColumns).toBeGreaterThanOrEqual(2);
+    expect(Number(frame) - row * walkColumns).toBeLessThanOrEqual(9);
     await expect(canvas).not.toHaveAttribute('data-milo-frame', frame!);
     await page.keyboard.up(key);
     await expect(canvas).toHaveAttribute('data-milo-animation', `milo.base.idle.${facing}`);
     const idle = await canvas.getAttribute('data-milo-frame');
-    expect([row * 8, row * 8 + 1]).toContain(Number(idle));
+    expect([row * idleColumns, row * idleColumns + 1]).toContain(Number(idle));
     await expect(canvas).not.toHaveAttribute('data-milo-frame', idle!);
   }
 });

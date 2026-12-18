@@ -146,6 +146,12 @@ export class MovementScene extends Phaser.Scene {
       this.parent.dataset.cameraX = this.cameras.main.scrollX.toFixed(3);
       this.parent.dataset.cameraY = this.cameras.main.scrollY.toFixed(3);
       this.parent.dataset.zoom = String(this.cameras.main.zoom);
+      const observed = this.parent.dataset.observeResident;
+      if (observed) {
+        const point = this.residents?.positionOf(observed);
+        if (point) this.parent.dataset.residentPosition = JSON.stringify(point);
+        else delete this.parent.dataset.residentPosition;
+      }
       this.parent.dataset.pathPoints = String(this.movement.route?.path.length ?? 0);
     }
   }

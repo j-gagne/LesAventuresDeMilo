@@ -36,19 +36,51 @@ test('Village : depuis la place, rejoindre le pont puis traverser au toucher', a
   await expect(game).toHaveAttribute('data-state', 'ready');
   await expect(game).toHaveAttribute('data-map', 'erables-village');
   expect(files.size).toBe(69);
-  const x = async () => Number(await game.getAttribute('data-player-x'));
+  const state = () => game.evaluate(element => {
+    const d = element.dataset, bounds = element.getBoundingClientRect();
+    return {
+      x: Number(d.playerX), y: Number(d.playerY), mode: d.mode,
+      targetX: Number(d.destinationX), targetY: Number(d.destinationY),
+      centerX: Number(d.cameraX) + bounds.width / 2, centerY: Number(d.cameraY) + bounds.height / 2,
+      bounds: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height }, zoom: Number(d.zoom),
+    };
+  });
+  const touch = await page.evaluate(() => navigator.maxTouchPoints > 0);
+  async function goTo(x: number, y: number) {
+    const { bounds, centerX, centerY, zoom } = await state();
+    const px = bounds.x + bounds.width / 2 + (x - centerX) * zoom;
+    const py = bounds.y + bounds.height / 2 + (y - centerY) * zoom;
+    if (touch) await page.touchscreen.tap(px, py);
+    else await page.mouse.click(px, py);
+    await expect(game).toHaveAttribute('data-mode', 'auto');
+    await expect(game).toHaveAttribute('data-destination', 'found');
+  }
+
+  // Approcher hors du tablier. La rive arrête Milo même si le clavier est relâché tard.
+  await goTo(1920, 1228);
+  await expect(game).toHaveAttribute('data-mode', 'idle');
+  expect((await state()).y).toBeLessThan(1248);
   await page.keyboard.down('ArrowRight');
-  await expect.poll(x, { intervals: [60], timeout: 8500 }).toBeGreaterThan(2470);
-  await page.keyboard.up('ArrowRight');
+  try {
+    await expect(game).toHaveAttribute('data-mode', 'manual');
+    // Bord ouest à 2528, demi-empreinte de 12.
+    await expect.poll(async () => (await state()).x, { intervals: [60], timeout: 8500 }).toBeCloseTo(2516, 2);
+    await expect.poll(async () => (await state()).centerX).toBeGreaterThan(2480);
+  } finally {
+    await page.keyboard.up('ArrowRight');
+  }
   await expect(game).toHaveAttribute('data-mode', 'idle');
-  expect(await x()).toBeLessThan(2528);
-  const box = (await game.boundingBox())!;
-  const point = { x: box.x + box.width / 2 + 380, y: box.y + box.height / 2 };
-  if (await page.evaluate(() => navigator.maxTouchPoints > 0)) await page.touchscreen.tap(point.x, point.y);
-  else await page.mouse.click(point.x, point.y);
-  await expect(game).toHaveAttribute('data-destination', 'found');
-  await expect.poll(x).toBeGreaterThan(2752);
+  expect((await state()).x).toBeCloseTo(2516, 2);
+
+  await goTo(2816, 1264);
+  await expect.poll(async () => {
+    const { x, y, mode } = await state();
+    return mode === 'auto' && x > 2528 && x < 2752 && Math.abs(y - 1264) <= 8;
+  }, { intervals: [60] }).toBe(true);
   await expect(game).toHaveAttribute('data-mode', 'idle');
-  expect(await x()).toBeCloseTo(Number(await game.getAttribute('data-destination-x')), 2);
-  await expect(game).toHaveAttribute('data-player-y', '1264.000');
+  const end = await state();
+  expect(end.x).toBeGreaterThan(2752);
+  expect(end.x).toBeCloseTo(end.targetX, 2);
+  expect(end.y).toBeCloseTo(end.targetY, 2);
+  expect(Math.abs(end.y - 1264)).toBeLessThanOrEqual(1);
 });

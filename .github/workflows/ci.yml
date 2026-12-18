@@ -1,7 +1,11 @@
 name: Qualité
 
 on:
-  push:
+  workflow_call:
+    inputs:
+      publish:
+        type: boolean
+        default: false
   pull_request:
   workflow_dispatch:
 
@@ -40,12 +44,22 @@ jobs:
         run: npm run build:test-path
       - name: Vérifier le contenu distribué
         run: npm run validate:dist
+      - name: Contrôler le site Pages
+        if: inputs.publish
+        run: node scripts/validate-dist.mjs --pages-subpath
+      - name: Préparer le site vérifié pour Pages
+        if: inputs.publish
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist-subpath
       - name: Installer les navigateurs du runner
+        if: ${{ !inputs.publish }}
         run: npx --no-install playwright install --with-deps chromium webkit
       - name: Tester les builds dans les navigateurs
+        if: ${{ !inputs.publish }}
         run: npm run test:e2e
       - name: Conserver les diagnostics en cas d'échec
-        if: failure()
+        if: failure() && !inputs.publish
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: playwright-diagnostics
