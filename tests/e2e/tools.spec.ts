@@ -3,6 +3,8 @@ import { expect, test } from './fixtures';
 test.use({ viewport: { width: 1280, height: 960 }, hasTouch: true });
 
 test('Za offre la hache, approche tactile puis trois coups et ajout au sac', async ({ page }) => {
+  // Deux chargements WebGL et trois animations complètes sur les runners sans GPU.
+  test.setTimeout(60_000);
   await page.goto('./');
   const game = page.locator('#game');
   await expect(game).toHaveAttribute('data-state', 'ready');
@@ -18,8 +20,21 @@ test('Za offre la hache, approche tactile puis trois coups et ajout au sac', asy
   await page.touchscreen.tap(point.x, point.y);
   const button = page.locator('#tool');
   await expect(button).toBeVisible({ timeout: 10000 });
+  await expect(game).toHaveAttribute('data-player-y', '1714.000');
+  await expect(game).toHaveAttribute('data-mode', 'idle');
+  const canvas = page.locator('canvas');
+  // Garder la première orientation affichée, même si tap() rend la main après le coup.
+  await canvas.evaluate(element => {
+    const observer = new MutationObserver(() => {
+      const animation = element.dataset.miloAnimation;
+      if (!animation?.startsWith('milo.base.axe.')) return;
+      element.dataset.testFirstAxe = animation;
+      observer.disconnect();
+    });
+    observer.observe(element, { attributes: true, attributeFilter: ['data-milo-animation'] });
+  });
   await button.tap();
-  await expect(page.locator('canvas')).toHaveAttribute('data-milo-animation', 'milo.base.axe.north');
+  await expect(canvas).toHaveAttribute('data-test-first-axe', 'milo.base.axe.north');
   await expect(button).toHaveText('Couper 1/3');
   await page.keyboard.press('t');
   await expect(button).toHaveText('Couper 2/3');
