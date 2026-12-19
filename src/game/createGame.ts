@@ -1,3 +1,4 @@
+import resources from '../../art/incoming/outils/resources/manifest.json';
 import { erablesPickups } from '../content/erables-pickups';
 import { pickupIcon } from './systems/pickups';
 import { erablesResidents } from '../content/erables-residents';
@@ -23,6 +24,9 @@ export function createGame(
   const images = technical ? [] : calibration ? erablesImages : [...erablesImages, ...extensionImages, chestImage];
   const pickups = world === villageWorld ? erablesPickups : [];
   const textures: [string, string][] = images.map(([key, path]) => [key, 'assets/erables/' + path]);
+  if (world === villageWorld) for (const asset of resources.assets) {
+    textures.push([asset.id, 'assets/outils/resources/' + asset.path]);
+  }
   for (const id of new Set(pickups.map(pickupIcon))) textures.push(['pick.' + id, 'assets/inventory/icons/' + id + '.png']);
   const draw = technical ? undefined : calibration ? drawErables : drawVillage;
   parent.dataset.map = world.id;

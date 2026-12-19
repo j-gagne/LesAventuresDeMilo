@@ -1,0 +1,361 @@
+{
+  "schemaVersion": 1,
+  "status": "production candidate; verify visual integration in Phaser",
+  "tileSize": 32,
+  "miloHeight": 64,
+  "source": "references/planche-source.png",
+  "sourceSha256": "0eed41d3e5fe117c312660b2fc69c8b9113e5af57ebb5f03bbe2632cece6acd5",
+  "assets": [
+    {
+      "id": "maple.autumn.stump",
+      "path": "sprites/maple.autumn.stump.png",
+      "sha256": "99d93d2255582aa069e4f82d373c1ed6a0e3cf8fefc4eddb1dffd2cbd2d9a267",
+      "size": [
+        185,
+        117
+      ],
+      "anchorPx": [
+        92,
+        88
+      ],
+      "baseAsset": "maple.autumn",
+      "baseSize": [
+        365,
+        384
+      ],
+      "baseAnchorPx": [
+        182,
+        357
+      ],
+      "state": "stump",
+      "sourceCrop": [
+        65,
+        121,
+        402,
+        331
+      ],
+      "visibleBounds": [
+        2,
+        2,
+        183,
+        115
+      ],
+      "origin": [
+        0.4972972972972973,
+        0.7521367521367521
+      ]
+    },
+    {
+      "id": "maple.green.stump",
+      "path": "sprites/maple.green.stump.png",
+      "sha256": "d09d8dc51ab8d24cb2916ac589062a2eccbe1d342d68c852c9e6dd80b652ae65",
+      "size": [
+        213,
+        124
+      ],
+      "anchorPx": [
+        106,
+        99
+      ],
+      "baseAsset": "maple.green",
+      "baseSize": [
+        435,
+        388
+      ],
+      "baseAnchorPx": [
+        218,
+        363
+      ],
+      "state": "stump",
+      "sourceCrop": [
+        488,
+        129,
+        821,
+        320
+      ],
+      "visibleBounds": [
+        2,
+        2,
+        211,
+        122
+      ],
+      "origin": [
+        0.49765258215962443,
+        0.7983870967741935
+      ]
+    },
+    {
+      "id": "maple.young.stump",
+      "path": "sprites/maple.young.stump.png",
+      "sha256": "83ca5a56b5626431b6e38fccad51815e8a6e99f073b528b3e9d33d48eb1d88b2",
+      "size": [
+        86,
+        68
+      ],
+      "anchorPx": [
+        43,
+        53
+      ],
+      "baseAsset": "maple.young",
+      "baseSize": [
+        177,
+        228
+      ],
+      "baseAnchorPx": [
+        88,
+        213
+      ],
+      "state": "stump",
+      "sourceCrop": [
+        966,
+        162,
+        1143,
+        301
+      ],
+      "visibleBounds": [
+        2,
+        2,
+        84,
+        66
+      ],
+      "origin": [
+        0.5,
+        0.7794117647058824
+      ]
+    },
+    {
+      "id": "rocks.mossy.cracked",
+      "path": "sprites/rocks.mossy.cracked.png",
+      "sha256": "46110ca992287558f83d96aa5cb795d703aca109989e9a538bec57643f0fcb74",
+      "size": [
+        158,
+        100
+      ],
+      "anchorPx": [
+        79,
+        92
+      ],
+      "baseAsset": "rocks.mossy",
+      "baseSize": [
+        158,
+        100
+      ],
+      "baseAnchorPx": [
+        79,
+        92
+      ],
+      "state": "cracked",
+      "sourceCrop": [
+        64,
+        511,
+        402,
+        722
+      ],
+      "visibleBounds": [
+        2,
+        2,
+        156,
+        98
+      ],
+      "origin": [
+        0.5,
+        0.92
+      ]
+    },
+    {
+      "id": "rocks.mossy.depleted",
+      "path": "sprites/rocks.mossy.depleted.png",
+      "sha256": "c2ce1672c2a7dcc038c208abe4149c6b66c63275ecde43554787aa99f87c79b9",
+      "size": [
+        158,
+        100
+      ],
+      "anchorPx": [
+        79,
+        92
+      ],
+      "baseAsset": "rocks.mossy",
+      "baseSize": [
+        158,
+        100
+      ],
+      "baseAnchorPx": [
+        79,
+        92
+      ],
+      "state": "depleted",
+      "sourceCrop": [
+        506,
+        617,
+        765,
+        709
+      ],
+      "visibleBounds": [
+        14,
+        52,
+        144,
+        98
+      ],
+      "origin": [
+        0.5,
+        0.92
+      ]
+    },
+    {
+      "id": "rocks.iron.intact",
+      "path": "sprites/rocks.iron.intact.png",
+      "sha256": "51f36cfde3255016dec2d2a6c0086ebf469f060fbe2da04189f15fd4b94b1e64",
+      "size": [
+        158,
+        100
+      ],
+      "anchorPx": [
+        79,
+        92
+      ],
+      "baseAsset": "rocks.mossy",
+      "baseSize": [
+        158,
+        100
+      ],
+      "baseAnchorPx": [
+        79,
+        92
+      ],
+      "state": "intact",
+      "sourceCrop": [
+        891,
+        516,
+        1207,
+        712
+      ],
+      "visibleBounds": [
+        2,
+        2,
+        156,
+        98
+      ],
+      "origin": [
+        0.5,
+        0.92
+      ]
+    },
+    {
+      "id": "rocks.small.cracked",
+      "path": "sprites/rocks.small.cracked.png",
+      "sha256": "264fa546e7ae5c8b54c02b3fffeaaf5be43ce553b28e2cd8bc6f34012eb1ad8f",
+      "size": [
+        94,
+        52
+      ],
+      "anchorPx": [
+        47,
+        47
+      ],
+      "baseAsset": "rocks.small",
+      "baseSize": [
+        94,
+        52
+      ],
+      "baseAnchorPx": [
+        47,
+        47
+      ],
+      "state": "cracked",
+      "sourceCrop": [
+        106,
+        962,
+        354,
+        1092
+      ],
+      "visibleBounds": [
+        2,
+        2,
+        92,
+        50
+      ],
+      "origin": [
+        0.5,
+        0.9038461538461539
+      ]
+    },
+    {
+      "id": "rocks.small.depleted",
+      "path": "sprites/rocks.small.depleted.png",
+      "sha256": "735e2adaa37ec31a9e8e531cf92bf182a29af8e5d81947e001f88db11f73562a",
+      "size": [
+        94,
+        52
+      ],
+      "anchorPx": [
+        47,
+        47
+      ],
+      "baseAsset": "rocks.small",
+      "baseSize": [
+        94,
+        52
+      ],
+      "baseAnchorPx": [
+        47,
+        47
+      ],
+      "state": "depleted",
+      "sourceCrop": [
+        528,
+        1010,
+        732,
+        1084
+      ],
+      "visibleBounds": [
+        10,
+        23,
+        84,
+        50
+      ],
+      "origin": [
+        0.5,
+        0.9038461538461539
+      ]
+    },
+    {
+      "id": "soil.patch.wet",
+      "path": "sprites/soil.patch.wet.png",
+      "sha256": "f91b95a9ef5e5a2c6f1d61b0c2155313c5c1d36a076283db397eaa5a7d338119",
+      "size": [
+        41,
+        36
+      ],
+      "anchorPx": [
+        20,
+        33
+      ],
+      "baseAsset": "soil.patch",
+      "baseSize": [
+        41,
+        36
+      ],
+      "baseAnchorPx": [
+        20,
+        33
+      ],
+      "state": "wet",
+      "sourceCrop": [
+        955,
+        963,
+        1147,
+        1095
+      ],
+      "visibleBounds": [
+        2,
+        2,
+        39,
+        34
+      ],
+      "origin": [
+        0.4878048780487805,
+        0.9166666666666666
+      ]
+    }
+  ]
+}

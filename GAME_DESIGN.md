@@ -28,11 +28,11 @@ Les noms du tableau de missions et de l’exemple du pont ci-dessous appartienne
 |---|---|---|
 | Bienvenue | Suivre Arthur, découvrir maison | Maison, carnet |
 | Premier trésor | Trouver coffre visible | Casquette, pièces |
-| Rencontre Léo | Dialogue et interaction | Hache |
+| Rencontre Léo | Dialogue et interaction | À préciser |
 | Un peu de bois | Récolter, compter | Plan de meuble |
 | Maison à mon goût | Placer un meuble | Mobilier |
 | Commande Rosalie | Lire/compter produits, livrer | Recette, nourriture |
-| Jardin oublié | Restaurer, planter, compter | Pelle, arrosoir |
+| Jardin oublié | Restaurer, planter, compter | Pelle |
 | Secrets Alice | Lire indices adaptés | Carte au trésor |
 | Pont des Érables | Récolter, calculer 8−3, reconnaître outils | Pont, clairière |
 | Nouvel ami | Préparer nourriture et lit | Compagnon au choix |
@@ -40,6 +40,18 @@ Les noms du tableau de missions et de l’exemple du pont ci-dessous appartienne
 | Vers les Flocons | Voyager | Chapitre 2 (extension) |
 
 Exemple pont : Léo a 3 bois sur 8; Milo identifie les 5 manquants et les outils (scie, vis, marteau), puis voit le pont réparé. Les mots exacts dépendent du programme actif. Prévoir une aide graduelle, sans blocage permanent.
+
+## Outils et récolte — phase 3C validée
+
+Les dons suivants remplacent les anciennes récompenses d’outils du tableau de missions.
+Za offre la hache, Jo la pioche et Flo l’arrosoir dès la première conversation.
+Chaque outil est gratuit, permanent et unique. Milo choisit automatiquement l’outil
+adapté, sans usure, limite d’énergie ni réserve d’eau.
+
+Trois coups suffisent pour couper un érable exploitable ou épuiser un rocher.
+Au potager, un arrosage permet à une pousse de mûrir. La récolte libère la
+parcelle pour un nouveau cycle. Les délais avancent uniquement en jeu actif.
+Les récompenses rejoignent automatiquement le sac.
 
 ## Objets, économie et récompenses
 Une monnaie virtuelle, bois, pierre, fruits/légumes, plantes, cristaux, outils, meubles, vêtements, plans, clés, billets et collections. Sac sans limite artificielle, piles d'objets identiques, catégories illustrées, nom audio. Outil contextuel automatique. Magasin achat/vente; vêtements cosmétiques sans statistiques. Garde-robe accessible partout. Certaines missions offrent un choix de cadeaux; les autres choix restent obtenables ultérieurement. Prix indicatifs : pomme 2, chandail 20, casquette 30, plante 15, tapis 35 pièces; lit animal 8 bois, bibliothèque 12 bois, agrandissement 40 bois + 100 pièces. Ajuster par tests, pas de monnaie réelle.

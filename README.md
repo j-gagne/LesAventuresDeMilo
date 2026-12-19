@@ -13,6 +13,17 @@ La validation définitive inclut le correctif caméra `c0bfffa`. La
 [PR #2](https://github.com/j-gagne/LesAventuresDeMilo/pull/2) est fusionnée dans `main`.
 **Phase 1B.1 validée.** L’utilisateur a approuvé en jeu la marche définitive de Milo dans les quatre directions. Voir le [bilan et les essais](docs/phase-1b1.md).
 
+## Phase 3C — Outils et récolte
+
+L’utilisateur a validé toutes les fonctionnalités et animations sur iPhone.
+
+Sur la place, parle à Za pour obtenir la hache et à Jo pour obtenir la pioche.
+Près du verger, Flo t’offre l’arrosoir. Touche un érable, un rocher ou une
+plantation pour t’en approcher. Appuie sur le bouton proposé ou sur T pour
+agir. Chaque pression donne un coup. Les récompenses vont directement dans le sac.
+
+Voir [les règles et la validation de la phase 3C](docs/phase-3c-outils.md).
+
 ## Phase 3A — Mon sac
 
 Phase officiellement validée par l’utilisateur.
