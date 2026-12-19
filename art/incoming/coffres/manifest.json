@@ -1,0 +1,17 @@
+{
+  "id": "chest.gold.open",
+  "file": "sprites/chest.gold.open.png",
+  "width": 60,
+  "height": 76,
+  "anchorPx": [
+    30,
+    72
+  ],
+  "sha256": "337eaa12219cde9b1a544a6baf80ada8dd0bdbe0050f855486697773fc0ecb9b",
+  "status": "candidate; verify base alignment in Phaser",
+  "existingSprites": [
+    "chest.closed",
+    "chest.open",
+    "chest.gold"
+  ]
+}

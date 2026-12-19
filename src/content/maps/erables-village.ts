@@ -1,10 +1,22 @@
+import { erablesChests } from '../erables-chests';
+import goldOpen from '../../../art/incoming/coffres/manifest.json';
 import kit from '../../../art/incoming/erables-extension/manifest.json';
 import type { Obstacle, World } from '../../domain/geometry';
 import { tileSize } from './erables';
 import { bridge, columns, riverObstacles, rows, villageFrame } from './erables-terrain';
 
 export const extensionImages = kit.assets.map(({ id, file }) => ['ext.' + id, 'extension/' + file] as const);
+export const chestArt = {
+  ordinary: ['ext.chest.closed', 'ext.chest.open'],
+  gold: ['ext.chest.gold', goldOpen.id],
+} as const;
+export const chestImage = [goldOpen.id, 'objects/chest.gold.open.png'] as const;
 const anchors = new Map(kit.assets.map(a => [a.id, a.anchorPx]));
+anchors.set(goldOpen.id, goldOpen.anchorPx);
+export function chestAnchor(key: string) {
+  const [x, y] = anchors.get(key.replace(/^ext\./, ''))!;
+  return { x: x!, y: y! };
+}
 anchors.set('maple.autumn', [182, 357]);
 anchors.set('cottage.green', [145, 294]);
 
@@ -46,9 +58,10 @@ scatter('lantern.post', 24, 16, [[650, 1190], [1070, 1190], [1212, 1156], [1902,
   [2916, 1188], [3430, 1188], [2978, 1660]]);
 scatter('sign.direction', 28, 18, [[570, 1364], [2434, 1196], [2898, 1370], [1414, 1914]]);
 scatter('crate', 44, 30, [[1266, 1040], [1310, 1064], [2200, 1040], [3610, 1930]]);
-place('chest.closed', 1162, 1080, 44, 24);
-place('chest.open', 611, 1824, 44, 24);
-place('chest.gold', 3550, 555, 52, 24);
+for (const { id, x, y, kind } of erablesChests) {
+  const width = kind === 'gold' ? 52 : 44;
+  obstacles.push({ id, x: x - width / 2, y: y - 24, width, height: 24 });
+}
 
 // Potager accessible par l'ouest. La barrière fermée borde le côté sud.
 for (let i = 0; i < 6; i++) {

@@ -124,7 +124,7 @@ export class MovementScene extends Phaser.Scene {
       else {
         this.movement.advance(milliseconds);
         this.residents?.update(milliseconds, this.movement.position, this.movement.mode === 'auto');
-        this.pickups?.update(this.movement.position, this.movement.mode === 'auto');
+        this.pickups?.update(this.movement.position, this.movement.mode === 'auto', milliseconds);
       }
     } else this.lastFrame = 0;
     this.player.update(this.movement.renderPosition, this.movement.facing, this.movement.moving);

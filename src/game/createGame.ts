@@ -6,7 +6,7 @@ import { BootScene } from './scenes/BootScene';
 import { MovementScene } from './scenes/MovementScene';
 import { movementTestWorld } from '../content/maps/movement-test';
 import { erablesWorld } from '../content/maps/erables';
-import { extensionImages, villageWorld } from '../content/maps/erables-village';
+import { chestImage, extensionImages, villageWorld } from '../content/maps/erables-village';
 import { drawErables, erablesImages } from './rendering/erablesView';
 import { drawVillage } from './rendering/villageView';
 
@@ -20,7 +20,7 @@ export function createGame(
   const calibration = map === 'calibration';
   const world = technical ? movementTestWorld : calibration ? erablesWorld : villageWorld;
   const residents = world === villageWorld ? erablesResidents : [];
-  const images = technical ? [] : calibration ? erablesImages : [...erablesImages, ...extensionImages];
+  const images = technical ? [] : calibration ? erablesImages : [...erablesImages, ...extensionImages, chestImage];
   const pickups = world === villageWorld ? erablesPickups : [];
   const textures: [string, string][] = images.map(([key, path]) => [key, 'assets/erables/' + path]);
   for (const id of new Set(pickups.map(pickupIcon))) textures.push(['pick.' + id, 'assets/inventory/icons/' + id + '.png']);

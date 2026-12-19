@@ -1,0 +1,162 @@
+import Phaser from 'phaser';
+import { chestDelayMs } from '../../content/erables-chests';
+import { chestAnchor, chestArt, chestImage, extensionImages } from '../../content/maps/erables-village';
+import { assetUrl } from '../../platform/assetUrl';
+import { settings } from '../../content/prototype-settings';
+import { approach, available, checkpoint, claim, type Chest } from '../../domain/chests';
+import { canTravel } from '../../domain/collisions';
+import { distance, type Point, type World } from '../../domain/geometry';
+import type { Save } from '../../domain/inventory';
+import type { SaveRepository } from '../../services/saveRepository';
+import { Treasure } from '../../ui/treasure';
+
+export class Chests {
+  private readonly button = document.querySelector<HTMLButtonElement>('#open-chest')!;
+  private readonly abort = new AbortController();
+  private readonly treasure: Treasure;
+  private readonly images = new Map<Chest, Phaser.GameObjects.Image>();
+  private state?: Save;
+  private near: Chest | undefined;
+  private target: Chest | undefined;
+  private elapsed = 0;
+  private savedMs = 0;
+  private nextDue = Infinity;
+  private saving = false;
+  private busy = false;
+
+  constructor(scene: Phaser.Scene, private readonly world: World, definitions: Chest[],
+    private readonly repository: SaveRepository, pause: (open: boolean) => void,
+    private readonly apply: (state: Save) => void, private readonly notify: (message: string) => void) {
+    this.treasure = new Treasure(pause);
+    for (const chest of definitions) {
+      const image = scene.add.image(chest.x, chest.y, chestArt[chest.kind][0]);
+      this.images.set(chest, image.setDepth(chest.y).setVisible(false));
+    }
+    const options = { signal: this.abort.signal };
+    const open = () => {
+      if (!this.near) return;
+      this.treasure.unlock();
+      void this.open(this.near);
+    };
+    this.button.addEventListener('click', open, options);
+    this.button.addEventListener('pointerup', e => { if (e.pointerType === 'touch') open(); }, options);
+    window.addEventListener('keydown', e => {
+      if (e.code === 'KeyC' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) open();
+    }, options);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) void this.flush(); }, options);
+    window.addEventListener('pagehide', () => void this.flush(), options);
+  }
+
+  private source(chest: Chest): string {
+    // Les URL temporaires des textures Phaser peuvent déjà être révoquées.
+    const key = this.images.get(chest)!.texture.key;
+    const [, file] = key === chestImage[0] ? chestImage : extensionImages.find(([id]) => id === key)!;
+    return assetUrl('assets/erables/' + file, import.meta.env.BASE_URL);
+  }
+
+  sync(state: Save): void {
+    this.elapsed = Math.max(this.elapsed, state.activeMs);
+    this.savedMs = state.activeMs;
+    this.state = checkpoint(state, this.elapsed);
+    this.nextDue = Infinity;
+    for (const [chest, image] of this.images) {
+      const closed = available(this.state, chest);
+      const due = state.chests[chest.id];
+      if (!closed && typeof due === 'number') this.nextDue = Math.min(this.nextDue, due);
+      const key = chestArt[chest.kind][closed ? 0 : 1];
+      const anchor = chestAnchor(key);
+      image.setTexture(key).setOrigin(anchor.x / image.width, anchor.y / image.height).setVisible(true);
+      image.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
+  }
+
+  // Le maximum des horloges évite de compter deux fois le temps des onglets simultanés.
+  private async flush(): Promise<void> {
+    if (this.saving || this.busy || Math.floor(this.elapsed) <= this.savedMs) return;
+    this.saving = true;
+    const elapsed = this.elapsed;
+    try {
+      const saved = await this.repository.update(state => checkpoint(state, elapsed));
+      if (!this.abort.signal.aborted) this.apply(saved);
+    } catch {
+      this.notify('Délai des coffres non sauvegardé. Réessaie après avoir rechargé la page.');
+      this.nextDue = Infinity;
+    } finally { this.saving = false; }
+  }
+
+  cancel(): void { this.target = undefined; }
+
+  select(point: Point): Point | undefined {
+    if (this.busy || !this.state) return;
+    for (const [chest, image] of this.images) {
+      if (!available(this.state, chest) || Math.abs(point.x - chest.x) > image.width / 2 + 5 ||
+          point.y > chest.y + 6 || point.y < chest.y - image.height) continue;
+      this.treasure.unlock();
+      this.target = chest;
+      return approach(chest);
+    }
+  }
+
+  update(player: Point, moving: boolean, ms: number): void {
+    if (!this.state || this.busy) return;
+    if (this.nextDue !== Infinity) {
+      this.elapsed += ms;
+      if (this.elapsed >= this.nextDue || this.elapsed - this.savedMs >= 5000) void this.flush();
+    }
+    let closest: Chest | undefined;
+    let range = 95;
+    for (const chest of this.images.keys()) {
+      if (!available(this.state, chest)) continue;
+      const d = distance(player, chest);
+      if (d > range || !canTravel(player, approach(chest), this.world, settings.footprint)) continue;
+      if (chest === this.target && distance(player, approach(chest)) <= 12) {
+        void this.open(chest);
+        return;
+      }
+      closest = chest;
+      range = d;
+    }
+    if (!moving) this.cancel();
+    if (closest === this.near) return;
+    this.near = closest;
+    this.button.hidden = !closest;
+    if (closest) this.button.querySelector('img')!.src = this.source(closest);
+  }
+
+  private async open(chest: Chest): Promise<void> {
+    if (this.busy || !this.state || !available(this.state, chest) || document.querySelector('dialog[open]')) return;
+    const expected = this.state.chests[chest.id];
+    const closed = this.source(chest);
+    this.busy = true;
+    this.near = this.target = undefined;
+    this.button.hidden = true;
+    this.treasure.begin();
+    let added = false;
+    let saved: Save;
+    try {
+      saved = await this.repository.update(current => {
+        const latest = checkpoint(current, this.elapsed);
+        const next = claim(latest, chest, expected, chestDelayMs);
+        added = next !== latest;
+        return next;
+      });
+    } catch {
+      if (!this.abort.signal.aborted) {
+        this.treasure.close();
+        this.notify('Impossible de sauvegarder. Le coffre reste fermé. Réessaie.');
+      }
+      return;
+    } finally { this.busy = false; }
+    if (this.abort.signal.aborted) return;
+    this.apply(saved);
+    if (added) this.treasure.reveal(chest, closed, this.source(chest));
+    else this.treasure.close();
+  }
+
+  destroy(): void {
+    void this.flush();
+    this.abort.abort();
+    this.button.hidden = true;
+    this.treasure.destroy();
+  }
+}
