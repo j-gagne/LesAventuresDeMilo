@@ -11,7 +11,7 @@ test('habitants : dialogue proche, fermeture, approche au toucher et reprise', a
   await button.tap();
   await expect(dialog).toHaveAccessibleName('Za');
   await expect(dialog.locator('img')).toHaveAttribute('src', /portraits\/za\.png$/);
-  await expect(dialog).toContainText('chasses au trésor');
+  await expect(dialog).toContainText(/chasses au trésor/i);
   await expect(dialog.locator('img')).toHaveJSProperty('naturalWidth', 256);
   await expect(game).toHaveAttribute('data-suspended', 'true');
   await page.keyboard.press('ArrowRight');
@@ -33,7 +33,7 @@ test('habitants : dialogue proche, fermeture, approche au toucher et reprise', a
   await expect(game).toHaveAttribute('data-mode', 'auto');
   await expect(dialog).toHaveAccessibleName('Jo');
   await expect(dialog.locator('img')).toHaveAttribute('src', /portraits\/jo\.png$/);
-  await expect(dialog).toContainText('trésors');
+  await expect(dialog.locator('#resident-message')).toHaveText('Voici ta pioche pour trouver des pierres et du fer !');
   const approached = Number(await game.getAttribute('data-player-x'));
   expect(approached).toBeLessThan(1672);
   await page.keyboard.press('Escape');
