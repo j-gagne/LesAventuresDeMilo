@@ -1,3 +1,5 @@
+import { Chests } from './chests';
+import { erablesChests } from '../../content/erables-chests';
 import Phaser from 'phaser';
 import { items } from '../../content/catalog';
 import { settings } from '../../content/prototype-settings';
@@ -13,6 +15,7 @@ export function pickupIcon(pickup: Pickup) {
 
 export class Pickups {
   private readonly bag: Bag;
+  private readonly chests: Chests;
   private readonly button = document.querySelector<HTMLButtonElement>('#gather')!;
   private readonly feedback = document.querySelector<HTMLElement>('#pickup-feedback')!;
   private readonly abort = new AbortController();
@@ -25,6 +28,8 @@ export class Pickups {
   constructor(scene: Phaser.Scene, private readonly world: World, pickups: Pickup[],
     private readonly repository: SaveRepository, pause: (open: boolean) => void) {
     this.bag = new Bag(pause);
+    this.chests = new Chests(scene, world, erablesChests, repository, pause,
+      save => this.apply(save), message => this.notify(message, true));
     const options = { signal: this.abort.signal };
     const gather = () => { if (this.near) void this.take(this.near); };
     this.button.addEventListener('click', gather, options);
@@ -56,6 +61,7 @@ export class Pickups {
 
   private apply(save: Save): void {
     this.bag.sync(save);
+    this.chests.sync(save);
     for (const [pickup, sprite] of this.sprites) sprite.setVisible(!save.collected.includes(pickup.id));
   }
 
@@ -87,9 +93,11 @@ export class Pickups {
     } finally { this.busy = false; }
   }
 
-  cancel(): void { this.target = undefined; }
+  cancel(): void { this.target = undefined; this.chests.cancel(); }
 
-  select(point: Point): Pickup | undefined {
+  select(point: Point): Point | undefined {
+    const approach = this.chests.select(point);
+    if (approach) return approach;
     this.target = undefined;
     if (!this.busy) for (const [pickup, sprite] of this.sprites) {
       if (sprite.visible && distance(pickup, point) <= 26) {
@@ -100,7 +108,8 @@ export class Pickups {
     return this.target;
   }
 
-  update(player: Point, moving: boolean): void {
+  update(player: Point, moving: boolean, ms: number): void {
+    this.chests.update(player, moving, ms);
     if (this.busy) return;
     let closest: Pickup | undefined;
     let radius = 88;
@@ -125,6 +134,7 @@ export class Pickups {
     this.abort.abort();
     clearTimeout(this.timer);
     this.feedback.hidden = this.button.hidden = true;
+    this.chests.destroy();
     this.bag.destroy();
   }
 }

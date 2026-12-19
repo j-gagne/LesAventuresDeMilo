@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import kit from '../../art/incoming/erables-extension/manifest.json';
-import { villageWorld as world, villageObjects } from '../../src/content/maps/erables-village';
+import { chestArt, villageWorld as world, villageObjects } from '../../src/content/maps/erables-village';
 import { bridge, columns, rows, villageFrame, waterFrames } from '../../src/content/maps/erables-terrain';
 import { settings } from '../../src/content/prototype-settings';
 import { canTravel, isFree } from '../../src/domain/collisions';
@@ -16,7 +16,7 @@ it('limite la production aux 69 fichiers intacts et référence tous les sprites
     .filter(entry => entry.isFile());
   expect(files).toHaveLength(69);
   expect(new Set(kit.assets.map(a => a.id)).size).toBe(69);
-  const used = new Set([...villageObjects.map(o => o.key), ...waterFrames.map(id => 'ext.' + id)]);
+  const used = new Set([...villageObjects.map(o => o.key), ...Object.values(chestArt).flat(), ...waterFrames.map(id => 'ext.' + id)]);
   for (const asset of kit.assets) {
     const png = readFileSync(root + asset.file);
     expect(createHash('sha256').update(png).digest('hex')).toBe(asset.sha256);

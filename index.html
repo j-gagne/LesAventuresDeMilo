@@ -44,6 +44,23 @@
       </svg>Mon sac
     </button>
     <button id="gather" class="wood-button" hidden aria-keyshortcuts="R"><img alt="" width="38" height="38">Ramasser</button>
+    <button id="open-chest" class="wood-button" hidden aria-keyshortcuts="C" aria-haspopup="dialog"><img alt="" width="42">Ouvrir</button>
+    <dialog id="treasure" aria-labelledby="treasure-title">
+      <h2 id="treasure-title">Tu as trouvé un trésor !</h2>
+      <div class="treasure-body">
+        <figure>
+          <div class="shine"><img class="lid" alt=""><img class="opened" alt=""></div>
+          <figcaption></figcaption>
+        </figure>
+        <div class="loot">
+          <ul></ul>
+          <form method="dialog">
+            <button type="button" id="chime" aria-label="Son des coffres" aria-pressed="true">Son ♪</button>
+            <button type="submit" autofocus>Continuer</button>
+          </form>
+        </div>
+      </div>
+    </dialog>
     <div id="pickup-feedback" role="status" aria-live="polite" hidden></div>
     <dialog id="bag" aria-labelledby="bag-title">
       <header>

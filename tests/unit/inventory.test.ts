@@ -43,7 +43,7 @@ it('ne limite pas le nombre de piles aux 18 emplacements visibles', () => {
 });
 
 it('refuse les versions inconnues, données invalides et quantités non positives', () => {
-  for (const invalid of [{ schemaVersion: 2 }, { inventory: { apple: -1 } }, { inventory: { coin: 1 } },
+  for (const invalid of [{ schemaVersion: 3 }, { activeMs: -1 }, { chests: { bad: -1 } }, { inventory: { apple: -1 } }, { inventory: { coin: 1 } },
     { coins: 0.5 }, { collected: ['a', 'a'] }, { inventory: { inconnu: 2 } }]) {
     expect(() => parseSave({ ...emptySave(), ...invalid })).toThrow();
   }

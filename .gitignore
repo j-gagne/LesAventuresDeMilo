@@ -4,6 +4,7 @@ dist-subpath/
 coverage/
 .vitest/
 playwright-report/
+/playwright.chests.local.ts
 test-results/
 *.tsbuildinfo
 *.log

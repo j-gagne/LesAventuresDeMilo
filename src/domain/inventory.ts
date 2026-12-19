@@ -2,25 +2,35 @@ import { catalog, items, type Filter, type ItemId } from '../content/catalog';
 import type { Point } from './geometry';
 
 type Collectible = Exclude<ItemId, 'coin-stack'>;
-export interface Pickup extends Point {
-  id: string;
+export interface Reward {
   item: Collectible;
   quantity: number;
 }
+export interface Pickup extends Point, Reward { id: string }
 export interface Save {
-  schemaVersion: 1;
+  schemaVersion: 2;
+  activeMs: number;
+  // Échéance en temps de jeu actif, ou null pour une ouverture définitive.
+  chests: Record<string, number | null>;
   inventory: Partial<Record<Exclude<Collectible, 'coin'>, number>>;
   coins: number;
   collected: string[];
 }
 
 export function emptySave(): Save {
-  return { schemaVersion: 1, inventory: {}, coins: 0, collected: [] };
+  return { schemaVersion: 2, activeMs: 0, chests: {}, inventory: {}, coins: 0, collected: [] };
 }
 
 export function parseSave(raw: unknown): Save {
+  if (raw && typeof raw === 'object' && 'schemaVersion' in raw && raw.schemaVersion === 1) {
+    if ('chests' in raw || 'activeMs' in raw) throw new Error('Version incohérente');
+    return parseSave({ ...raw, schemaVersion: 2, activeMs: 0, chests: {} });
+  }
   const state = raw as Partial<Save> | null;
-  if (!state || state.schemaVersion !== 1 || typeof state.coins !== 'number' || !Number.isSafeInteger(state.coins) || state.coins < 0 ||
+  if (!state || state.schemaVersion !== 2 ||
+      typeof state.activeMs !== 'number' || !Number.isSafeInteger(state.activeMs) || state.activeMs < 0 ||
+      !state.chests || Object.getPrototypeOf(state.chests) !== Object.prototype ||
+      !Object.entries(state.chests).every(([id, due]) => id.length > 0 && (due === null || (Number.isSafeInteger(due) && due > 0))) || typeof state.coins !== 'number' || !Number.isSafeInteger(state.coins) || state.coins < 0 ||
       !Array.isArray(state.collected) || !state.collected.every(id => typeof id === 'string' && id.length > 0) ||
       new Set(state.collected).size !== state.collected.length ||
       !state.inventory || Object.getPrototypeOf(state.inventory) !== Object.prototype ||
@@ -33,11 +43,16 @@ export function parseSave(raw: unknown): Save {
 
 export function collect(state: Save, pickup: Pickup): Save {
   if (state.collected.includes(pickup.id)) return state;
-  const { item, quantity } = pickup;
-  if (!Number.isSafeInteger(quantity) || quantity <= 0) throw new Error('Quantité incorrecte');
-  const next = { ...state, inventory: { ...state.inventory }, collected: [...state.collected, pickup.id] };
-  if (item === 'coin') next.coins += quantity;
-  else next.inventory[item] = (state.inventory[item] ?? 0) + quantity;
+  return grant({ ...state, collected: [...state.collected, pickup.id] }, [pickup]);
+}
+
+export function grant(state: Save, rewards: readonly Reward[]): Save {
+  const next = { ...state, inventory: { ...state.inventory } };
+  for (const { item, quantity } of rewards) {
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) throw new Error('Quantité incorrecte');
+    if (item === 'coin') next.coins += quantity;
+    else next.inventory[item] = (next.inventory[item] ?? 0) + quantity;
+  }
   return parseSave(next);
 }
 
