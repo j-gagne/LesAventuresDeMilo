@@ -1,3 +1,5 @@
+import kit from '../../../art/incoming/outils/animations/manifest.json';
+import { toolIds } from '../../content/harvest';
 import { loadResidents } from '../systems/residents';
 import type { ResidentDefinition } from '../../domain/resident';
 import Phaser from 'phaser';
@@ -19,6 +21,10 @@ export class BootScene extends Phaser.Scene {
     for (const [key, file] of this.images) {
       this.load.image(key, assetUrl(file, import.meta.env.BASE_URL));
     }
+    if (this.residents.length) for (const id of toolIds) {
+      this.load.spritesheet('milo.base.' + id, assetUrl('assets/outils/animations/' + kit.animations[id].file,
+        import.meta.env.BASE_URL), { frameWidth: kit.cellWidth, frameHeight: kit.cellHeight });
+    }
     loadResidents(this, this.residents);
     this.load.json('asset-manifest', assetUrl('assets/manifest.json', import.meta.env.BASE_URL));
     this.load.spritesheet('milo.base', assetUrl('assets/characters/milo/milo-spritesheet.png', import.meta.env.BASE_URL), { frameWidth: 80, frameHeight: 80 });
@@ -26,6 +32,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   create(): void {
+    if (this.residents.length && toolIds.some(id => !this.textures.exists('milo.base.' + id))) return;
     if (!this.residents.every(r => this.textures.exists('npc.' + r.id))) return;
     if (!this.images.every(([key]) => this.textures.exists(key))) return;
     if (this.cache.json.exists('asset-manifest') && this.textures.exists('milo.base') && this.textures.exists('milo.idle')) {

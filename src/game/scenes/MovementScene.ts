@@ -64,10 +64,11 @@ export class MovementScene extends Phaser.Scene {
       },
     });
     if (this.people.length) {
-      this.residents = new Residents(this, world, this.people, open => this.controls.setDialogue(open));
+      this.residents = new Residents(this, world, this.people, open => this.controls.setDialogue(open),
+        (id, dialog) => this.pickups?.gift(id, dialog));
     }
     if (this.drops.length) {
-      this.pickups = new Pickups(this, world, this.drops, localSave, open => {
+      this.pickups = new Pickups(this, world, this.drops, localSave, this.player, this.movement, open => {
         this.controls.setBag(open);
         if (open) this.scene.pause();
         else this.scene.resume();
@@ -88,6 +89,7 @@ export class MovementScene extends Phaser.Scene {
   }
 
   private navigate(point: Point): void {
+    if (this.player.usingTool) return;
     this.pickups?.cancel();
     const selection = this.residents?.select(point, this.movement.position) ?? this.pickups?.select(point);
     if (selection === 'talk') return;
@@ -122,7 +124,8 @@ export class MovementScene extends Phaser.Scene {
       if (this.diagnostics.enabled) this.meter.frame(milliseconds);
       if (milliseconds > settings.movement.interruptionMs) this.controls.reset();
       else {
-        this.movement.advance(milliseconds);
+        if (this.player.usingTool) this.player.advanceTool(milliseconds);
+        else this.movement.advance(milliseconds);
         this.residents?.update(milliseconds, this.movement.position, this.movement.mode === 'auto');
         this.pickups?.update(this.movement.position, this.movement.mode === 'auto', milliseconds);
       }

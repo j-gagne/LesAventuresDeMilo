@@ -7,7 +7,9 @@ export interface Reward {
   quantity: number;
 }
 export interface Pickup extends Point, Reward { id: string }
+export interface Progress { revision: number; hits: number; due: number }
 export interface Save {
+  harvest?: Record<string, Progress>;
   schemaVersion: 2;
   activeMs: number;
   // Échéance en temps de jeu actif, ou null pour une ouverture définitive.
@@ -29,6 +31,10 @@ export function parseSave(raw: unknown): Save {
   const state = raw as Partial<Save> | null;
   if (!state || state.schemaVersion !== 2 ||
       typeof state.activeMs !== 'number' || !Number.isSafeInteger(state.activeMs) || state.activeMs < 0 ||
+      (state.harvest !== undefined && (!state.harvest || Object.getPrototypeOf(state.harvest) !== Object.prototype ||
+        !Object.entries(state.harvest).every(([id, p]) => id && p && Number.isSafeInteger(p.revision) && p.revision > 0 &&
+          Number.isSafeInteger(p.hits) && p.hits >= 0 && p.hits < 3 && Number.isSafeInteger(p.due) && p.due >= 0 &&
+          !(p.hits && p.due)))) ||
       !state.chests || Object.getPrototypeOf(state.chests) !== Object.prototype ||
       !Object.entries(state.chests).every(([id, due]) => id.length > 0 && (due === null || (Number.isSafeInteger(due) && due > 0))) || typeof state.coins !== 'number' || !Number.isSafeInteger(state.coins) || state.coins < 0 ||
       !Array.isArray(state.collected) || !state.collected.every(id => typeof id === 'string' && id.length > 0) ||

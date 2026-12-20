@@ -1,3 +1,4 @@
+import { resourceAt } from '../../content/harvest';
 import Phaser from 'phaser';
 import { tileSize } from '../../content/maps/erables';
 import { columns, rows, villageFrame, waterFrames } from '../../content/maps/erables-terrain';
@@ -22,7 +23,9 @@ export function drawVillage(scene: Phaser.Scene): void {
   const tiles = map.addTilesetImage('village.tiles', 'village.tiles', tileSize, tileSize, 0, 0, 0)!;
   map.createLayer(0, tiles, 0, 0)!.setDepth(-1);
 
-  for (const { key, x, y, anchorX, anchorY, depth } of villageObjects) {
+  for (const place of villageObjects) {
+    if (resourceAt(place)) continue;
+    const { key, x, y, anchorX, anchorY, depth } = place;
     const image = scene.add.image(x, y, key);
     image.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
     image.setOrigin(anchorX / image.width, anchorY / image.height).setDepth(depth);

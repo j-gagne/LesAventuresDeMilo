@@ -54,11 +54,16 @@ export class Chests {
     return assetUrl('assets/erables/' + file, import.meta.env.BASE_URL);
   }
 
+  get activeMs(): number { return Math.floor(this.elapsed); }
+
   sync(state: Save): void {
     this.elapsed = Math.max(this.elapsed, state.activeMs);
     this.savedMs = state.activeMs;
     this.state = checkpoint(state, this.elapsed);
     this.nextDue = Infinity;
+    for (const { due } of Object.values(state.harvest ?? {})) {
+      if (due > state.activeMs) this.nextDue = Math.min(this.nextDue, due);
+    }
     for (const [chest, image] of this.images) {
       const closed = available(this.state, chest);
       const due = state.chests[chest.id];
@@ -79,7 +84,7 @@ export class Chests {
       const saved = await this.repository.update(state => checkpoint(state, elapsed));
       if (!this.abort.signal.aborted) this.apply(saved);
     } catch {
-      this.notify('Délai des coffres non sauvegardé. Réessaie après avoir rechargé la page.');
+      this.notify('Temps de jeu non sauvegardé. Réessaie après avoir rechargé la page.');
       this.nextDue = Infinity;
     } finally { this.saving = false; }
   }

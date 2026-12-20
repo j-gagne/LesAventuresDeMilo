@@ -1,3 +1,6 @@
+import { Tools } from './tools';
+import type { Movement } from '../../domain/movement';
+import type { PlayerView } from '../rendering/playerView';
 import { Chests } from './chests';
 import { erablesChests } from '../../content/erables-chests';
 import Phaser from 'phaser';
@@ -15,6 +18,7 @@ export function pickupIcon(pickup: Pickup) {
 
 export class Pickups {
   private readonly bag: Bag;
+  private readonly tools: Tools;
   private readonly chests: Chests;
   private readonly button = document.querySelector<HTMLButtonElement>('#gather')!;
   private readonly feedback = document.querySelector<HTMLElement>('#pickup-feedback')!;
@@ -26,10 +30,12 @@ export class Pickups {
   private target: Pickup | undefined;
 
   constructor(scene: Phaser.Scene, private readonly world: World, pickups: Pickup[],
-    private readonly repository: SaveRepository, pause: (open: boolean) => void) {
+    private readonly repository: SaveRepository, player: PlayerView, movement: Movement, pause: (open: boolean) => void) {
     this.bag = new Bag(pause);
     this.chests = new Chests(scene, world, erablesChests, repository, pause,
       save => this.apply(save), message => this.notify(message, true));
+    this.tools = new Tools(scene, world, repository, player, movement, () => this.chests.activeMs,
+      save => this.apply(save), (message, error) => this.notify(message, error));
     const options = { signal: this.abort.signal };
     const gather = () => { if (this.near) void this.take(this.near); };
     this.button.addEventListener('click', gather, options);
@@ -62,6 +68,7 @@ export class Pickups {
   private apply(save: Save): void {
     this.bag.sync(save);
     this.chests.sync(save);
+    this.tools.sync(save);
     for (const [pickup, sprite] of this.sprites) sprite.setVisible(!save.collected.includes(pickup.id));
   }
 
@@ -93,7 +100,9 @@ export class Pickups {
     } finally { this.busy = false; }
   }
 
-  cancel(): void { this.target = undefined; this.chests.cancel(); }
+  gift(id: string, dialog: HTMLDialogElement): void { void this.tools.gift(id, dialog); }
+
+  cancel(): void { this.tools.cancel(); this.target = undefined; this.chests.cancel(); }
 
   select(point: Point): Point | undefined {
     const approach = this.chests.select(point);
@@ -105,11 +114,12 @@ export class Pickups {
         break;
       }
     }
-    return this.target;
+    return this.target ?? this.tools.select(point);
   }
 
   update(player: Point, moving: boolean, ms: number): void {
     this.chests.update(player, moving, ms);
+    this.tools.update(player, moving);
     if (this.busy) return;
     let closest: Pickup | undefined;
     let radius = 88;
@@ -134,6 +144,7 @@ export class Pickups {
     this.abort.abort();
     clearTimeout(this.timer);
     this.feedback.hidden = this.button.hidden = true;
+    this.tools.destroy();
     this.chests.destroy();
     this.bag.destroy();
   }

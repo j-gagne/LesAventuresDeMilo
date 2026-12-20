@@ -42,7 +42,8 @@ export class Residents {
   private pending: Actor | undefined;
 
   constructor(private readonly scene: Phaser.Scene, private readonly world: World,
-    definitions: ResidentDefinition[], private readonly pause: (open: boolean) => void) {
+    definitions: ResidentDefinition[], private readonly pause: (open: boolean) => void,
+    private readonly gift: (id: string, dialog: HTMLDialogElement) => void) {
     this.actors = definitions.map(data => createActor(scene, data, world));
     const options = { signal: this.abort.signal };
     const interact = () => { if (this.nearby && !document.querySelector('dialog[open]')) this.open(this.nearby); };
@@ -65,6 +66,7 @@ export class Residents {
     this.dialog.querySelector('small')!.textContent = actor.resident.data.role;
     this.dialog.querySelector('p')!.textContent = actor.resident.data.greeting;
     this.dialog.showModal();
+    this.gift(actor.resident.data.id, this.dialog);
   }
 
   cancel(): void { this.pending = undefined; }

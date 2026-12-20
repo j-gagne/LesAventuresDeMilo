@@ -32,12 +32,16 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 
 **Phase 3A — Inventaire officiellement validé par l’utilisateur.** Ce mandat couvre le sac, la collecte et la sauvegarde locale versionnée. L’utilisation des outils, les achats, les échanges et les autres interactions restent hors périmètre. Voir [les essais de phase 3A](docs/phase-3-inventaire.md).
 
+**Phase 3B — Coffres intégrés dans main** via la [PR #9](https://github.com/j-gagne/LesAventuresDeMilo/pull/9).
+
+**Phase 3C — Outils et récolte officiellement validés sur iPhone.** L’utilisateur a approuvé toutes les fonctionnalités et animations, y compris les dons, la coupe des érables, l’exploitation des rochers et l’arrosage du potager. Voir le [bilan de phase 3C](docs/phase-3c-outils.md).
+
 | Phase | Livrable | Critères d'acceptation |
 |---|---|---|
 | 0 Fondations | Repo indépendant, Phaser/TS/Vite, scripts, CI, docs | Install/build/typecheck/tests réussis; scène vide démarre; aucun backend |
 | 1 Prototype visuel | Petite zone Érables, Milo, caméra, joystick, tap-to-move, clavier, collisions | Rendu cohérent avec concepts; déplacements fluides, diagonales normalisées, obstacles contournés; UI safe-area; validation iPhone réelle avant suite |
 | 2 Monde interactif | Dix PNJ des Érables et dialogues | Promenades, profondeur, approche au toucher, annulation au joystick et salutations |
-| 3 Inventaire | Catalogue, sac, collecte, pièces et sauvegarde locale | Piles correctes, filtres, pause, persistance et aucun doublon |
+| 3 Inventaire | Sac, collecte, pièces, coffres, outils et récolte | Piles correctes, dons uniques, récompenses persistantes et renouvellement en temps de jeu actif |
 | 4 Maison | Grille mobilier, rangement, construction | Placement valide, rotation applicable, inventaire cohérent, accès porte, restauration après reload |
 | 5 Missions | Carnet, dialogues, récompenses, pont | Progression persistante, choix cadeau, monde transformé, pas de récompense double |
 | 6 Éducation | Lecture source commune, maths, audio, parent | Fallback offline, essais illimités, aide, résultats locaux, difficulté indépendante; tests de contenu |

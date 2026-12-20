@@ -115,3 +115,9 @@ body:has(dialog[open]) :is(.wood-button, #talk) { visibility: hidden; }
   #bag[open] { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr 1fr; }
   #bag-detail { grid-column: 1; grid-row: 4; }
 }
+
+#tool { right: calc(env(safe-area-inset-right) + 24px); bottom: calc(env(safe-area-inset-bottom) + 52px); }
+#tool img { image-rendering: pixelated; }
+body:has(#talk:not([hidden]), #gather:not([hidden]), #open-chest:not([hidden])) #tool {
+  right: calc(env(safe-area-inset-right) + 202px);
+}

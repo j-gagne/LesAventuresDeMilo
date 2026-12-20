@@ -72,11 +72,20 @@ test('Village : depuis la place, rejoindre le pont puis traverser au toucher', a
   await expect(game).toHaveAttribute('data-mode', 'idle');
   expect((await state()).x).toBeCloseTo(2516, 2);
 
+  // Observer avant le clic pour ne perdre aucun relevé entre deux appels Playwright.
+  await game.evaluate(element => {
+    const observer = new MutationObserver(() => {
+      const { playerX, playerY, mode } = element.dataset;
+      const x = Number(playerX), y = Number(playerY);
+      if (mode === 'auto' && x > 2528 && x < 2752 && Math.abs(y - 1264) <= 8) {
+        element.dataset.testBridgeCrossing = 'true';
+        observer.disconnect();
+      }
+    });
+    observer.observe(element, { attributes: true, attributeFilter: ['data-player-x', 'data-player-y', 'data-mode'] });
+  });
   await goTo(2816, 1264);
-  await expect.poll(async () => {
-    const { x, y, mode } = await state();
-    return mode === 'auto' && x > 2528 && x < 2752 && Math.abs(y - 1264) <= 8;
-  }, { intervals: [60] }).toBe(true);
+  await expect(game).toHaveAttribute('data-test-bridge-crossing', 'true', { timeout: 8500 });
   await expect(game).toHaveAttribute('data-mode', 'idle');
   const end = await state();
   expect(end.x).toBeGreaterThan(2752);
