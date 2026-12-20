@@ -1,10 +1,12 @@
 import { expect, test } from './fixtures';
+import { localProgram, savedGame, solve } from './adventure';
 import type { Save } from '../../src/domain/inventory';
 
 test.use({ viewport: { width: 844, height: 390 }, hasTouch: true });
 
 test('Pierre compare les matériaux et ajoute chaque meuble une seule fois à la maison', async ({ page }) => {
   test.setTimeout(60000);
+  await localProgram(page);
   await page.goto('./');
   const game = page.locator('#game');
   await page.locator('#gather').waitFor();
@@ -51,12 +53,20 @@ test('Pierre compare les matériaux et ajoute chaque meuble une seule fois à la
   await expect(make).toBeEnabled();
   await expect(amounts).toHaveText(['4', '8']);
   await make.tap();
+  await expect(page.locator('#challenge')).toBeVisible();
+  expect((await savedGame(page)).inventory.log).toBe(8);
+  await page.locator('#challenge').getByText('Quitter').tap();
+  await expect(make).toBeEnabled();
+  await make.tap();
+  await solve(page);
   await expect(dialog.locator('#craft-success')).toBeVisible();
   await make.tap();
   await expect(dialog.locator('#craft-success')).toBeHidden();
-  await expect(amounts).toHaveText(['4', '4']);
+  await expect(amounts).toHaveText(['4', '5']);
   await make.tap();
-  await expect(amounts).toHaveText(['4', '0']);
+  await solve(page);
+  await expect(amounts).toHaveText(['4', '2']);
+  expect((await savedGame(page)).coins).toBe(10);
   await expect(make).toBeDisabled();
   await dialog.getByText('Retour').tap();
   await page.getByText('Au revoir !').tap();

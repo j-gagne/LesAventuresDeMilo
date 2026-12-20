@@ -48,6 +48,8 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 
 **Phase 5A.4 terminée et validée sur iPhone.** [Lecture et progression pédagogique](docs/phase-5a-education.md#phase-5a4) auprès d’Émilie. L’espace parent est reporté.
 
+**Phase 5B terminée et validée sur iPhone.** Les [défis intégrés à l’aventure](docs/phase-5b-defis.md) précèdent les mathématiques. Les exercices libres d’Émilie restent accessibles.
+
 | Phase | Livrable | Critères d'acceptation |
 |---|---|---|
 | 0 Fondations | Repo indépendant, Phaser/TS/Vite, scripts, CI, docs | Install/build/typecheck/tests réussis; scène vide démarre; aucun backend |
@@ -61,6 +63,7 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 | 4F | Cuisine et recettes | À définir |
 | 4G | Agrandissement de la maison et décoration extérieure | À définir |
 | 5B Défis intégrés | Priorité avant les mathématiques | Récoltes, fabrication, coffres et habitants, gains uniquement après réussite |
+| 5C Mathématiques interactives | Huit familles de défis dans LesAventuresDeMilo | Répartition français et maths configurable, essais isolés en debug |
 | 5 Missions | Carnet, dialogues, récompenses, pont | Progression persistante, choix cadeau, monde transformé, pas de récompense double |
 | 6 Éducation | Lecture source commune, maths, audio | Fallback offline, essais illimités, aide, résultats locaux, difficulté indépendante; tests de contenu |
 | 7 Érables V1 | Missions du chapitre, 5 compagnons, pêche et soccer, économie | Parcours complet jusqu'à gare, exploration libre, aucune mécanique punitive |

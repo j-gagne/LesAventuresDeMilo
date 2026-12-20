@@ -26,10 +26,14 @@ export function power(powers: Powers | undefined, now: number, capacity: string)
   return best;
 }
 
-export function boosted(save: Save, reward: Reward): Reward {
-  const { item, quantity } = reward;
-  const capacity = ['apple', 'pear', 'blueberry', 'strawberry'].includes(item) ? 'fruit'
+export function yieldType(item: Reward['item']) {
+  return ['apple', 'pear', 'blueberry', 'strawberry'].includes(item) ? 'fruit'
     : ['carrot', 'tomato', 'cucumber', 'green-bean', 'broccoli', 'lettuce', 'pumpkin', 'potato'].includes(item)
       ? 'vegetable' : item === 'log' || item === 'branches' ? 'wood' : item === 'stone' ? 'stone' : '';
+}
+
+export function boosted(save: Save, reward: Reward): Reward {
+  const { item, quantity } = reward;
+  const capacity = yieldType(item);
   return { item, quantity: quantity * (power(save.powers, save.activeMs, capacity) || 1) };
 }

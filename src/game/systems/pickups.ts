@@ -1,5 +1,8 @@
+import type { Adventure } from '../../ui/adventure';
+import { spawn, type Action } from '../../domain/adventure';
+import { educationGlow } from '../rendering/educationGlow';
 import { foodIds, type Powers } from '../../content/food';
-import { consume, power, boosted } from '../../domain/food';
+import { consume, power } from '../../domain/food';
 import { checkpoint } from '../../domain/chests';
 import { Tools } from './tools';
 import type { Movement } from '../../domain/movement';
@@ -11,7 +14,7 @@ import { items } from '../../content/catalog';
 import { settings } from '../../content/prototype-settings';
 import { canTravel } from '../../domain/collisions';
 import { distance, type Point, type World } from '../../domain/geometry';
-import { collect, type Pickup, type Save } from '../../domain/inventory';
+import { type Pickup, type Save } from '../../domain/inventory';
 import type { SaveRepository } from '../../services/saveRepository';
 import { Bag, icon } from '../../ui/bag';
 
@@ -26,6 +29,7 @@ export class Pickups {
   private readonly button = document.querySelector<HTMLButtonElement>('#gather')!;
   private readonly feedback = document.querySelector<HTMLElement>('#pickup-feedback')!;
   private readonly abort = new AbortController();
+  private readonly stars = new Map<Pickup, Phaser.GameObjects.Graphics>();
   private readonly sprites = new Map<Pickup, Phaser.GameObjects.Container>();
   private powers: Powers | undefined;
   private audio?: AudioContext;
@@ -60,7 +64,7 @@ export class Pickups {
 
   constructor(scene: Phaser.Scene, private readonly world: World, pickups: Pickup[],
     private readonly repository: SaveRepository, player: PlayerView, movement: Movement, motion: () => Movement,
-    private readonly syncHome: (s: Save) => void, pause: (open: boolean) => void) {
+    private readonly syncHome: (s: Save) => void, pause: (open: boolean) => void, private readonly adventure: Adventure) {
     this.hud.id = 'powers';
     document.body.append(this.hud);
     this.bag = new Bag(pause, () => player.canEat && !document.body.classList.contains('decorating'), async (id, expected) => {
@@ -94,9 +98,9 @@ export class Pickups {
       return done;
     });
     this.chests = new Chests(scene, world, erablesChests, repository, pause,
-      save => this.apply(save), message => this.notify(message, true));
+      save => this.apply(save), message => this.notify(message, true), adventure);
     this.tools = new Tools(scene, world, repository, player, movement, () => this.chests.activeMs,
-      save => this.apply(save), (message, error) => this.notify(message, error));
+      save => this.apply(save), (message, error) => this.notify(message, error), adventure);
     const options = { signal: this.abort.signal };
     const gather = () => { if (this.near) void this.take(this.near); };
     this.button.addEventListener('click', gather, options);
@@ -112,6 +116,7 @@ export class Pickups {
       const image = scene.add.image(0, 0, 'pick.' + pickupIcon(pickup)).setScale(0.5);
       image.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
       const sprite = scene.add.container(pickup.x, pickup.y, [glow, image]).setDepth(3).setVisible(false);
+      this.stars.set(pickup, educationGlow(scene, pickup, 34));
       this.sprites.set(pickup, sprite);
     }
     void this.restore();
@@ -119,7 +124,9 @@ export class Pickups {
 
   private async restore(): Promise<void> {
     try {
-      const save = await this.repository.load();
+      const actions: Action[] = [...this.tools.resources(), ...erablesChests.map(chest => ({ chest })),
+        ...Array.from(this.sprites.keys(), pickup => ({ pickup }))];
+      const save = await this.repository.update(current => spawn(current, actions));
       if (!this.abort.signal.aborted) this.apply(save);
     } catch {
       this.notify('Sauvegarde inaccessible. Recharge la page pour réessayer.', true);
@@ -132,7 +139,10 @@ export class Pickups {
     this.bag.sync(save);
     this.chests.sync(save);
     this.tools.sync(save);
-    for (const [pickup, sprite] of this.sprites) sprite.setVisible(!save.collected.includes(pickup.id));
+    for (const [pickup, sprite] of this.sprites) {
+      sprite.setVisible(!save.collected.includes(pickup.id));
+      this.stars.get(pickup)!.setVisible(sprite.visible && !!save.adventure?.flags[pickup.id]);
+    }
   }
 
   private notify(message: string, error = false): void {
@@ -149,18 +159,10 @@ export class Pickups {
     this.button.hidden = true;
     this.near = this.target = undefined;
     try {
-      let amount = 0;
-      let added = false;
-      const save = await this.repository.update(current => {
-        const reward = boosted(checkpoint(current, this.chests.activeMs), pickup);
-        amount = reward.quantity;
-        const next = collect(current, { ...pickup, ...reward });
-        added = next !== current;
-        return next;
-      });
+      const result = await this.adventure.run(await this.repository.load(), { pickup }, this.chests.activeMs);
       if (this.abort.signal.aborted) return;
-      this.apply(save);
-      this.notify(added ? '+' + amount + ' · ' + items.get(pickup.item)!.name : 'Déjà ramassé !');
+      this.apply(result.save);
+      if (result.rewards && !result.earned) this.notify('+' + result.rewards[0]!.quantity + ' · ' + items.get(pickup.item)!.name);
     } catch {
       this.notify('Impossible de sauvegarder. L’objet reste ici. Réessaie.', true);
     } finally { this.busy = false; }

@@ -33,13 +33,13 @@ export function schoolCatalog(payload: unknown, random = Math.random) {
   const completions = getCompleteWordChallenges(service).challenges.filter(c =>
     c.targetType === 'word' && eligible(c.introducedInWeek) && c.slots.length && c.activityType !== 'spell');
 
-  function spell(word: Word): Puzzle | undefined {
+  function spell(word: Word, rng = random): Puzzle | undefined {
     // Ne jamais transformer un bloc littéral ou muet en lettre à trouver.
     if (primaryConstruction(word)?.segments.some(b => b.silent || 'literal' in b)) return;
     const base = newSpellActivity(program, word, activeWeek, 'spell:' + word.id);
     if (base.missingPositions.length < 2) return;
     const distractorUnitIds: string[] = [];
-    for (const letter of shuffle(service.getAvailableLetters(), random)) {
+    for (const letter of shuffle(service.getAvailableLetters(), rng)) {
       const candidate = { ...base, distractorUnitIds: [...distractorUnitIds, letter.id] };
       if (!validateSpellActivity({ ...program, activities: [candidate] }, candidate, activeWeek).length) {
         distractorUnitIds.push(letter.id);
@@ -47,7 +47,7 @@ export function schoolCatalog(payload: unknown, random = Math.random) {
       }
     }
     const activity = { ...base, distractorUnitIds };
-    const ordered = { ...activity, tileOrder: shuffle(spellTiles(activity), random) };
+    const ordered = { ...activity, tileOrder: shuffle(spellTiles(activity), rng) };
     const snapshot = createContentService(createContentRepository({ ...program, activities: [ordered] }), activeWeek, exerciseScope);
     const { exercise } = activityToExercise(snapshot, ordered);
     if (!exercise) return;
@@ -74,6 +74,28 @@ export function schoolCatalog(payload: unknown, random = Math.random) {
   }
 
   return Object.assign(pick, {
+    question(seed: number, avoid: string) {
+      // Un même tirage reconstruit aussi l’ordre des tuiles après rechargement.
+      const rng = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+      const modes: Mode[] = rng() < 0.5 ? ['complete', 'spell'] : ['spell', 'complete'];
+      let fallback: { mode: Mode; puzzle: Puzzle } | undefined;
+      for (const mode of modes) {
+        if (mode === 'complete') {
+          const list = completions.filter(c => c.wordId !== avoid);
+          const c = list[Math.floor(rng() * list.length)];
+          if (c) return { mode, puzzle: complete(c) };
+          if (completions.length) fallback ??= { mode, puzzle: complete(completions[0]!) };
+        } else {
+          for (const word of shuffle(words, rng)) {
+            const puzzle = spell(word, rng);
+            if (!puzzle) continue;
+            if (word.id !== avoid) return { mode, puzzle };
+            fallback ??= { mode, puzzle };
+          }
+        }
+      }
+      return fallback;
+    },
     reading() {
       const spoken = new Map(program.units.map(u => [u.id, u]));
       return { pages: createReadingSession(service, { questionCount: education.pages }, random).exercises,

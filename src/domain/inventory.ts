@@ -11,7 +11,29 @@ export interface Reward {
 }
 export interface Pickup extends Point, Reward { id: string }
 export interface Progress { revision: number; hits: number; due: number }
+export interface Ticket {
+  serial: number;
+  seed: number;
+  guide: string;
+  avoid: string;
+  helped: boolean;
+}
+export interface AdventureState {
+  flags: Record<string, boolean>;
+  pending: Record<string, Ticket>;
+  serial: number;
+  last: string;
+}
+function validAdventure(a: AdventureState) {
+  return a && Number.isSafeInteger(a.serial) && a.serial >= 0 && typeof a.last === 'string' &&
+    a.flags && Object.getPrototypeOf(a.flags) === Object.prototype && Object.values(a.flags).every(v => typeof v === 'boolean') &&
+    a.pending && Object.getPrototypeOf(a.pending) === Object.prototype && Object.values(a.pending).every(t =>
+      t && Number.isSafeInteger(t.serial) && t.serial > 0 && t.serial <= a.serial && Number.isSafeInteger(t.seed) &&
+      typeof t.guide === 'string' && typeof t.avoid === 'string' && typeof t.helped === 'boolean');
+}
+
 export interface Save {
+  adventure?: AdventureState;
   powers?: Powers;
   houses?: Record<string, House>;
   harvest?: Record<string, Progress>;
@@ -35,6 +57,7 @@ export function parseSave(raw: unknown): Save {
   }
   const state = raw as Partial<Save> | null;
   if (!state || state.schemaVersion !== 2 ||
+      (state.adventure !== undefined && !validAdventure(state.adventure)) ||
       (state.powers !== undefined && !validPowers(state.powers)) ||
       typeof state.activeMs !== 'number' || !Number.isSafeInteger(state.activeMs) || state.activeMs < 0 ||
       (state.houses !== undefined && (!state.houses || Object.getPrototypeOf(state.houses) !== Object.prototype ||
