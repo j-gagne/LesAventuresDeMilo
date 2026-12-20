@@ -13,6 +13,7 @@ import { Movement } from '../../domain/movement';
 import { Navigation } from '../../domain/navigation';
 import type { Point, World } from '../../domain/geometry';
 import { Controls } from '../systems/controls';
+import { advanceGate } from '../rendering/villageView';
 import { PlayerView } from '../rendering/playerView';
 import { Diagnostics } from '../../ui/diagnostics';
 import { PerformanceMeter } from '../../platform/performance';
@@ -26,6 +27,7 @@ export class MovementScene extends Phaser.Scene {
   private residents?: Residents;
   private navigation!: Navigation;
   private controls!: Controls;
+  private gate?: Phaser.GameObjects.Image;
   private player!: PlayerView;
   private diagnostics!: Diagnostics;
   private debugGraphics!: Phaser.GameObjects.Graphics;
@@ -46,6 +48,8 @@ export class MovementScene extends Phaser.Scene {
     this.navigation = new Navigation(world, settings.footprint, settings.navigation.cellSize);
     if (this.drawMap) this.drawMap(this);
     else this.drawTerrain(world);
+    const gate = this.children.getByName('garden-gate');
+    if (gate instanceof Phaser.GameObjects.Image) this.gate = gate;
     this.player = new PlayerView(this);
     this.player.update(this.movement.position, this.movement.facing, false);
     this.marker = this.add.graphics().setDepth(9998);
@@ -61,6 +65,7 @@ export class MovementScene extends Phaser.Scene {
       manual: (vector, takeControl) => {
         if (this.home?.editing) return;
         this.motion.setManual(vector, takeControl);
+        if (takeControl) this.player.rise();
         if (takeControl) { this.home?.cancel(); this.residents?.cancel(); this.pickups?.cancel(); this.marker.clear(); }
       },
       cancel: () => { this.residents?.cancel(); this.pickups?.cancel(); this.home?.cancel(); this.motion.stop(); this.marker.clear(); this.lastFrame = 0; },
@@ -75,7 +80,7 @@ export class MovementScene extends Phaser.Scene {
         (id, dialog) => this.pickups?.gift(id, dialog));
     }
     if (this.drops.length) {
-      this.pickups = new Pickups(this, world, this.drops, localSave, this.player, this.movement, open => {
+      this.pickups = new Pickups(this, world, this.drops, localSave, this.player, this.movement, () => this.motion, save => this.home?.sync(save), open => {
         this.controls.setBag(open);
         if (open) this.scene.pause();
         else this.scene.resume();
@@ -142,6 +147,8 @@ export class MovementScene extends Phaser.Scene {
     this.lastFrame = now;
     if (!this.controls.suspended) {
       if (this.diagnostics.enabled) this.meter.frame(milliseconds);
+      this.motion.speedFactor = this.pickups?.speed ?? 1;
+      if (milliseconds <= settings.movement.interruptionMs) this.player.advancePose(milliseconds);
       if (milliseconds > settings.movement.interruptionMs) {
         // Une image lente à l'entrée ne doit pas annuler le trajet vers le coffre.
         // Controls réinitialise déjà le mouvement sur blur, pagehide et changement d'orientation.
@@ -154,6 +161,7 @@ export class MovementScene extends Phaser.Scene {
         else this.movement.advance(milliseconds);
         this.residents?.update(milliseconds, this.movement.position, this.movement.mode === 'auto');
         this.pickups?.update(this.movement.position, this.movement.mode === 'auto', milliseconds);
+        if (this.gate) advanceGate(this.gate, this.movement.position.x, this.movement.position.y, milliseconds);
         this.home?.arrive();
       }
     } else this.lastFrame = 0;

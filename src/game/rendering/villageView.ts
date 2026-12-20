@@ -1,8 +1,17 @@
+import { gardenGate } from '../../../art/incoming/phase4d/manifest.json';
 import { resourceAt } from '../../content/harvest';
 import Phaser from 'phaser';
 import { tileSize } from '../../content/maps/erables';
 import { columns, rows, villageFrame, waterFrames } from '../../content/maps/erables-terrain';
 import { villageObjects } from '../../content/maps/erables-village';
+
+// Le passage reste planifiable. La porte finit sa course avant que Milo atteigne le seuil.
+export function advanceGate(image: Phaser.GameObjects.Image, x: number, y: number, ms: number) {
+  const near = Math.abs(x - image.x) < 132 && Math.abs(y - image.y) < 140;
+  const t = Phaser.Math.Clamp((image.getData('elapsed') ?? 0) + (near ? ms : -ms), 0, gardenGate.durationMs);
+  image.setData('elapsed', t);
+  image.setFrame(gardenGate.openFrames[Math.round(t / gardenGate.durationMs * (gardenGate.columns - 1))]!);
+}
 
 export function drawVillage(scene: Phaser.Scene): void {
   // Un seul petit atlas pour la couche de sol. Phaser écarte les tuiles hors champ.
@@ -26,7 +35,9 @@ export function drawVillage(scene: Phaser.Scene): void {
   for (const place of villageObjects) {
     if (resourceAt(place)) continue;
     const { key, x, y, anchorX, anchorY, depth } = place;
-    const image = scene.add.image(x, y, key);
+    const gate = key === 'ext.gate.closed';
+    const image = gate ? scene.add.image(x, y, 'garden.gate', 0) : scene.add.image(x, y, key);
+    if (gate) image.setName('garden-gate');
     image.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
     image.setOrigin(anchorX / image.width, anchorY / image.height).setDepth(depth);
     if (key === 'ext.bridge.wood') {

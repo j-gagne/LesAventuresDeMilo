@@ -10,6 +10,7 @@ import { harvest, offer, resourceApproach, stage } from '../../domain/harvest';
 import type { Save } from '../../domain/inventory';
 import { facingFor, type Movement } from '../../domain/movement';
 import type { SaveRepository } from '../../services/saveRepository';
+import { power, boosted } from '../../domain/food';
 import { icon } from '../../ui/bag';
 import type { PlayerView } from '../rendering/playerView';
 import { ResourceView } from '../rendering/resourceView';
@@ -130,7 +131,8 @@ export class Tools {
       void this.commit(view, save);
     };
     if (ripe) impact();
-    else this.player.use(r.tool, this.movement.facing, impact);
+    else this.player.use(r.tool, this.movement.facing, impact,
+      1 + Math.max(power(save.powers, this.clock(), 'tools'), power(save.powers, this.clock(), r.tool)) / 100);
   }
 
   private async commit(view: ResourceView, before: Save): Promise<void> {
@@ -148,7 +150,7 @@ export class Tools {
       this.apply(save);
       if (!changed || save.harvest?.[r.id]?.hits) return;
       this.notify(r.tool === 'watering-can' && stage(before, r) !== 'ripe' ? 'Ça pousse !' :
-        r.rewards.map(({ item, quantity }) => '+' + quantity + ' ' + items.get(item)!.name).join(' · '));
+        r.rewards.map(r => boosted(save, r)).map(({ item, quantity }) => '+' + quantity + ' ' + items.get(item)!.name).join(' · '));
     } catch { this.notify('Récolte non sauvegardée. Réessaie !', true); }
     finally { this.busy = false; }
   }

@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 1,
+  "character": "milo",
+  "cellWidth": 80,
+  "cellHeight": 80,
+  "footAnchorPx": [
+    40,
+    72
+  ],
+  "originNormalized": [
+    0.5,
+    0.9
+  ],
+  "standingHeightPx": 64,
+  "directionOrder": [
+    "south",
+    "east",
+    "north",
+    "west"
+  ],
+  "filter": "nearest",
+  "animations": {
+    "eat": {
+      "file": "spritesheets/milo-eat.png",
+      "columns": 5,
+      "rows": 4,
+      "durationsMs": [
+        90,
+        180,
+        350,
+        280,
+        100
+      ],
+      "itemHandAnchorPx": {
+        "south": [
+          null,
+          [
+            33,
+            47
+          ],
+          [
+            37,
+            41
+          ],
+          [
+            32,
+            49
+          ],
+          null
+        ],
+        "east": [
+          null,
+          [
+            48,
+            43
+          ],
+          [
+            48,
+            41
+          ],
+          [
+            48,
+            44
+          ],
+          null
+        ],
+        "north": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "west": [
+          null,
+          [
+            33,
+            42
+          ],
+          [
+            32,
+            38
+          ],
+          [
+            32,
+            46
+          ],
+          null
+        ]
+      },
+      "itemVisibleFrames": [
+        1,
+        2
+      ],
+      "consumeFrame": 2
+    },
+    "drink": {
+      "file": "spritesheets/milo-drink.png",
+      "columns": 5,
+      "rows": 4,
+      "durationsMs": [
+        90,
+        180,
+        420,
+        160,
+        100
+      ],
+      "itemHandAnchorPx": {
+        "south": [
+          null,
+          [
+            32,
+            48
+          ],
+          [
+            38,
+            35
+          ],
+          [
+            33,
+            51
+          ],
+          null
+        ],
+        "east": [
+          null,
+          [
+            48,
+            44
+          ],
+          [
+            49,
+            35
+          ],
+          [
+            48,
+            49
+          ],
+          null
+        ],
+        "north": [
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "west": [
+          null,
+          [
+            32,
+            44
+          ],
+          [
+            27,
+            35
+          ],
+          [
+            33,
+            47
+          ],
+          null
+        ]
+      },
+      "itemVisibleFrames": [
+        1,
+        2,
+        3
+      ],
+      "consumeFrame": 2
+    },
+    "sit": {
+      "file": "spritesheets/milo-sit.png",
+      "columns": 5,
+      "rows": 1,
+      "directions": [
+        "south"
+      ],
+      "durationsMs": [
+        100,
+        110,
+        140,
+        170,
+        240
+      ],
+      "holdFrame": 3,
+      "blinkFrame": 4,
+      "seatAnchorPx": [
+        40,
+        55
+      ],
+      "reverseFrames": [
+        3,
+        2,
+        1,
+        0
+      ]
+    },
+    "sit-eat": {
+      "file": "spritesheets/milo-sit-eat.png",
+      "columns": 5,
+      "rows": 1,
+      "directions": [
+        "south"
+      ],
+      "durationsMs": [
+        90,
+        180,
+        350,
+        280,
+        100
+      ],
+      "seatAnchorPx": [
+        40,
+        55
+      ],
+      "itemHandAnchorPx": [
+        null,
+        [
+          36,
+          52
+        ],
+        [
+          38,
+          44
+        ],
+        null,
+        null
+      ],
+      "consumeFrame": 2,
+      "itemVisibleFrames": [
+        1,
+        2
+      ]
+    },
+    "sit-drink": {
+      "file": "spritesheets/milo-sit-drink.png",
+      "columns": 5,
+      "rows": 1,
+      "directions": [
+        "south"
+      ],
+      "durationsMs": [
+        90,
+        180,
+        420,
+        160,
+        100
+      ],
+      "seatAnchorPx": [
+        40,
+        55
+      ],
+      "itemHandAnchorPx": [
+        null,
+        [
+          38,
+          50
+        ],
+        [
+          37,
+          43
+        ],
+        [
+          38,
+          50
+        ],
+        null
+      ],
+      "consumeFrame": 2,
+      "itemVisibleFrames": [
+        1,
+        2,
+        3
+      ]
+    },
+    "lie": {
+      "file": "spritesheets/milo-lie.png",
+      "columns": 5,
+      "rows": 1,
+      "directions": [
+        "south"
+      ],
+      "durationsMs": [
+        120,
+        140,
+        170,
+        240,
+        350
+      ],
+      "holdFrame": 4,
+      "wakeFrames": [
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "sleepHeadAnchorPx": [
+        40,
+        27
+      ],
+      "headAt": "north",
+      "feetAt": "south",
+      "bedEntry": "sit at bedside then move to aligned pillow position during recline"
+    }
+  },
+  "furnitureAnchorsPx": {
+    "chair": {
+      "seat": [
+        18,
+        33
+      ]
+    },
+    "bench": {
+      "seat": [
+        40,
+        10
+      ]
+    },
+    "stool": {
+      "seat": [
+        16,
+        10
+      ]
+    },
+    "bed": {
+      "pillow": [
+        32,
+        23
+      ]
+    }
+  },
+  "notes": [
+    "All hand / seat / pillow positions are initial visual estimates, validate in engine.",
+    "No clothing or furniture baked into the props; base outfit remains baked into body as in current sprite workflow.",
+    "Use a reverse sequence for stand-up and wake-up; repeat seated neutral or sleeping idle without moving the world anchor."
+  ],
+  "gardenGate": {
+    "file": "gate/garden-gate-animation.png",
+    "cellWidth": 100,
+    "cellHeight": 66,
+    "columns": 5,
+    "openFrames": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "closeFrames": [
+      4,
+      3,
+      2,
+      1,
+      0
+    ],
+    "durationMs": 320,
+    "closedFrameMatchesSource": true,
+    "hingePx": [
+      22,
+      40
+    ],
+    "origin": "reuse exactly the existing gate.closed sprite origin and world scale",
+    "collision": "Keep original navigation setup if traversable; if closed gate blocks passage, disable only its gate-leaf obstacle when opening and restore only when no actor overlaps. Do not modify adjacent fence collision."
+  },
+  "resources": [
+    {
+      "path": "gate/garden-gate-animation.png",
+      "width": 500,
+      "height": 66,
+      "sha256": "266c47527f970608d72cf43bec858ff3f4ad5c2cef397b36995578988ca99634"
+    },
+    {
+      "path": "spritesheets/milo-drink.png",
+      "width": 400,
+      "height": 320,
+      "sha256": "76129bea00581e51813befbb1409fc2057fa197ee78b9b2de9e14d782d8001aa"
+    },
+    {
+      "path": "spritesheets/milo-eat.png",
+      "width": 400,
+      "height": 320,
+      "sha256": "979fdcad96c539be4bd071df9e35b393709f8ded43a7d57533866045945b4cd7"
+    },
+    {
+      "path": "spritesheets/milo-lie.png",
+      "width": 400,
+      "height": 80,
+      "sha256": "5894e5166094df3c3ee69eeced54d83cf16f72615a2555bcc9f98a27e697fcbb"
+    },
+    {
+      "path": "spritesheets/milo-sit-drink.png",
+      "width": 400,
+      "height": 80,
+      "sha256": "188cbdb25805673dc6e9766e90cbf89b5f957291144bb04498201e5a3006a71d"
+    },
+    {
+      "path": "spritesheets/milo-sit-eat.png",
+      "width": 400,
+      "height": 80,
+      "sha256": "af6a9ab82dcad260913394f48489e2e70dc20ca8016ed9eb08eb413ab4d41c3f"
+    },
+    {
+      "path": "spritesheets/milo-sit.png",
+      "width": 400,
+      "height": 80,
+      "sha256": "acb1399c8c991dc0f6391bceff585c4f9f72f8e53c51c2df2c4b6aeb5d9b8b74"
+    }
+  ]
+}

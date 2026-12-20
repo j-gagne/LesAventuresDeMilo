@@ -1,6 +1,13 @@
 {
   "schemaVersion": 1,
   "assets": [
+    {"id":"phase4d.milo-sit","path":"phase4d/spritesheets/milo-sit.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-kit-phase-4D.zip"},
+    {"id":"phase4d.milo-sit-eat","path":"phase4d/spritesheets/milo-sit-eat.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-kit-phase-4D.zip"},
+    {"id":"phase4d.milo-sit-drink","path":"phase4d/spritesheets/milo-sit-drink.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-kit-phase-4D.zip"},
+    {"id":"phase4d.milo-lie","path":"phase4d/spritesheets/milo-lie.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-kit-phase-4D.zip"},
+    {"id":"phase4d.milo-eat","path":"phase4d/spritesheets/milo-eat.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-kit-phase-4D.zip"},
+    {"id":"phase4d.milo-drink","path":"phase4d/spritesheets/milo-drink.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-kit-phase-4D.zip"},
+    {"id":"phase4d.garden-gate-animation","path":"phase4d/gate/garden-gate-animation.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-kit-phase-4D.zip"},
     { "id": "milo.base", "path": "characters/milo/milo-spritesheet.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/source/milo, marche v2 fournie dans milo-animations-v2.zip" },
     { "id": "milo.idle", "path": "characters/milo/milo-idle-original.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/incoming/milo, planche originale pour les poses d’attente" },
     { "id": "erables.terrain", "path": "erables/terrain-atlas.png", "author": "ChatGPT et utilisateur", "license": "Création originale autorisée pour ce projet", "source": "art/incoming/erables/README.md" },

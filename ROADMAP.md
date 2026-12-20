@@ -42,6 +42,8 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 
 **Phase 4C — Magasin de Mathi et commerce terminés et validés.** L’utilisateur a confirmé la validation manuelle sur son iPhone. Voir le [bilan de la phase 4C](docs/phase-4c-commerce.md).
 
+**Phase 4D — Alimentation, pouvoirs temporaires et interactions validés.** L’utilisateur a confirmé la validation complète sur son iPhone. Voir le [bilan de la phase 4D](docs/phase-4d-alimentation.md).
+
 | Phase | Livrable | Critères d'acceptation |
 |---|---|---|
 | 0 Fondations | Repo indépendant, Phaser/TS/Vite, scripts, CI, docs | Install/build/typecheck/tests réussis; scène vide démarre; aucun backend |
@@ -50,7 +52,7 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 | 3 Inventaire | Sac, collecte, pièces, coffres, outils et récolte | Piles correctes, dons uniques, récompenses persistantes et renouvellement en temps de jeu actif |
 | 4 Maison | Grille mobilier, rangement, construction | Placement valide, rotation applicable, inventaire cohérent, accès porte, restauration après reload |
 | 4C Commerce | Magasin de Mathi | Transactions confirmées, stock et solde sauvegardés ensemble |
-| 4D | Alimentation et pouvoirs temporaires | À définir |
+| 4D | Alimentation et pouvoirs temporaires | Consommation depuis le sac, pouvoirs persistants en temps de jeu actif, mobilier interactif et porte automatique du jardin |
 | 4E | Jardinage personnel | À définir |
 | 4F | Cuisine et recettes | À définir |
 | 4G | Agrandissement de la maison et décoration extérieure | À définir |

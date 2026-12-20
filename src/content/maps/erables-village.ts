@@ -63,9 +63,9 @@ for (const { id, x, y, kind } of erablesChests) {
   obstacles.push({ id, x: x - width / 2, y: y - 24, width, height: 24 });
 }
 
-// Potager accessible par l'ouest. La barrière fermée borde le côté sud.
+// Potager accessible par l'ouest. La porte automatique du côté sud reste traversable pour la navigation.
 for (let i = 0; i < 6; i++) {
-  place(i === 3 ? 'gate.closed' : 'fence.horizontal', 3060 + i * 92, 2020, 94, 14);
+  place(i === 3 ? 'gate.closed' : 'fence.horizontal', 3060 + i * 92, 2020, i === 3 ? 0 : 94, 14);
 }
 place('fence.corner', 3610, 2020, 94, 16);
 for (let i = 0; i < 8; i++) place('fence.vertical', 3578, 1976 - i * 50, 24, 52);

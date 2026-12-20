@@ -1,3 +1,4 @@
+import { boosted } from './food';
 import { settings } from '../content/prototype-settings';
 import { isFree } from './collisions';
 import type { Point, World } from './geometry';
@@ -29,7 +30,7 @@ export function harvest(save: Save, resource: Resource, expected: number): Save 
   const due = done && action !== 'ripe' ? save.activeMs + rules.delay : 0;
   const progress = { revision: expected + 1, hits: done ? 0 : hits, due };
   const rewards = done && (resource.tool !== 'watering-can' || action === 'ripe') ? resource.rewards : [];
-  return grant({ ...save, harvest: { ...save.harvest, [resource.id]: progress } }, rewards);
+  return grant({ ...save, harvest: { ...save.harvest, [resource.id]: progress } }, rewards.map(r => boosted(save, r)));
 }
 
 export function resourceApproach(r: Resource, world: World): Point | undefined {

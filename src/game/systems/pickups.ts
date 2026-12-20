@@ -1,3 +1,6 @@
+import { foodIds, type Powers } from '../../content/food';
+import { consume, power, boosted } from '../../domain/food';
+import { checkpoint } from '../../domain/chests';
 import { Tools } from './tools';
 import type { Movement } from '../../domain/movement';
 import type { PlayerView } from '../rendering/playerView';
@@ -24,14 +27,72 @@ export class Pickups {
   private readonly feedback = document.querySelector<HTMLElement>('#pickup-feedback')!;
   private readonly abort = new AbortController();
   private readonly sprites = new Map<Pickup, Phaser.GameObjects.Container>();
+  private powers: Powers | undefined;
+  private audio?: AudioContext;
+  private readonly hud = document.createElement('div');
+  private lastHud = '';
+  get speed() { return 1 + power(this.powers, this.chests.activeMs, 'speed') / 100; }
+
+  private display(position?: Point) {
+    if (!this.powers) return;
+    const now = this.chests.activeMs;
+    const radar = position ? this.chests.detect(position, power(this.powers, now, 'radar')) : '';
+    const active = foodIds.filter(id => (this.powers![id] ?? 0) > now);
+    const key = active.map(id => id + Math.ceil((this.powers![id]! - now) / 1000)).join() + radar;
+    if (this.lastHud === key) return;
+    this.lastHud = key;
+    this.hud.replaceChildren(...active.map(id => {
+      const badge = document.createElement('span');
+      const img = new Image();
+      img.src = icon(id);
+      img.alt = items.get(id)!.name;
+      const seconds = Math.ceil((this.powers![id]! - now) / 1000);
+      badge.append(img, Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'));
+      if (id === 'blueberry' && radar) badge.append(' ' + radar);
+      return badge;
+    }));
+  }
+
   private timer = 0;
   private busy = false;
   private near: Pickup | undefined;
   private target: Pickup | undefined;
 
   constructor(scene: Phaser.Scene, private readonly world: World, pickups: Pickup[],
-    private readonly repository: SaveRepository, player: PlayerView, movement: Movement, pause: (open: boolean) => void) {
-    this.bag = new Bag(pause);
+    private readonly repository: SaveRepository, player: PlayerView, movement: Movement, motion: () => Movement,
+    private readonly syncHome: (s: Save) => void, pause: (open: boolean) => void) {
+    this.hud.id = 'powers';
+    document.body.append(this.hud);
+    this.bag = new Bag(pause, () => player.canEat && !document.body.classList.contains('decorating'), async (id, expected) => {
+      try {
+        this.audio ??= new AudioContext();
+        void this.audio.resume().catch(() => {});
+      } catch { /* Le son est facultatif. */ }
+      let done = false;
+      const save = await repository.update(current => {
+        const latest = checkpoint(current, this.chests.activeMs);
+        const next = consume(latest, id, expected);
+        done = next !== latest;
+        return next;
+      });
+      if (this.abort.signal.aborted) return false;
+      this.apply(save);
+      if (done) player.eat(id, motion().facing, () => {
+        const audio = this.audio;
+        if (!audio || audio.state !== 'running') return;
+        const tone = audio.createOscillator(), gain = audio.createGain();
+        const drink = id === 'apple-juice';
+        tone.type = drink ? 'sine' : 'triangle';
+        tone.frequency.value = drink ? 290 : 670;
+        tone.frequency.exponentialRampToValueAtTime(drink ? 560 : 130, audio.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.07, audio.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.21);
+        tone.connect(gain).connect(audio.destination);
+        tone.start();
+        tone.stop(audio.currentTime + 0.22);
+      });
+      return done;
+    });
     this.chests = new Chests(scene, world, erablesChests, repository, pause,
       save => this.apply(save), message => this.notify(message, true));
     this.tools = new Tools(scene, world, repository, player, movement, () => this.chests.activeMs,
@@ -66,6 +127,8 @@ export class Pickups {
   }
 
   apply(save: Save): void {
+    this.syncHome(save);
+    this.powers = save.powers;
     this.bag.sync(save);
     this.chests.sync(save);
     this.tools.sync(save);
@@ -86,15 +149,18 @@ export class Pickups {
     this.button.hidden = true;
     this.near = this.target = undefined;
     try {
+      let amount = 0;
       let added = false;
       const save = await this.repository.update(current => {
-        const next = collect(current, pickup);
+        const reward = boosted(checkpoint(current, this.chests.activeMs), pickup);
+        amount = reward.quantity;
+        const next = collect(current, { ...pickup, ...reward });
         added = next !== current;
         return next;
       });
       if (this.abort.signal.aborted) return;
       this.apply(save);
-      this.notify(added ? '+' + pickup.quantity + ' · ' + items.get(pickup.item)!.name : 'Déjà ramassé !');
+      this.notify(added ? '+' + amount + ' · ' + items.get(pickup.item)!.name : 'Déjà ramassé !');
     } catch {
       this.notify('Impossible de sauvegarder. L’objet reste ici. Réessaie.', true);
     } finally { this.busy = false; }
@@ -117,10 +183,11 @@ export class Pickups {
     return this.target ?? this.tools.select(point);
   }
 
-  tickIndoor(ms: number): void { this.chests.tick(ms); }
+  tickIndoor(ms: number): void { this.chests.tick(ms); this.display(); }
 
   update(player: Point, moving: boolean, ms: number): void {
     this.chests.update(player, moving, ms);
+    this.display(player);
     this.tools.update(player, moving);
     if (this.busy) return;
     let closest: Pickup | undefined;
@@ -148,6 +215,8 @@ export class Pickups {
     this.feedback.hidden = this.button.hidden = true;
     this.tools.destroy();
     this.chests.destroy();
+    this.hud.remove();
+    void this.audio?.close().catch(() => {});
     this.bag.destroy();
   }
 }
