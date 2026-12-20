@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
-import { chestId, colors, furnishing, houseCatalog, room } from '../../content/house';
-import { bounds, supportAt, type Piece } from '../../domain/house';
+import { colors, furnishing, houseCatalog, room } from '../../content/house';
+import { bounds, pieceKey, supportAt, type Piece } from '../../domain/house';
 import { tintTextile } from '../../domain/textile';
 import { assetUrl } from '../../platform/assetUrl';
 
@@ -84,7 +84,7 @@ export class HouseView {
     this.door.setTexture(open ? 'house.door-open' : 'house.door-closed');
   }
 
-  render(pieces: Piece[], editing: boolean, preview?: Piece, valid = false, open = false): void {
+  render(pieces: Piece[], editing: boolean, preview?: Piece, valid = false, opened?: Piece): void {
     this.objects.splice(0).forEach(o => o.destroy());
     this.grid.clear();
     if (editing) {
@@ -94,11 +94,11 @@ export class HouseView {
       this.grid.fillStyle(0x64341b, 0.3).fillRect(192, 80, 96, 80);
     }
     for (const original of pieces) {
-      const piece = original.id === preview?.id ? preview : original;
+      const piece = preview && pieceKey(original) === pieceKey(preview) ? preview : original;
       if (!piece.at) continue;
       const { x, y } = piece.at;
       const type = furnishing.get(piece.id)!.placement;
-      const img = open && piece.id === chestId ? this.image('chest-open', x, y) :
+      const img = opened === piece ? this.image('chest-open', x, y) :
         this.image(piece.id, x, y, this.texture(piece));
       const top = type === 'surface' ? supportAt(pieces, piece.at)?.at : undefined;
       img.setDepth(type === 'tile' ? -4 : type === 'wall' ? -3 : top ? top.y + 0.1 : y);

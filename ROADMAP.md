@@ -38,6 +38,8 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 
 **Phase 4A — La maison de Milo est terminée et validée.** L’utilisateur a confirmé la validation manuelle sur iPhone. Cette étape couvre la pièce initiale, le coffre personnel, la décoration sur grille, les couleurs des textiles et la sauvegarde locale. Voir le [bilan de la phase 4A](docs/phase-4a-maison.md).
 
+**Phase 4B — Fabrication avec Pierre terminée et validée.** L’utilisateur a confirmé la validation manuelle complète sur son iPhone. Les douze recettes de départ permettent de fabriquer plusieurs exemplaires d’un meuble. La sauvegarde enregistre ensemble les matériaux dépensés et le meuble obtenu. Voir le [bilan de la phase 4B](docs/phase-4b-fabrication.md).
+
 | Phase | Livrable | Critères d'acceptation |
 |---|---|---|
 | 0 Fondations | Repo indépendant, Phaser/TS/Vite, scripts, CI, docs | Install/build/typecheck/tests réussis; scène vide démarre; aucun backend |

@@ -8,9 +8,13 @@ import { Navigation } from './navigation';
 
 export interface Piece {
   id: string;
+  // Les meubles des sauvegardes 4A sont le premier exemplaire de leur modèle.
+  copy?: number;
   at?: Point;
   color?: Color;
 }
+export const pieceKey = (p: Piece) => p.id + ':' + (p.copy ?? 1);
+
 export interface House {
   version: 1;
   revision: number;
@@ -43,7 +47,7 @@ export function canStore(id: string): id is StoredItem {
   return !!item && item.category !== 'tools' && id !== 'coin' && id !== 'coin-stack';
 }
 
-function replaceHouse(save: Save, house: House): Save {
+export function replaceHouse(save: Save, house: House): Save {
   return { ...save, houses: { ...save.houses, [cottage.id]: { ...house, revision: house.revision + 1 } } };
 }
 
@@ -79,14 +83,14 @@ function footprint(piece: Piece): Rect {
 }
 
 export function insideWorld(pieces: Piece[]): World {
-  const obstacles = pieces.flatMap(p => p.at && furnishing.get(p.id)!.collision ? [{ ...footprint(p), id: p.id }] : []);
+  const obstacles = pieces.flatMap(p => p.at && furnishing.get(p.id)!.collision ? [{ ...footprint(p), id: pieceKey(p) }] : []);
   obstacles.push({ id: 'wall', x: 0, y: 0, width: room.width, height: room.wall });
   return { id: cottage.id, width: room.width, height: room.height, spawn: room.door, obstacles };
 }
 
-export function chestApproach(pieces: Piece[]): Point | undefined {
-  const chest = pieces.find(p => p.id === chestId)?.at;
-  return chest && { x: chest.x, y: chest.y + 24 };
+export function chestAccess(pieces: Piece[]) {
+  return pieces.flatMap(piece => piece.id === chestId && piece.at
+    ? [{ piece, x: piece.at.x, y: piece.at.y + 24 }] : []);
 }
 
 function tabletop(p: Piece): Point | undefined {
@@ -149,23 +153,24 @@ export function validHouse(h: House): boolean {
     !!h.storage && Object.getPrototypeOf(h.storage) === Object.prototype &&
     Object.entries(h.storage).every(([id, n]) => canStore(id) && Number.isSafeInteger(n) && n > 0) &&
     Array.isArray(h.pieces) && h.pieces.every(p => p && furnishing.get(p.id)?.movable &&
+      (p.copy === undefined || (Number.isSafeInteger(p.copy) && p.copy > 0)) &&
       (p.at === undefined || (p.at && typeof p.at === 'object')) &&
       (p.color === undefined || (typeof p.color === 'string' && Object.hasOwn(colors, p.color) && !!furnishing.get(p.id)?.colorMask))) &&
-    new Set(h.pieces.map(p => p.id)).size === h.pieces.length && layoutValid(h.pieces);
+    new Set(h.pieces.map(pieceKey)).size === h.pieces.length && layoutValid(h.pieces);
 }
 
 export function arrange(house: House, change: Piece, player: Point): House | undefined {
-  if (!house.pieces.some(p => p.id === change.id)) return;
-  const pieces = house.pieces.map(p => p.id === change.id ? change : p);
+  const key = pieceKey(change);
+  if (!house.pieces.some(p => pieceKey(p) === key)) return;
+  const pieces = house.pieces.map(p => pieceKey(p) === key ? change : p);
   const next = { ...house, pieces };
   if (!validHouse(next)) return;
   const world = insideWorld(pieces);
   const foot = settings.footprint;
   if (!isFree(player, world, foot)) return;
   const navigation = new Navigation(world, foot, room.step);
-  const chest = chestApproach(pieces);
   if (navigation.findPath(player, room.door, 0).status !== 'found' ||
-      (chest && navigation.findPath(room.door, chest, 0).status !== 'found')) return;
+      chestAccess(pieces).some(chest => navigation.findPath(room.door, chest, 0).status !== 'found')) return;
   return next;
 }
 

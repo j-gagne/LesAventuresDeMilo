@@ -13,6 +13,17 @@ La validation définitive inclut le correctif caméra `c0bfffa`. La
 [PR #2](https://github.com/j-gagne/LesAventuresDeMilo/pull/2) est fusionnée dans `main`.
 **Phase 1B.1 validée.** L’utilisateur a approuvé en jeu la marche définitive de Milo dans les quatre directions. Voir le [bilan et les essais](docs/phase-1b1.md).
 
+## Phase 4B — Fabriquer avec Pierre
+
+**Phase terminée et validée manuellement sur iPhone par l’utilisateur.**
+
+Au nord de la place, parler à Pierre et choisir « Fabriquer un objet ».
+Comparer le coût avec les matériaux du sac, puis toucher « Fabriquer ».
+Le meuble rejoint la réserve de la maison, accessible avec « Décorer ».
+Chaque exemplaire se place séparément. Les coffres partagent le même contenu.
+
+Voir [les douze recettes et le bilan de la phase 4B](docs/phase-4b-fabrication.md).
+
 ## Phase 4A — La maison de Milo
 
 **Phase terminée et validée manuellement sur iPhone par l’utilisateur.**
