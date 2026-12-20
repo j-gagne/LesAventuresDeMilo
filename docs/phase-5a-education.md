@@ -7,7 +7,7 @@
 
 **Terminée et validée par l’utilisateur sur iPhone.**
 
-Dans **Défi → Je lis**, prononcer le son en glissant le bouton doré. Les lettres muettes restent visibles sans geste obligatoire. Les phrases se lisent ligne par ligne. Les flèches permettent de revoir une page sans perdre les gestes déjà terminés. **Aide** indique le prochain geste puis prononce le passage. **Réécouter** utilise les prononciations du programme à 0,60. Tester ces commandes en paysage sur iPhone, puis quitter et vérifier la reprise des pouvoirs.
+Depuis la phase 5B, dans **Exercices libres → Je lis**, prononcer le son en glissant le bouton doré. Les lettres muettes restent visibles sans geste obligatoire. Les phrases se lisent ligne par ligne. Les flèches permettent de revoir une page sans perdre les gestes déjà terminés. **Aide** indique le prochain geste puis prononce le passage. **Réécouter** utilise les prononciations du programme à 0,60. Tester ces commandes en paysage sur iPhone, puis quitter et vérifier la reprise des pouvoirs.
 
 Le moteur sélectionne jusqu’à six pages distinctes selon les semaines du programme et le tirage de MiloApprend. Une série peut ne contenir aucune phrase. Les paramètres propres au jeu se trouvent dans `src/content/education.ts`. L’espace parent est reporté.
 

@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
-import { chestDelayMs } from '../../content/erables-chests';
+import type { Adventure } from '../../ui/adventure';
+import { educationGlow } from '../rendering/educationGlow';
 import { chestAnchor, chestArt, chestImage, extensionImages } from '../../content/maps/erables-village';
 import { assetUrl } from '../../platform/assetUrl';
 import { settings } from '../../content/prototype-settings';
-import { approach, available, checkpoint, claim, type Chest } from '../../domain/chests';
+import { approach, available, checkpoint, type Chest } from '../../domain/chests';
 import { canTravel } from '../../domain/collisions';
 import { distance, type Point, type World } from '../../domain/geometry';
 import type { Save } from '../../domain/inventory';
@@ -14,6 +15,7 @@ export class Chests {
   private readonly button = document.querySelector<HTMLButtonElement>('#open-chest')!;
   private readonly abort = new AbortController();
   private readonly treasure: Treasure;
+  private readonly stars = new Map<Chest, Phaser.GameObjects.Graphics>();
   private readonly images = new Map<Chest, Phaser.GameObjects.Image>();
   private state?: Save;
   private near: Chest | undefined;
@@ -26,10 +28,11 @@ export class Chests {
 
   constructor(scene: Phaser.Scene, private readonly world: World, definitions: Chest[],
     private readonly repository: SaveRepository, pause: (open: boolean) => void,
-    private readonly apply: (state: Save) => void, private readonly notify: (message: string) => void) {
+    private readonly apply: (state: Save) => void, private readonly notify: (message: string) => void, private readonly adventure: Adventure) {
     this.treasure = new Treasure(pause);
     for (const chest of definitions) {
       const image = scene.add.image(chest.x, chest.y, chestArt[chest.kind][0]);
+      this.stars.set(chest, educationGlow(scene, chest, 53));
       this.images.set(chest, image.setDepth(chest.y).setVisible(false));
     }
     const options = { signal: this.abort.signal };
@@ -69,6 +72,7 @@ export class Chests {
     }
     for (const [chest, image] of this.images) {
       const closed = available(this.state, chest);
+      this.stars.get(chest)!.setVisible(closed && !!state.adventure?.flags[chest.id]);
       const due = state.chests[chest.id];
       if (!closed && typeof due === 'number') this.nextDue = Math.min(this.nextDue, due);
       const key = chestArt[chest.kind][closed ? 0 : 1];
@@ -149,21 +153,17 @@ export class Chests {
 
   private async open(chest: Chest): Promise<void> {
     if (this.busy || !this.state || !available(this.state, chest) || document.querySelector('dialog[open]')) return;
-    const expected = this.state.chests[chest.id];
     const closed = this.source(chest);
     this.busy = true;
     this.near = this.target = undefined;
     this.button.hidden = true;
     this.treasure.begin();
-    let added = false;
-    let saved: Save;
     try {
-      saved = await this.repository.update(current => {
-        const latest = checkpoint(current, this.elapsed);
-        const next = claim(latest, chest, expected, chestDelayMs);
-        added = next !== latest;
-        return next;
-      });
+      const result = await this.adventure.run(this.state, { chest }, this.elapsed);
+      if (this.abort.signal.aborted) return;
+      this.apply(result.save);
+      if (result.rewards) this.treasure.reveal({ ...chest, rewards: result.rewards }, closed, this.source(chest));
+      else this.treasure.close();
     } catch {
       if (!this.abort.signal.aborted) {
         this.treasure.close();
@@ -171,10 +171,6 @@ export class Chests {
       }
       return;
     } finally { this.busy = false; }
-    if (this.abort.signal.aborted) return;
-    this.apply(saved);
-    if (added) this.treasure.reveal(chest, closed, this.source(chest));
-    else this.treasure.close();
   }
 
   destroy(): void {

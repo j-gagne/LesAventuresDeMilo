@@ -3,14 +3,14 @@ import { items } from '../../content/catalog';
 import { harvestRules, resourceAt, toolIds, tools, type Tool } from '../../content/harvest';
 import { villageObjects } from '../../content/maps/erables-village';
 import { settings } from '../../content/prototype-settings';
-import { checkpoint } from '../../domain/chests';
+import type { Adventure } from '../../ui/adventure';
 import { canTravel } from '../../domain/collisions';
 import { distance, type Point, type World } from '../../domain/geometry';
-import { harvest, offer, resourceApproach, stage } from '../../domain/harvest';
+import { offer, resourceApproach, stage } from '../../domain/harvest';
 import type { Save } from '../../domain/inventory';
 import { facingFor, type Movement } from '../../domain/movement';
 import type { SaveRepository } from '../../services/saveRepository';
-import { power, boosted } from '../../domain/food';
+import { power } from '../../domain/food';
 import { icon } from '../../ui/bag';
 import type { PlayerView } from '../rendering/playerView';
 import { ResourceView } from '../rendering/resourceView';
@@ -27,7 +27,8 @@ export class Tools {
 
   constructor(scene: Phaser.Scene, private readonly world: World, private readonly repository: SaveRepository,
     private readonly player: PlayerView, private readonly movement: Movement, private readonly clock: () => number,
-    private readonly apply: (save: Save) => void, private readonly notify: (message: string, error?: boolean) => void) {
+    private readonly apply: (save: Save) => void, private readonly notify: (message: string, error?: boolean) => void,
+    private readonly adventure: Adventure) {
     this.views = villageObjects.flatMap(place => {
       const resource = resourceAt(place);
       return resource ? [new ResourceView(scene, resource)] : [];
@@ -60,6 +61,8 @@ export class Tools {
       }
     } catch { this.notify('Cadeau non sauvegardé. Reparle-moi !', true); }
   }
+
+  resources() { return this.views.map(v => ({ resource: v.data })); }
 
   sync(save: Save): void {
     this.state = save;
@@ -101,7 +104,7 @@ export class Tools {
     const ripe = stage(this.state, r) === 'ripe';
     const hits = this.state.harvest?.[r.id]?.hits ?? 0;
     this.button.querySelector('img')!.src = icon(ripe ? r.rewards[0]!.item : r.tool);
-    this.button.querySelector('span')!.textContent = ripe ? 'Récolter' :
+    this.button.querySelector('span')!.textContent = this.state.adventure?.pending[r.id] ? 'Défi' : ripe ? 'Récolter' :
       tools[r.tool].label + (hits ? ' ' + hits + '/' + harvestRules[r.tool].blows : '');
   }
 
@@ -130,27 +133,22 @@ export class Tools {
       this.sound(r.tool);
       void this.commit(view, save);
     };
-    if (ripe) impact();
+    if (save.adventure?.pending[r.id]) void this.commit(view, save);
+    else if (ripe) impact();
     else this.player.use(r.tool, this.movement.facing, impact,
       1 + Math.max(power(save.powers, this.clock(), 'tools'), power(save.powers, this.clock(), r.tool)) / 100);
   }
 
   private async commit(view: ResourceView, before: Save): Promise<void> {
     const r = view.data;
-    const expected = before.harvest?.[r.id]?.revision ?? 0;
-    let changed = false;
     try {
-      const save = await this.repository.update(current => {
-        const latest = checkpoint(current, this.clock());
-        const next = harvest(latest, r, expected);
-        changed = next !== latest;
-        return next;
-      });
+      const result = await this.adventure.run(before, { resource: r }, this.clock());
       if (this.abort.signal.aborted) return;
-      this.apply(save);
-      if (!changed || save.harvest?.[r.id]?.hits) return;
+      if (result.earned) view.finish();
+      this.apply(result.save);
+      if (!result.rewards || result.earned || result.save.harvest?.[r.id]?.hits) return;
       this.notify(r.tool === 'watering-can' && stage(before, r) !== 'ripe' ? 'Ça pousse !' :
-        r.rewards.map(r => boosted(save, r)).map(({ item, quantity }) => '+' + quantity + ' ' + items.get(item)!.name).join(' · '));
+        result.rewards.map(({ item, quantity }) => '+' + quantity + ' ' + items.get(item)!.name).join(' · '));
     } catch { this.notify('Récolte non sauvegardée. Réessaie !', true); }
     finally { this.busy = false; }
   }

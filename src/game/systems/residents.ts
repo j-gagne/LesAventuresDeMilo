@@ -1,4 +1,6 @@
-import { ChallengePanel } from '../../ui/challenge';
+import type { Adventure } from '../../ui/adventure';
+import type { Save } from '../../domain/inventory';
+import { localSave } from '../../services/saveRepository';
 import Phaser from 'phaser';
 import kit from '../../../art/incoming/pnj-v2/manifest.json';
 import { Resident, residentFoot, talkRange, type ResidentDefinition } from '../../domain/resident';
@@ -35,7 +37,7 @@ function createActor(scene: Phaser.Scene, data: ResidentDefinition, world: World
 type Actor = ReturnType<typeof createActor>;
 
 export class Residents {
-  private readonly challenge: ChallengePanel;
+  private speaking = '';
   private readonly actors: Actor[];
   private readonly action = document.querySelector<HTMLButtonElement>('#talk')!;
   private readonly dialog = document.querySelector<HTMLDialogElement>('#greeting')!;
@@ -45,13 +47,25 @@ export class Residents {
 
   constructor(private readonly scene: Phaser.Scene, private readonly world: World,
     definitions: ResidentDefinition[], private readonly pause: (open: boolean) => void,
-    private readonly gift: (id: string, dialog: HTMLDialogElement) => void) {
-    this.challenge = new ChallengePanel(pause);
+    private readonly gift: (id: string, dialog: HTMLDialogElement) => void, adventure: Adventure, apply: (save: Save) => void) {
     this.actors = definitions.map(data => createActor(scene, data, world));
     const options = { signal: this.abort.signal };
     document.querySelector('#offer-challenge')!.addEventListener('click', () => {
-      this.challenge.open({ name: this.dialog.querySelector('h2')!.textContent!,
-        portrait: this.dialog.querySelector('img')!.src }, () => this.dialog.close());
+      adventure.free(this.speaking, () => this.dialog.close());
+    }, options);
+    const paid = this.dialog.querySelector<HTMLInputElement>('#paid-challenge')!;
+    paid.addEventListener('click', async () => {
+      if (paid.disabled) return;
+      paid.disabled = true;
+      const resident = this.speaking;
+      try {
+        const before = await localSave.load();
+        if (!this.dialog.open || this.speaking !== resident) return;
+        const result = await adventure.run(before, { resident });
+        apply(result.save);
+        this.dialog.close();
+      } catch { this.dialog.querySelector('p')!.textContent = 'Défi indisponible. Réessaie !'; }
+      finally { paid.disabled = false; }
     }, options);
     const interact = () => { if (this.nearby && !document.querySelector('dialog[open]')) this.open(this.nearby); };
     this.action.addEventListener('click', interact, options);
@@ -64,6 +78,7 @@ export class Residents {
 
   private open(actor: Actor): void {
     this.pending = undefined;
+    this.speaking = actor.resident.data.id;
     this.pause(true);
     for (const { sprite, key, resident } of this.actors) {
       if (sprite.visible) sprite.play(key + '.' + resident.facing + '.idle', true);
@@ -141,7 +156,6 @@ export class Residents {
   }
 
   destroy(): void {
-    this.challenge.destroy();
     this.abort.abort();
     this.dialog.close();
     this.action.hidden = true;

@@ -1,7 +1,8 @@
 import { items } from '../content/catalog';
 import { furnishing } from '../content/house';
 import { recipes, type Material } from '../content/recipes';
-import { craft, requirements, revision } from '../domain/crafting';
+import type { Adventure } from './adventure';
+import { requirements } from '../domain/crafting';
 import type { Save } from '../domain/inventory';
 import { picture } from '../game/rendering/houseView';
 import type { SaveRepository } from '../services/saveRepository';
@@ -33,7 +34,7 @@ export class Crafting {
   private timer = 0;
   private audio?: AudioContext;
 
-  constructor(private readonly repository: SaveRepository, private readonly apply: (s: Save) => void) {
+  constructor(private readonly repository: SaveRepository, private readonly apply: (s: Save) => void, private readonly adventure: Adventure) {
     const options = { signal: this.abort.signal };
     // Le dialogue de Pierre reste ouvert sous le catalogue et maintient la pause.
     document.querySelector('#offer-craft')!.addEventListener('click', () => void this.open(), options);
@@ -106,19 +107,15 @@ export class Crafting {
   private async build(): Promise<void> {
     if (!this.save || this.busy || this.make.disabled || !this.success.hidden) return;
     this.lock(true);
-    const expected = revision(this.save);
-    const id = this.selected.furniture;
     try {
       this.audio ??= new AudioContext();
       void this.audio.resume().catch(() => {});
     } catch { /* La fabrication fonctionne aussi sans audio. */ }
-    let made = false;
+    let made: boolean;
     try {
-      this.save = await this.repository.update(current => {
-        const next = craft(current, id, expected);
-        made = next !== current;
-        return next;
-      });
+      const result = await this.adventure.run(this.save, { recipe: this.selected });
+      this.save = result.save;
+      made = !!result.rewards;
     } catch {
       this.lock(false);
       this.render();
@@ -130,7 +127,7 @@ export class Crafting {
     this.lock(false);
     this.render();
     if (made) this.celebrate();
-    else if (!this.make.disabled) this.status.textContent = 'Ton sac a changé. Vérifie les quantités.';
+    else if (!this.make.disabled) this.status.textContent = 'Tu peux réessayer !';
   }
 
   private clearSuccess(): void {

@@ -7,5 +7,10 @@ export const education = {
   dragThreshold: 8,
   returnDelay: 950,
   voiceTimeout: 5000,
-  guides: { primary: ['za', 'flo'], supporting: 'sophie' },
+  guides: { za: 35, flo: 35, sophie: 30 },
+  frequency: { tree: 60, rock: 60, vegetable: 50, fruit: 50, craft: 100, ordinary: 50, gold: 100, resident: 100 },
+  coins: { tree: 3, rock: 3, vegetable: 2, fruit: 2, craft: 5, ordinary: 5, gold: 10, resident: 5 },
+  extraHarvest: 1,
+  refund: 0.25,
+  praise: ['Bravo Milo !', 'Bien joué !', 'Tu as réussi !'],
 } as const;

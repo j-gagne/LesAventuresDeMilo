@@ -1,3 +1,4 @@
+import { localProgram, savedGame, solve } from './adventure';
 import { expect, test } from './fixtures';
 
 test.use({ viewport: { width: 1280, height: 960 }, hasTouch: true });
@@ -5,6 +6,7 @@ test.use({ viewport: { width: 1280, height: 960 }, hasTouch: true });
 test('Za offre la hache, approche tactile puis trois coups et ajout au sac', async ({ page }) => {
   // Deux chargements WebGL et trois animations complètes sur les runners sans GPU.
   test.setTimeout(60_000);
+  await localProgram(page);
   await page.goto('./');
   const game = page.locator('#game');
   await expect(game).toHaveAttribute('data-state', 'ready');
@@ -38,13 +40,22 @@ test('Za offre la hache, approche tactile puis trois coups et ajout au sac', asy
   await expect(button).toHaveText('Couper 1/3');
   await page.keyboard.press('t');
   await expect(button).toHaveText('Couper 2/3');
+  const gated = (await savedGame(page)).adventure!.flags['erables.maple.1676.1690'];
   await button.tap();
-  await expect(page.locator('#pickup-feedback')).toHaveText('+2 Bûche · +1 Branches');
+  if (gated) {
+    await expect(page.locator('#challenge')).toBeVisible();
+    expect((await savedGame(page)).inventory.log).toBeUndefined();
+    await page.locator('#challenge').getByText('Quitter').tap();
+    await expect(button).toHaveText('Défi');
+    await button.tap();
+    await solve(page);
+    expect((await savedGame(page)).coins).toBe(3);
+  } else await expect(page.locator('#pickup-feedback')).toHaveText('+2 Bûche · +1 Branches');
   await expect(button).toBeHidden();
   await page.reload();
   await page.locator('#gather').waitFor();
   await page.locator('#bag-open').tap();
-  for (const name of ['Bûche × 2', 'Branches × 1', 'Hache × 1']) {
+  for (const name of [gated ? 'Bûche × 4' : 'Bûche × 2', gated ? 'Branches × 2' : 'Branches × 1', 'Hache × 1']) {
     await expect(page.locator('#bag-grid').getByRole('button', { name })).toBeVisible();
   }
 });

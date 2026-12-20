@@ -72,7 +72,7 @@
 #practice-warning { color: #7f2917; text-align: center; font-weight: bold; }
 @media (max-width: 720px) {
   #challenge header button { padding-inline: 6px; }
-  #challenge #guide span { display: none; }
+  #challenge:has([data-mode=read]:not([hidden])) #guide span { display: none; }
   #challenge header { gap: 4px; }
 }
 @media (max-width: 540px) {

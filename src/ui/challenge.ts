@@ -10,6 +10,16 @@ import { education } from '../content/education';
 import type { Practice, Outcome } from '../domain/practice';
 import { savePractice } from '../services/saveRepository';
 
+import type { Ticket } from '../domain/inventory';
+
+interface RequiredQuestion {
+  mode: Mode;
+  puzzle: Puzzle;
+  helped: boolean;
+  assist: () => void;
+  solve: (word: string) => void;
+}
+
 export interface Guide { name: string; portrait: string }
 interface Drag {
   pointer: number;
@@ -33,6 +43,7 @@ export class ChallengePanel {
   private readonly controller = new AbortController();
   private readonly source = schoolSource();
   private reading: ReadingPanel | undefined;
+  private required: RequiredQuestion | undefined;
   private mode: Mode = 'complete';
   private errors = 0;
   private puzzle: Puzzle | undefined;
@@ -49,10 +60,11 @@ export class ChallengePanel {
     const options = { signal: this.controller.signal };
     for (const mode of ['complete', 'spell', 'read'] as const) {
       this.dialog.querySelector('[data-mode="' + mode + '"]')!.addEventListener('click', () => {
-        if (!this.done) this.start(mode);
+        if (!this.done && !this.required) this.start(mode);
       }, options);
     }
     this.dialog.querySelector('#listen')!.addEventListener('click', () => this.listen(), options);
+    this.dialog.addEventListener('cancel', e => { if (this.done && this.required) e.preventDefault(); }, options);
     this.dialog.addEventListener('close', () => this.finish(), options);
     this.dialog.addEventListener('pointerdown', e => {
       const button = (e.target as Element).closest<HTMLButtonElement>('button[data-answer]');
@@ -97,14 +109,21 @@ export class ChallengePanel {
     }, options);
   }
 
-  open(guide: Guide, onReturn?: () => void) {
+  async ask(guide: Guide, ticket: Ticket, assist: () => void, solve: (word: string) => void) {
+    const question = this.source.open().question(ticket.seed, ticket.avoid);
+    if (!question || this.dialog.open) throw Error('Défi indisponible');
+    await new Promise<void>(resolve => this.open(guide, resolve, { ...question, helped: ticket.helped, assist, solve }));
+  }
+
+  open(guide: Guide, onReturn?: () => void, required?: RequiredQuestion) {
     if (this.dialog.open) return;
+    this.required = required;
     this.onReturn = onReturn;
     this.pause(true);
     this.dialog.querySelector<HTMLImageElement>('#guide img')!.src = guide.portrait;
     this.dialog.querySelector('#guide span')!.textContent = guide.name;
     this.dialog.showModal();
-    this.start('complete');
+    this.start(required?.mode ?? 'complete');
   }
 
   private record(activity: Practice, outcome: Outcome) {
@@ -116,13 +135,16 @@ export class ChallengePanel {
   private start(mode: Mode | 'read') {
     this.reading?.destroy();
     this.reading = undefined;
-    this.errors = 0;
+    this.errors = this.required?.helped ? 1 : 0;
+    this.dialog.querySelector<HTMLButtonElement>('form button')!.disabled = false;
     this.cancelDrag();
     this.stopAudio();
     this.done = false;
     this.placed = {};
     this.selected = undefined;
     for (const b of this.dialog.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
+      b.hidden = !!this.required && b.dataset.mode !== mode;
+      b.disabled = !!this.required;
       b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
     }
     const root = this.dialog.querySelector<HTMLElement>('#reading')!;
@@ -135,7 +157,7 @@ export class ChallengePanel {
       return;
     }
     this.mode = mode;
-    this.puzzle = this.source.open()(mode);
+    this.puzzle = this.required?.puzzle ?? this.source.open()(mode);
     this.word.replaceChildren();
     this.answers.replaceChildren();
     this.dialog.querySelector('#clue')!.textContent = this.puzzle?.emoji ?? '';
@@ -201,10 +223,19 @@ export class ChallengePanel {
     if (!result.accepted) {
       this.record(activity, 'error');
       this.errors++;
+      if (this.errors === 1) this.required?.assist();
       this.message.textContent = this.errors === 1 ? 'Essaie encore, Milo ! Écoute bien.' : 'Regarde la case en vert.';
       if (this.errors > 1) {
         this.selected = to;
         this.render();
+        if (this.errors >= 3) {
+          const expected = this.puzzle.slots.find(slot => slot.segmentIndex === to)?.expected;
+          const hint = [...this.answers.querySelectorAll('button')].find(b => b.textContent === expected);
+          if (hint) {
+            hint.classList.add('suggestion');
+            this.message.textContent = 'Essaie la tuile étoilée !';
+          }
+        }
       }
       this.listen();
       return;
@@ -215,6 +246,12 @@ export class ChallengePanel {
     this.render();
     this.message.textContent = this.done ? 'Bravo Milo !' : 'Très bien, continue !';
     if (this.done) {
+      if (this.required) {
+        const praise = education.praise;
+        this.message.textContent = praise[Math.floor(Math.random() * praise.length)]!;
+        this.dialog.querySelector<HTMLButtonElement>('form button')!.disabled = true;
+        this.required.solve(activity.contentId);
+      }
       this.record(activity, this.errors ? 'assisted' : 'independent');
       this.answers.replaceChildren();
       this.listen();
@@ -267,6 +304,7 @@ export class ChallengePanel {
   }
 
   private finish() {
+    this.required = undefined;
     this.reading?.destroy();
     this.reading = undefined;
     clearTimeout(this.timer);

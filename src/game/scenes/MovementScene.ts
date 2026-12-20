@@ -1,3 +1,4 @@
+import { Adventure } from '../../ui/adventure';
 import { Crafting } from '../../ui/crafting';
 import { Shop } from '../../ui/shop';
 import { Home } from '../systems/house';
@@ -75,18 +76,19 @@ export class MovementScene extends Phaser.Scene {
         return camera.getWorldPoint((client.x - bounds.left) * this.scale.width / bounds.width, (client.y - bounds.top) * this.scale.height / bounds.height);
       },
     });
+    const adventure = new Adventure(localSave, open => this.controls.setChallenge(open));
     if (this.people.length) {
       this.residents = new Residents(this, world, this.people, open => this.controls.setDialogue(open),
-        (id, dialog) => this.pickups?.gift(id, dialog));
+        (id, dialog) => this.pickups?.gift(id, dialog), adventure, save => this.pickups?.apply(save));
     }
     if (this.drops.length) {
       this.pickups = new Pickups(this, world, this.drops, localSave, this.player, this.movement, () => this.motion, save => this.home?.sync(save), open => {
         this.controls.setBag(open);
         if (open) this.scene.pause();
         else this.scene.resume();
-      });
+      }, adventure);
     }
-    const crafting = this.pickups && new Crafting(localSave, save => this.pickups?.apply(save));
+    const crafting = this.pickups && new Crafting(localSave, save => this.pickups?.apply(save), adventure);
     const shop = this.pickups && new Shop(localSave, save => this.pickups?.apply(save));
     if (this.pickups) {
       this.home = new Home(this, this.movement, this.player, this.diagnostics.enabled,
@@ -96,6 +98,7 @@ export class MovementScene extends Phaser.Scene {
     const cleanup = (): void => {
       this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
       this.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
+      adventure.destroy();
       crafting?.destroy();
       shop?.destroy();
       this.home?.destroy();

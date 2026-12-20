@@ -1,3 +1,4 @@
+import { educationGlow } from './educationGlow';
 import Phaser from 'phaser';
 import kit from '../../../art/incoming/outils/resources/manifest.json';
 import { chestAnchor } from '../../content/maps/erables-village';
@@ -18,6 +19,7 @@ function texture(image: Phaser.GameObjects.Image, key: string, original?: Resour
 }
 
 export class ResourceView {
+  private readonly stars: Phaser.GameObjects.Graphics;
   private readonly image: Phaser.GameObjects.Image;
   private readonly soil?: Phaser.GameObjects.Image;
   private readonly drops?: Phaser.GameObjects.Graphics;
@@ -25,6 +27,7 @@ export class ResourceView {
 
   constructor(private readonly scene: Phaser.Scene, readonly data: Resource) {
     const { x, y, key, tool } = data;
+    this.stars = educationGlow(scene, data, tool === 'axe' ? 88 : 48);
     if (tool === 'watering-can') {
       this.soil = scene.add.image(x, y, 'ext.soil.patch').setDepth(2);
       this.drops = scene.add.graphics().setPosition(x, y).setDepth(y + 1).setVisible(false);
@@ -44,6 +47,7 @@ export class ResourceView {
   sync(save: Save): void {
     const r = this.data;
     const state = stage(save, r);
+    this.stars.setVisible(!!save.adventure?.flags[r.id] && state !== 'waiting' && (!this.soil || state === 'ripe'));
     const hits = save.harvest?.[r.id]?.hits ?? 0;
     if (this.soil) {
       texture(this.soil, state === 'waiting' ? 'soil.patch.wet' : 'ext.soil.patch');
@@ -68,6 +72,17 @@ export class ResourceView {
     if (this.soil && Math.abs(point.x - image.x) <= 33 && Math.abs(point.y - image.y + 18) <= 26) return true;
     return x >= 0 && y >= 0 && x < image.width && y < image.height &&
       !!this.scene.textures.getPixelAlpha(x, y, image.texture.key);
+  }
+
+  finish() {
+    this.impact();
+    const { x, y, tool } = this.data;
+    const copy = this.scene.add.image(x, y, this.image.texture.key)
+      .setOrigin(this.image.originX, this.image.originY).setDepth(y + 1);
+    const tree = tool === 'axe';
+    this.scene.tweens.add({ targets: copy, angle: tree ? 78 : -12, y: y + (tree ? 6 : -12),
+      scale: tree ? 1 : 0.25, alpha: 0, duration: tree ? 560 : 340, ease: 'Quad.easeIn',
+      onComplete: () => copy.destroy() });
   }
 
   impact(): void {

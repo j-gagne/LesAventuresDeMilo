@@ -54,6 +54,7 @@ export class Controls {
     this.setSuspended('visibility', document.hidden);
   }
 
+  setChallenge(open: boolean): void { this.setSuspended('challenge', open); }
   setBag(open: boolean): void { this.setSuspended('bag', open); }
   setDialogue(open: boolean): void { this.setSuspended('dialogue', open); }
   get suspended(): boolean { return this.reasons.size > 0; }
