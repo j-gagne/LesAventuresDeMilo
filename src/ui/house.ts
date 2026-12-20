@@ -1,6 +1,6 @@
 import { items } from '../content/catalog';
 import { colors, furnishing, type Color } from '../content/house';
-import { arrange, bounds, canStore, snap, type House, type Piece, type StoredItem } from '../domain/house';
+import { arrange, bounds, canStore, pieceKey, snap, type House, type Piece, type StoredItem } from '../domain/house';
 import type { Point } from '../domain/geometry';
 import { picture } from '../game/rendering/houseView';
 import { icon } from './bag';
@@ -101,10 +101,11 @@ export class HouseUI {
     this.catalog.replaceChildren(...house.pieces.map(p => {
       const b = document.createElement('button');
       b.dataset.piece = p.id;
+      b.dataset.copy = String(p.copy ?? 1);
       const a = furnishing.get(p.id)!;
       b.title = a.category;
       b.classList.toggle('placed', !!p.at);
-      b.append(image(picture(p.id)), a.name);
+      b.append(image(picture(p.id)), a.name + (p.copy && p.copy > 1 ? ' ' + p.copy : ''));
       b.onclick = () => this.select(p);
       return b;
     }));
@@ -133,7 +134,7 @@ export class HouseUI {
     this.hint.textContent = this.debug ? 'Essai temporaire · Choisis un objet.' : 'Choisis un objet ici ou dans la pièce.';
     if (p) {
       const asset = furnishing.get(p.id)!;
-      const placed = this.house.pieces.some(piece => piece.id === p.id && piece.at);
+      const placed = this.house.pieces.some(piece => pieceKey(piece) === pieceKey(p) && piece.at);
       button('store-piece').hidden = !placed;
       element('selected').replaceChildren(image(picture(p.id)), asset.name);
       this.hint.textContent = asset.placement === 'surface' ? 'Touche une table ou une commode.' :

@@ -14,7 +14,7 @@
 
 ## Choix de conception et limites
 
-- Le lit et le coffre sont installés. Une chaise, un tapis à feuilles et les rideaux sont proposés en réserve pour essayer les quatre textiles sans achat. Un exemplaire par modèle dans cette phase.
+- Le lit et le coffre sont installés. Une chaise, un tapis à feuilles et les rideaux sont proposés en réserve pour essayer les quatre textiles sans achat. En phase 4A, chaque modèle était disponible en un seul exemplaire. La [phase 4B](phase-4b-fabrication.md) permet de fabriquer des exemplaires supplémentaires.
 - Le catalogue de décoration complet est temporaire en debug. Les modifications du mobilier d’essai disparaissent en quittant la pièce. Les vrais transferts du coffre restent enregistrés, même en debug.
 - La grille utilise un pas de 16 px sur des tuiles de 32 px. Les emprises du manifeste servent aux collisions, avec une profondeur de 72 px pour le lit. L’accès à la porte et au coffre est contrôlé par la navigation. Un support accueille un objet à la fois. Le retirer avant de ranger ou déplacer son support.
 - Le kit contient 62 éléments et quatre masques, référencés dans `art/incoming/maison/manifest.json`. Les états du coffre et les éléments de construction ne sont pas des meubles indépendants. Les planches de bois foncées bordent les murs. Les masques expérimentaux omettent une partie des tissus olive. La recoloration complète ces zones par teinte et position, puis module la couleur selon la luminosité. Les variantes sont créées à la demande en mémoire.

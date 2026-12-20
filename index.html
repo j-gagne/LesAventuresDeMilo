@@ -114,7 +114,32 @@
         <small></small>
         <p id="resident-message"></p>
       </div>
-      <form method="dialog"><button type="submit" autofocus>Au revoir !</button></form>
+      <form method="dialog">
+        <input id="offer-craft" type="button" value="Fabriquer un objet" hidden>
+        <button type="submit" autofocus>Au revoir !</button>
+      </form>
+    </dialog>
+    <dialog id="craft" aria-labelledby="craft-title" lang="fr">
+      <header>
+        <h2 id="craft-title">Fabriquer avec Pierre</h2>
+        <form method="dialog"><button autofocus>Retour</button></form>
+      </header>
+      <div class="craft-layout">
+        <div id="recipes" role="group" aria-label="Objets à fabriquer"></div>
+        <section aria-labelledby="craft-name">
+          <div class="craft-preview"><img alt=""><h3 id="craft-name"></h3></div>
+          <table>
+            <thead><tr><th scope="col">Coût</th><th scope="col">Dans mon sac</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p id="craft-status" role="status"></p>
+          <button id="make" disabled>Fabriquer</button>
+        </section>
+      </div>
+      <div id="craft-success" role="status" hidden>
+        <div aria-hidden="true"><img alt=""><img alt=""><img alt=""></div>
+        Bravo ! Ton meuble est prêt !
+      </div>
     </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>

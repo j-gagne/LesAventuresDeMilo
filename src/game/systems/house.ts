@@ -1,9 +1,9 @@
 import type Phaser from 'phaser';
-import { chestId, cottage, room } from '../../content/house';
+import { cottage, room } from '../../content/house';
 import { settings } from '../../content/prototype-settings';
 import { canTravel } from '../../domain/collisions';
 import { distance, type Point } from '../../domain/geometry';
-import { arrange, bounds, chestApproach, decorate, enterHouse, insideWorld, transfer, trial, type House, type Piece } from '../../domain/house';
+import { arrange, bounds, chestAccess, decorate, enterHouse, insideWorld, transfer, trial, type House, type Piece } from '../../domain/house';
 import type { Save } from '../../domain/inventory';
 import { Movement } from '../../domain/movement';
 import { Navigation } from '../../domain/navigation';
@@ -19,7 +19,10 @@ export class Home {
   private nav!: Navigation;
   private house!: House;
   private save!: Save;
-  private target: 'enter' | 'exit' | 'chest' | undefined;
+  private chests: ReturnType<typeof chestAccess> = [];
+  private nearby: (Point & { piece: Piece }) | undefined;
+  private opened: Piece | undefined;
+  private target: 'enter' | 'exit' | (Point & { piece: Piece }) | undefined;
   private destroyed = false;
 
   constructor(private readonly scene: Phaser.Scene, private readonly outside: Movement,
@@ -29,8 +32,8 @@ export class Home {
     this.ui = new HouseUI({
       go: () => { if (!player.usingTool) walkHome(); },
       exit: () => this.walk('exit'),
-      chest: () => this.walk('chest'),
-      close: () => { pause(false); this.refresh(); },
+      chest: () => { if (this.nearby) this.walk(this.nearby); },
+      close: () => { this.opened = undefined; pause(false); this.refresh(); },
       refresh: () => this.refresh(),
       save: p => this.change(p),
       transfer: (id, deposit) => void this.write(s => transfer(s, id, deposit, 1, this.house.revision)),
@@ -49,7 +52,7 @@ export class Home {
     this.motion.stop();
     this.cancel();
     this.fit();
-    this.view.render(this.house.pieces, this.editing, this.ui.preview, this.ui.valid, this.ui.open);
+    this.view.render(this.house.pieces, this.editing, this.ui.preview, this.ui.valid, this.opened);
   }
 
   cancel(): void {
@@ -70,6 +73,8 @@ export class Home {
   }
 
   private rebuild(position: Point): void {
+    this.chests = chestAccess(this.house.pieces);
+    this.nearby = undefined;
     const world = insideWorld(this.house.pieces);
     this.indoor = new Movement({ ...world, spawn: position }, settings.footprint, settings.movement);
     this.nav = new Navigation(world, settings.footprint, room.step);
@@ -128,9 +133,9 @@ export class Home {
     camera.flash(320, 73, 39, 26);
   }
 
-  private walk(action: 'exit' | 'chest'): void {
-    const target = action === 'exit' ? room.door : chestApproach(this.house.pieces);
-    if (!target || this.editing || this.ui.busy) return;
+  private walk(action: 'exit' | (Point & { piece: Piece })): void {
+    const target = action === 'exit' ? room.door : action;
+    if (this.editing || this.ui.busy) return;
     this.target = action;
     this.view?.openDoor(action === 'exit');
     this.motion.follow(this.nav.findPath(this.motion.position, target, 0));
@@ -141,11 +146,10 @@ export class Home {
     if (this.editing) { this.ui.tap(p); return; }
     this.cancel();
     if (Math.abs(p.x - room.door.x) <= 38 && p.y >= 0 && p.y <= 94) { this.walk('exit'); return; }
-    const chest = this.house.pieces.find(piece => piece.id === chestId);
-    if (chest?.at) {
-      const box = bounds(chest);
-      if (Math.abs(p.x - chest.at.x) <= 32 && p.y >= box.y && p.y <= chest.at.y + 5) {
-        this.walk('chest');
+    for (const chest of this.chests) {
+      const box = bounds(chest.piece);
+      if (Math.abs(p.x - chest.x) <= 32 && p.y >= box.y && p.y <= box.y + box.height + 5) {
+        this.walk(chest);
         return;
       }
     }
@@ -157,14 +161,22 @@ export class Home {
     this.indoor.advance(ms);
     const position = this.indoor.position;
     this.ui.position(position);
-    const chest = chestApproach(this.house.pieces);
-    this.ui.nearChest(!!chest && distance(position, chest) < 74 &&
-      canTravel(position, chest, this.indoor.world, settings.footprint));
+    this.nearby = undefined;
+    let nearest = 74;
+    for (const chest of this.chests) {
+      const d = distance(position, chest);
+      if (d < nearest && canTravel(position, chest, this.indoor.world, settings.footprint)) {
+        nearest = d;
+        this.nearby = chest;
+      }
+    }
+    this.ui.nearChest(!!this.nearby);
     if (this.target && this.indoor.mode === 'idle') {
       const target = this.target;
       this.cancel();
       if (target === 'exit' && distance(position, room.door) < 4) { this.leave(); return; }
-      if (target === 'chest' && chest && distance(position, chest) < 4) {
+      if (typeof target === 'object' && distance(position, target) < 4) {
+        this.opened = target.piece;
         this.pause(true);
         this.ui.showStorage(this.save.inventory, this.house.storage);
         this.refresh();

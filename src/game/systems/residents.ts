@@ -65,6 +65,7 @@ export class Residents {
     this.dialog.querySelector('h2')!.textContent = actor.art.name;
     this.dialog.querySelector('small')!.textContent = actor.resident.data.role;
     this.dialog.querySelector('p')!.textContent = actor.resident.data.greeting;
+    this.dialog.querySelector<HTMLInputElement>('#offer-craft')!.hidden = actor.resident.data.id !== 'pierre';
     this.dialog.showModal();
     this.gift(actor.resident.data.id, this.dialog);
   }
