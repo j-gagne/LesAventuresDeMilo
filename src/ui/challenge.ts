@@ -5,6 +5,11 @@ import {
 import type { Mode, Puzzle } from '../domain/challenge';
 import { schoolSource } from '../services/school';
 
+import { ReadingPanel } from './reading';
+import { education } from '../content/education';
+import type { Practice, Outcome } from '../domain/practice';
+import { savePractice } from '../services/saveRepository';
+
 export interface Guide { name: string; portrait: string }
 interface Drag {
   pointer: number;
@@ -27,6 +32,9 @@ export class ChallengePanel {
   private readonly message = this.dialog.querySelector<HTMLElement>('#encourage')!;
   private readonly controller = new AbortController();
   private readonly source = schoolSource();
+  private reading: ReadingPanel | undefined;
+  private mode: Mode = 'complete';
+  private errors = 0;
   private puzzle: Puzzle | undefined;
   private bank: readonly AnswerOccurrence[] = [];
   private placed: OccurrencePlacements = {};
@@ -39,7 +47,7 @@ export class ChallengePanel {
 
   constructor(private readonly pause: (open: boolean) => void) {
     const options = { signal: this.controller.signal };
-    for (const mode of ['complete', 'spell'] as const) {
+    for (const mode of ['complete', 'spell', 'read'] as const) {
       this.dialog.querySelector('[data-mode="' + mode + '"]')!.addEventListener('click', () => {
         if (!this.done) this.start(mode);
       }, options);
@@ -56,7 +64,7 @@ export class ChallengePanel {
       const drag = this.drag;
       if (!drag || e.pointerId !== drag.pointer) return;
       if (!drag.ghost) {
-        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) <= 8) return;
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) <= education.dragThreshold) return;
         drag.ghost = tile(drag.button.textContent!);
         drag.ghost.className = 'drag-tile';
         drag.ghost.tabIndex = -1;
@@ -99,7 +107,16 @@ export class ChallengePanel {
     this.start('complete');
   }
 
-  private start(mode: Mode) {
+  private record(activity: Practice, outcome: Outcome) {
+    void savePractice(activity, outcome).catch(() => {
+      this.dialog.querySelector<HTMLElement>('#practice-warning')!.hidden = false;
+    });
+  }
+
+  private start(mode: Mode | 'read') {
+    this.reading?.destroy();
+    this.reading = undefined;
+    this.errors = 0;
     this.cancelDrag();
     this.stopAudio();
     this.done = false;
@@ -108,6 +125,16 @@ export class ChallengePanel {
     for (const b of this.dialog.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
       b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
     }
+    const root = this.dialog.querySelector<HTMLElement>('#reading')!;
+    root.hidden = mode !== 'read';
+    this.dialog.querySelector('section')!.hidden = mode === 'read';
+    if (mode === 'read') {
+      this.puzzle = undefined;
+      this.reading = new ReadingPanel(root, this.source.open().reading(), text => this.listen(text),
+        p => this.record(p, 'guided'), () => this.dialog.close());
+      return;
+    }
+    this.mode = mode;
     this.puzzle = this.source.open()(mode);
     this.word.replaceChildren();
     this.answers.replaceChildren();
@@ -169,8 +196,16 @@ export class ChallengePanel {
     const to = destination ?? this.selected ?? this.puzzle.slots.find(s => !this.placed[s.segmentIndex])?.segmentIndex;
     if (to === undefined) return;
     const result = placeOccurrence(this.puzzle, this.bank, this.placed, to, button.dataset.answer!, from);
+    const activity: Practice = { type: this.mode, contentId: this.puzzle.contentId,
+      skill: this.mode === 'complete' ? 'segments' : 'orthographe' };
     if (!result.accepted) {
-      this.message.textContent = 'Essaie encore, Milo ! Écoute bien.';
+      this.record(activity, 'error');
+      this.errors++;
+      this.message.textContent = this.errors === 1 ? 'Essaie encore, Milo ! Écoute bien.' : 'Regarde la case en vert.';
+      if (this.errors > 1) {
+        this.selected = to;
+        this.render();
+      }
       this.listen();
       return;
     }
@@ -180,9 +215,10 @@ export class ChallengePanel {
     this.render();
     this.message.textContent = this.done ? 'Bravo Milo !' : 'Très bien, continue !';
     if (this.done) {
+      this.record(activity, this.errors ? 'assisted' : 'independent');
       this.answers.replaceChildren();
       this.listen();
-      this.timer = window.setTimeout(() => this.dialog.close(), 5000);
+      this.timer = window.setTimeout(() => this.dialog.close(), education.voiceTimeout);
     }
   }
 
@@ -204,23 +240,24 @@ export class ChallengePanel {
     window.speechSynthesis?.cancel();
   }
 
-  private listen() {
-    if (!this.puzzle) return;
+  private listen(text = this.puzzle?.spoken) {
     this.stopAudio();
+    if (!text) return;
     const fallback = () => {
-      if (!this.done) this.message.textContent = 'Son indisponible. Tu peux changer de mot.';
+      const status = this.dialog.querySelector<HTMLElement>('.read-status') ?? this.message;
+      if (!this.done) status.textContent = 'Son indisponible. Tu peux changer de mot.';
     };
     try {
       const synth = window.speechSynthesis;
-      const voice = new SpeechSynthesisUtterance(this.puzzle.spoken);
-      voice.lang = 'fr-CA';
-      voice.rate = 0.60;
+      const voice = new SpeechSynthesisUtterance(text);
+      voice.lang = education.language;
+      voice.rate = education.rate;
       const voices = synth.getVoices();
-      voice.voice = voices.find(v => v.lang.toLowerCase() === 'fr-ca') ?? voices.find(v => v.lang.startsWith('fr')) ?? null;
+      voice.voice = voices.find(v => v.lang.toLowerCase() === education.language.toLowerCase()) ?? voices.find(v => v.lang.startsWith('fr')) ?? null;
       voice.onend = () => {
         if (this.done && this.speech === voice) {
           clearTimeout(this.timer);
-          this.timer = window.setTimeout(() => this.dialog.close(), 950);
+          this.timer = window.setTimeout(() => this.dialog.close(), education.returnDelay);
         }
       };
       voice.onerror = () => { if (this.speech === voice) fallback(); };
@@ -230,6 +267,8 @@ export class ChallengePanel {
   }
 
   private finish() {
+    this.reading?.destroy();
+    this.reading = undefined;
     clearTimeout(this.timer);
     this.stopAudio();
     this.cancelDrag();
@@ -239,6 +278,7 @@ export class ChallengePanel {
   }
 
   destroy() {
+    this.reading?.destroy();
     this.controller.abort();
     if (this.dialog.open) this.dialog.close();
     clearTimeout(this.timer);

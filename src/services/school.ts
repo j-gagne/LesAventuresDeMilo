@@ -1,3 +1,4 @@
+import { education } from '../content/education';
 import bundled from '../content/school.json';
 import { schoolCatalog } from '../domain/challenge';
 
@@ -22,7 +23,7 @@ export function schoolSource(storage: () => Pick<Storage, 'getItem' | 'setItem'>
 
   async function refresh() {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
+    const timeout = setTimeout(() => controller.abort(), education.programTimeout);
     try {
       const response = await request(url, { signal: controller.signal, cache: 'no-store', credentials: 'omit' });
       if (!response.ok) return;

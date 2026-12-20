@@ -46,6 +46,8 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 
 **Phases 5A.2 et 5A.3 terminées et validées sur iPhone.** Après l’approbation du moteur partagé en 5A.1, l’utilisateur a validé l’intégration du programme scolaire et les défis facultatifs de complétion et d’épellation avec Émilie. Voir le [bilan des phases 5A.2 et 5A.3](docs/phase-5a-education.md).
 
+**Phase 5A.4 terminée et validée sur iPhone.** [Lecture et progression pédagogique](docs/phase-5a-education.md#phase-5a4) auprès d’Émilie. L’espace parent est reporté.
+
 | Phase | Livrable | Critères d'acceptation |
 |---|---|---|
 | 0 Fondations | Repo indépendant, Phaser/TS/Vite, scripts, CI, docs | Install/build/typecheck/tests réussis; scène vide démarre; aucun backend |
@@ -58,8 +60,9 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 | 4E | Jardinage personnel | À définir |
 | 4F | Cuisine et recettes | À définir |
 | 4G | Agrandissement de la maison et décoration extérieure | À définir |
+| 5B Défis intégrés | Priorité avant les mathématiques | Récoltes, fabrication, coffres et habitants, gains uniquement après réussite |
 | 5 Missions | Carnet, dialogues, récompenses, pont | Progression persistante, choix cadeau, monde transformé, pas de récompense double |
-| 6 Éducation | Lecture source commune, maths, audio, parent | Fallback offline, essais illimités, aide, résultats locaux, difficulté indépendante; tests de contenu |
+| 6 Éducation | Lecture source commune, maths, audio | Fallback offline, essais illimités, aide, résultats locaux, difficulté indépendante; tests de contenu |
 | 7 Érables V1 | Missions du chapitre, 5 compagnons, pêche et soccer, économie | Parcours complet jusqu'à gare, exploration libre, aucune mécanique punitive |
 | 8 Finition | Jour/nuit, météo, musique, PWA, performance | Tests iPhone, reprise fiable, offline après cache, audio contrôlable, lisibilité |
 | 9 Flocons | Nouveau village, chalet, luge, neige | Voyage aller-retour, progression conservée, nouvelle mécanique; validation avant autres villages |

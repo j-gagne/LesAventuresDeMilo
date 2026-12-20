@@ -1,11 +1,14 @@
 import {
-  activityToExercise, createContentRepository, createContentService, getCompleteWordChallenges,
+  createReadingSession, activityToExercise, createContentRepository, createContentService, getCompleteWordChallenges,
   newSpellActivity, parseSchoolProgram, primaryConstruction, spellTiles, validateSpellActivity,
   type CompletionBoard, type ContentChallenge, type Word,
 } from '@j-gagne/milo-learning-engine';
 
+import { education } from '../content/education';
+
 export type Mode = 'complete' | 'spell';
 export interface Puzzle extends CompletionBoard {
+  contentId: string;
   word: string;
   spoken: string;
   emoji: string;
@@ -40,7 +43,7 @@ export function schoolCatalog(payload: unknown, random = Math.random) {
       const candidate = { ...base, distractorUnitIds: [...distractorUnitIds, letter.id] };
       if (!validateSpellActivity({ ...program, activities: [candidate] }, candidate, activeWeek).length) {
         distractorUnitIds.push(letter.id);
-        if (distractorUnitIds.length === 2) break;
+        if (distractorUnitIds.length === education.spellingDistractors) break;
       }
     }
     const activity = { ...base, distractorUnitIds };
@@ -49,17 +52,17 @@ export function schoolCatalog(payload: unknown, random = Math.random) {
     const { exercise } = activityToExercise(snapshot, ordered);
     if (!exercise) return;
     const asset = word.imageAsset;
-    return { ...exercise, word: word.display, spoken: word.audioText || word.display,
+    return { ...exercise, contentId: word.id, word: word.display, spoken: word.audioText || word.display,
       emoji: asset && 'emoji' in asset ? asset.emoji : '' };
   }
 
   function complete(c: ContentChallenge): Puzzle {
     const whole = c.audioText || c.word;
-    return { ...c, spoken: c.firstSegmentAudio ? c.firstSegmentAudio + ', comme dans ' + whole : whole,
+    return { ...c, contentId: c.wordId, spoken: c.firstSegmentAudio ? c.firstSegmentAudio + ', comme dans ' + whole : whole,
       emoji: c.image.emoji };
   }
 
-  return (mode: Mode): Puzzle | undefined => {
+  function pick(mode: Mode): Puzzle | undefined {
     if (mode === 'complete') {
       const picked = completions[Math.floor(random() * completions.length)];
       return picked && complete(picked);
@@ -68,5 +71,18 @@ export function schoolCatalog(payload: unknown, random = Math.random) {
       const puzzle = spell(word);
       if (puzzle) return puzzle;
     }
-  };
+  }
+
+  return Object.assign(pick, {
+    reading() {
+      const spoken = new Map(program.units.map(u => [u.id, u]));
+      return { pages: createReadingSession(service, { questionCount: education.pages }, random).exercises,
+        pronounce(id: string, text: string) {
+          const unit = spoken.get(id);
+          return unit && unit.display.replace(/[.!?…]+$/u, '') === text && unit.audioText ? unit.audioText : text;
+        } };
+    },
+  });
 }
+
+export type Reading = ReturnType<ReturnType<typeof schoolCatalog>['reading']>;
