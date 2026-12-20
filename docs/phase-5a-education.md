@@ -1,11 +1,21 @@
 # Phases 5A.2 et 5A.3 — Le défi d’Émilie
 
 **Phases 5A.2 et 5A.3 terminées et validées manuellement sur iPhone par l’utilisateur.**
- Rejoindre Émilie devant la bibliothèque, à l’est du pont, et toucher **Défi**. Un mot est proposé à chaque ouverture. Les boutons **Complète** et **Épelle** permettent de choisir une nouvelle activité. **Quitter** ou la réussite ramènent au village. Aucune récompense, aucun historique scolaire et aucun changement du schéma des sauvegardes.
+ Rejoindre Émilie devant la bibliothèque, à l’est du pont, et toucher **Défi**. Un mot est proposé à chaque ouverture. Les boutons **Complète** et **Épelle** permettent de choisir une nouvelle activité. **Quitter** ou la réussite ramènent au village. Ces deux phases ont été livrées sans historique scolaire ni récompenses.
+
+## Phase 5A.4
+
+**Terminée et validée par l’utilisateur sur iPhone.**
+
+Dans **Défi → Je lis**, prononcer le son en glissant le bouton doré. Les lettres muettes restent visibles sans geste obligatoire. Les phrases se lisent ligne par ligne. Les flèches permettent de revoir une page sans perdre les gestes déjà terminés. **Aide** indique le prochain geste puis prononce le passage. **Réécouter** utilise les prononciations du programme à 0,60. Tester ces commandes en paysage sur iPhone, puis quitter et vérifier la reprise des pouvoirs.
+
+Le moteur sélectionne jusqu’à six pages distinctes selon les semaines du programme et le tirage de MiloApprend. Une série peut ne contenir aucune phrase. Les paramètres propres au jeu se trouvent dans `src/content/education.ts`. L’espace parent est reporté.
+
+IndexedDB conserve les compteurs sous des clés `education.v1:` par type, compétence et identifiant stable du mot ou de la page. La clé `local` du village reste indépendante. Chaque réponse incorrecte compte pour une tentative avec erreur. Un mot terminé compte pour une tentative réussie, assistée si une erreur a déclenché une aide dans cet exercice. Seul le premier parcours complet d’une page dans la série compte comme pratique guidée, sans évaluation orale. Consulter, réécouter ou quitter n’ajoute aucune tentative. La date de dernière pratique est enregistrée en UTC.
 
 ## Installation et accès
 
-Le moteur privé `j-gagne/MiloLearningEngine` v0.1.0 est verrouillé sur `364718b02c0a32112262ead3b3a9237c3f9772c1`. Le verrou figure dans le script d’installation et le checkout du workflow. Le moteur est installé séparément des dépendances npm publiques. Après `npm ci`, exécuter `node scripts/install-engine.mjs` depuis le jeu. Le script prend en argument facultatif le chemin du dépôt du moteur, par défaut `../MiloLearningEngine`. Il lit le commit avec Git et extrait uniquement le manifeste du paquet et sa distribution dans node_modules. Il faut Git et tar. Une modification locale du moteur n’entre pas dans le build.
+Le moteur privé `j-gagne/MiloLearningEngine` v0.2.0 est verrouillé sur `74561ccd5b85afb7e32f52053491ed7fc1653b63`. Le verrou figure dans le script d’installation et le checkout du workflow. Le moteur est installé séparément des dépendances npm publiques. Après `npm ci`, exécuter `node scripts/install-engine.mjs` depuis le jeu. Le script prend en argument facultatif le chemin du dépôt du moteur, par défaut `../MiloLearningEngine`. Il lit le commit avec Git et extrait uniquement le manifeste du paquet et sa distribution dans node_modules. Il faut Git et tar. Une modification locale du moteur n’entre pas dans le build.
 
 La présence du secret de dépôt `MILO_ENGINE_READ` a été vérifiée sur GitHub sans consulter sa valeur. Pour renouveler cet accès en lecture, suivre les étapes ci-dessous.
 

@@ -126,6 +126,7 @@
       <header>
         <h2 id="guide"><img alt=""><span></span></h2>
         <button data-mode="complete">Complète</button>
+        <button data-mode="read">Je lis</button>
         <button data-mode="spell">Épelle</button>
         <form method="dialog"><button autofocus>Quitter</button></form>
       </header>
@@ -138,6 +139,8 @@
         <div id="answers" role="group" aria-label="Tuiles disponibles"></div>
         <div id="encourage" role="status"></div>
       </section>
+      <section id="reading" hidden></section>
+      <small id="practice-warning" role="alert" hidden>Progression non enregistrée.</small>
     </dialog>
     <dialog id="shop" aria-label="Magasin de Mathi" lang="fr">
       <header>

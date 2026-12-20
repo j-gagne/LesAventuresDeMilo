@@ -1,3 +1,4 @@
+import { practiceKey, recordPractice, type Outcome, type Practice } from '../domain/practice';
 import { emptySave, parseSave, type Save } from '../domain/inventory';
 
 export interface SaveRepository {
@@ -6,7 +7,7 @@ export interface SaveRepository {
 }
 
 // Une transaction relit toujours le dernier état, même avec deux onglets ouverts.
-async function transact(change?: (current: Save) => Save): Promise<Save> {
+async function transact<T>(key: string, write: boolean, resolveValue: (raw: unknown) => T): Promise<T> {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open('aventures-milo', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('saves');
@@ -14,16 +15,15 @@ async function transact(change?: (current: Save) => Save): Promise<Save> {
     request.onsuccess = () => resolve(request.result);
   });
   try {
-    return await new Promise<Save>((resolve, reject) => {
-      const tx = db.transaction('saves', change ? 'readwrite' : 'readonly');
+    return await new Promise<T>((resolve, reject) => {
+      const tx = db.transaction('saves', write ? 'readwrite' : 'readonly');
       const store = tx.objectStore('saves');
-      const read = store.get('local');
-      let result: Save;
+      const read = store.get(key);
+      let result: T;
       read.onsuccess = () => {
         try {
-          const state = read.result === undefined ? emptySave() : parseSave(read.result);
-          result = change ? parseSave(change(state)) : state;
-          if (change) store.put(result, 'local');
+          result = resolveValue(read.result);
+          if (write) store.put(result, key);
         } catch (error) {
           tx.abort();
           reject(error);
@@ -35,4 +35,13 @@ async function transact(change?: (current: Save) => Save): Promise<Save> {
   } finally { db.close(); }
 }
 
-export const localSave: SaveRepository = { load: () => transact(), update: transact };
+const loadGame = (raw: unknown) => raw === undefined ? emptySave() : parseSave(raw);
+export const localSave: SaveRepository = {
+  load: () => transact('local', false, loadGame),
+  update: change => transact('local', true, raw => parseSave(change(loadGame(raw)))),
+};
+
+export function savePractice(activity: Practice, outcome: Outcome) {
+  const date = new Date().toISOString();
+  return transact(practiceKey(activity), true, raw => recordPractice(raw, activity, outcome, date));
+}

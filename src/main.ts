@@ -7,6 +7,7 @@ import './ui/house.css';
 import './ui/crafting.css';
 import './ui/shop.css';
 import './ui/challenge.css';
+import './ui/reading.css';
 
 const parent = document.querySelector<HTMLElement>('#game');
 const status = document.querySelector<HTMLElement>('#boot-status');
