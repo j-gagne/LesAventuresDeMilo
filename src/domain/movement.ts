@@ -28,6 +28,7 @@ export class Movement {
   moving = false;
   route: Route | null = null;
   private previous: Point;
+  speedFactor = 1;
   private manual: Point = { x: 0, y: 0 };
   private waypoint = 1;
   private accumulator = 0;
@@ -82,7 +83,7 @@ export class Movement {
 
   private tick(seconds: number): void {
     this.previous = this.position;
-    let budget = this.config.speed * seconds;
+    let budget = this.config.speed * this.speedFactor * seconds;
     if (this.mode === 'manual') {
       this.facing = facingFor(this.manual, this.facing, this.config.facingBias);
       this.position = moveAndSlide(this.position, { x: this.manual.x * budget, y: this.manual.y * budget }, this.world, this.foot);

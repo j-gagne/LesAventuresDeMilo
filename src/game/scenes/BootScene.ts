@@ -1,3 +1,5 @@
+import poses from '../../../art/incoming/phase4d/manifest.json';
+import { foodIds } from '../../content/food';
 import kit from '../../../art/incoming/outils/animations/manifest.json';
 import { toolIds } from '../../content/harvest';
 import { loadResidents } from '../systems/residents';
@@ -24,6 +26,16 @@ export class BootScene extends Phaser.Scene {
     if (this.residents.length) for (const id of toolIds) {
       this.load.spritesheet('milo.base.' + id, assetUrl('assets/outils/animations/' + kit.animations[id].file,
         import.meta.env.BASE_URL), { frameWidth: kit.cellWidth, frameHeight: kit.cellHeight });
+    }
+    if (this.residents.length) {
+      for (const [name, sheet] of Object.entries(poses.animations)) {
+        this.load.spritesheet('milo.base.' + name, assetUrl('assets/phase4d/' + sheet.file, import.meta.env.BASE_URL),
+          { frameWidth: poses.cellWidth, frameHeight: poses.cellHeight });
+      }
+      const gate = poses.gardenGate;
+      this.load.spritesheet('garden.gate', assetUrl('assets/phase4d/' + gate.file, import.meta.env.BASE_URL),
+        { frameWidth: gate.cellWidth, frameHeight: gate.cellHeight });
+      for (const id of foodIds) this.load.image('meal.' + id, assetUrl('assets/inventory/icons/' + id + '.png', import.meta.env.BASE_URL));
     }
     loadResidents(this, this.residents);
     this.load.json('asset-manifest', assetUrl('assets/manifest.json', import.meta.env.BASE_URL));

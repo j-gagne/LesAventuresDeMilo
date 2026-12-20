@@ -24,11 +24,15 @@ export class Home {
   private opened: Piece | undefined;
   private target: 'enter' | 'exit' | (Point & { piece: Piece }) | undefined;
   private destroyed = false;
+  private readonly rise = document.querySelector<HTMLButtonElement>('#rise')!;
+
+  sync(save: Save) { this.save = save; }
 
   constructor(private readonly scene: Phaser.Scene, private readonly outside: Movement,
     private readonly player: PlayerView, private readonly debug: boolean,
     walkHome: () => void, private readonly pause: (active: boolean) => void,
     private readonly apply: (save: Save) => void) {
+    this.rise.onclick = () => this.player.rise();
     this.ui = new HouseUI({
       go: () => { if (!player.usingTool) walkHome(); },
       exit: () => this.walk('exit'),
@@ -135,17 +139,30 @@ export class Home {
 
   private walk(action: 'exit' | (Point & { piece: Piece })): void {
     const target = action === 'exit' ? room.door : action;
-    if (this.editing || this.ui.busy) return;
+    if (this.editing || this.ui.busy || this.player.resting || this.player.eating) return;
     this.target = action;
     this.view?.openDoor(action === 'exit');
     this.motion.follow(this.nav.findPath(this.motion.position, target, 0));
   }
 
   tap(world: Point): void {
+    if (this.player.resting) { this.player.rise(); return; }
     const p = { x: world.x - originX, y: world.y };
     if (this.editing) { this.ui.tap(p); return; }
     this.cancel();
     if (Math.abs(p.x - room.door.x) <= 38 && p.y >= 0 && p.y <= 94) { this.walk('exit'); return; }
+    for (const piece of this.house.pieces) {
+      if (!piece.at || !['bed', 'chair', 'bench', 'stool'].includes(piece.id)) continue;
+      const box = bounds(piece);
+      if (p.x < box.x || p.x > box.x + box.width || p.y < box.y || p.y > box.y + box.height) continue;
+      const route = this.nav.findPath(this.motion.position, { x: piece.at.x, y: piece.at.y + 20 }, 70);
+      const end = route.path.at(-1);
+      if (end) {
+        this.target = { ...end, piece };
+        this.motion.follow(route);
+      }
+      return;
+    }
     for (const chest of this.chests) {
       const box = bounds(chest.piece);
       if (Math.abs(p.x - chest.x) <= 32 && p.y >= box.y && p.y <= box.y + box.height + 5) {
@@ -158,6 +175,10 @@ export class Home {
 
   update(ms: number): void {
     if (!this.indoor || this.editing || this.ui.open) return;
+    if (this.player.resting || this.player.eating) {
+      this.renderPlayer();
+      return;
+    }
     this.indoor.advance(ms);
     const position = this.indoor.position;
     this.ui.position(position);
@@ -176,6 +197,14 @@ export class Home {
       this.cancel();
       if (target === 'exit' && distance(position, room.door) < 4) { this.leave(); return; }
       if (typeof target === 'object' && distance(position, target) < 4) {
+        const { id, at } = target.piece;
+        if (at && (id === 'chair' || id === 'bench' || id === 'stool' || id === 'bed')) {
+          const box = bounds(target.piece);
+          this.indoor.facing = 'south';
+          this.player.settle(id, { x: originX + box.x, y: box.y }, at.y + 0.5);
+          this.renderPlayer();
+          return;
+        }
         this.opened = target.piece;
         this.pause(true);
         this.ui.showStorage(this.save.inventory, this.house.storage);
@@ -188,10 +217,14 @@ export class Home {
   private renderPlayer(): void {
     const p = this.motion.renderPosition;
     this.player.update({ x: originX + p.x, y: p.y }, this.motion.facing, this.motion.moving);
+    this.rise.hidden = !this.player.resting;
+    document.body.classList.toggle('resting', this.player.resting);
   }
 
   destroy(): void {
     this.destroyed = true;
+    this.rise.onclick = null;
+    document.body.classList.remove('resting');
     this.scene.scale.off('resize', this.fit, this);
     this.view?.destroy();
     this.ui.destroy();

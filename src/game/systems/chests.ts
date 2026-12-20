@@ -61,6 +61,9 @@ export class Chests {
     this.savedMs = state.activeMs;
     this.state = checkpoint(state, this.elapsed);
     this.nextDue = Infinity;
+    for (const due of Object.values(state.powers ?? {})) {
+      if (due > state.activeMs) this.nextDue = Math.min(this.nextDue, due);
+    }
     for (const { due } of Object.values(state.harvest ?? {})) {
       if (due > state.activeMs) this.nextDue = Math.min(this.nextDue, due);
     }
@@ -100,6 +103,17 @@ export class Chests {
       this.target = chest;
       return approach(chest);
     }
+  }
+
+  detect(player: Point, radius: number): string {
+    let nearest: Chest | undefined;
+    if (this.state && radius) for (const chest of this.images.keys()) {
+      const d = distance(player, chest);
+      if (d <= radius && available(this.state, chest)) { nearest = chest; radius = d; }
+    }
+    if (!nearest) return '';
+    const angle = Math.atan2(nearest.y - player.y, nearest.x - player.x);
+    return 'Coffre ' + '→↘↓↙←↖↑↗'[(Math.round(angle * 4 / Math.PI) + 8) % 8];
   }
 
   tick(ms: number): void {

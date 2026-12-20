@@ -8,6 +8,8 @@
   -webkit-user-select: none;
 }
 #home img { image-rendering: pixelated; object-fit: contain; pointer-events: none; }
+#rise { right: var(--edge); bottom: calc(env(safe-area-inset-bottom) + 30px); }
+body.resting :is(#decorate, #leave, #my-chest) { display: none; }
 #decorate { left: calc(env(safe-area-inset-left) + 14px); top: calc(var(--top) + 62px); }
 #go-home { left: calc(env(safe-area-inset-left) + 155px); top: var(--top); }
 #leave, #my-chest { right: var(--edge); bottom: calc(env(safe-area-inset-bottom) + 18px); }

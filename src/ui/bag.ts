@@ -1,3 +1,4 @@
+import { foods, type Food } from '../content/food';
 import { categories, type Filter, type ItemId } from '../content/catalog';
 import { stacks, type Save } from '../domain/inventory';
 import { assetUrl } from '../platform/assetUrl';
@@ -16,8 +17,11 @@ export class Bag {
   private filter: Filter = 'all';
   private selected: ItemId | undefined;
   private state: Save | undefined;
+  private pending = false;
 
-  constructor(private readonly pause: (open: boolean) => void) {
+  constructor(private readonly pause: (open: boolean) => void,
+    private readonly canEat: () => boolean,
+    private readonly eat: (id: Food, expected: Save) => Promise<boolean>) {
     const options = { signal: this.abort.signal };
     this.filters.replaceChildren();
     for (const key of Object.keys(categories) as Filter[]) {
@@ -44,9 +48,10 @@ export class Bag {
     this.button.hidden = false;
     this.button.addEventListener('click', open, options);
     this.button.addEventListener('pointerup', e => { if (e.pointerType === 'touch') open(); }, options);
+    this.dialog.addEventListener('cancel', e => { if (this.pending) e.preventDefault(); }, options);
     this.dialog.addEventListener('close', () => this.pause(false), options);
     window.addEventListener('keydown', e => {
-      if (e.code !== 'KeyI' || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (this.pending || e.code !== 'KeyI' || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
       if (this.dialog.open) this.dialog.close();
       else open();
     }, options);
@@ -109,6 +114,28 @@ export class Bag {
     const category = document.createElement('small');
     category.textContent = categories[item.category];
     this.detail.replaceChildren(image, title, amount, text, category);
+    if (item.category === 'food') {
+      const f = foods[item.id];
+      const action = document.createElement('button');
+      action.id = 'eat';
+      action.disabled = !f.value || !this.canEat();
+      action.textContent = !f.value ? f.label : !this.canEat() ? 'Relève-toi ou termine ton geste' :
+        item.id === 'apple-juice' ? 'Boire' : 'Manger';
+      const value = f.capacity === 'radar' ? f.value + ' px' : f.value === 2 ? '× 2' : '+' + f.value + ' %';
+      const info = document.createElement('div');
+      if (f.value) info.textContent = f.label + ' ' + value + ' · ' + f.minutes + ' min';
+      amount.after(info, action);
+      action.onclick = async () => {
+        if (this.pending || !this.state || !this.dialog.open || !this.canEat()) return;
+        this.pending = action.disabled = true;
+        this.dialog.inert = true;
+        try {
+          if (await this.eat(item.id, this.state)) this.dialog.close();
+          else this.render();
+        } catch { action.textContent = 'Réessaie'; action.disabled = false; }
+        finally { this.dialog.inert = false; this.pending = false; }
+      };
+    }
     this.detail.scrollTop = 0;
   }
 

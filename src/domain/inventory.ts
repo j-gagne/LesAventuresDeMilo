@@ -1,3 +1,5 @@
+import type { Powers } from '../content/food';
+import { validPowers } from './food';
 import { validHouse, type House } from './house';
 import { catalog, items, type Filter, type ItemId } from '../content/catalog';
 import type { Point } from './geometry';
@@ -10,6 +12,7 @@ export interface Reward {
 export interface Pickup extends Point, Reward { id: string }
 export interface Progress { revision: number; hits: number; due: number }
 export interface Save {
+  powers?: Powers;
   houses?: Record<string, House>;
   harvest?: Record<string, Progress>;
   schemaVersion: 2;
@@ -32,6 +35,7 @@ export function parseSave(raw: unknown): Save {
   }
   const state = raw as Partial<Save> | null;
   if (!state || state.schemaVersion !== 2 ||
+      (state.powers !== undefined && !validPowers(state.powers)) ||
       typeof state.activeMs !== 'number' || !Number.isSafeInteger(state.activeMs) || state.activeMs < 0 ||
       (state.houses !== undefined && (!state.houses || Object.getPrototypeOf(state.houses) !== Object.prototype ||
         !Object.entries(state.houses).every(([id, house]) => id && validHouse(house)))) ||
