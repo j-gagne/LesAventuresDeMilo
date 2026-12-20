@@ -3,6 +3,7 @@ import { protectGameGestures } from './platform/gameGestures';
 import './ui/shell.css';
 import './ui/inventory.css';
 import './ui/treasure.css';
+import './ui/house.css';
 
 const parent = document.querySelector<HTMLElement>('#game');
 const status = document.querySelector<HTMLElement>('#boot-status');

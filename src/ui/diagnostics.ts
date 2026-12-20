@@ -1,7 +1,7 @@
 import type { PerformanceMeter } from '../platform/performance';
 
 export class Diagnostics {
-  readonly enabled = import.meta.env.DEV || new URLSearchParams(window.location.search).get('debug') === '1';
+  readonly enabled = new URLSearchParams(window.location.search).get('debug') === '1';
   visible: boolean;
   private readonly root = document.querySelector<HTMLElement>('#diagnostics')!;
   private readonly output = document.querySelector<HTMLElement>('#performance-values')!;
@@ -11,7 +11,7 @@ export class Diagnostics {
   private elapsed = 0;
 
   constructor(private readonly meter: PerformanceMeter) {
-    this.visible = this.enabled && new URLSearchParams(window.location.search).get('debug') === '1';
+    this.visible = this.enabled;
     this.toggle.hidden = !this.enabled;
     this.probe.hidden = !this.enabled;
     this.applyVisibility();

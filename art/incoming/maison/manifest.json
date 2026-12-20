@@ -1,0 +1,881 @@
+{
+  "tileSize": 32,
+  "characterHeight": 64,
+  "assets": [
+    {
+      "id": "floor-1",
+      "category": "architecture",
+      "file": "architecture/floor-1.png",
+      "width": 32,
+      "height": 32,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      },
+      "placement": "tile",
+      "collision": null
+    },
+    {
+      "id": "floor-2",
+      "category": "architecture",
+      "file": "architecture/floor-2.png",
+      "width": 32,
+      "height": 32,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      },
+      "placement": "tile",
+      "collision": null
+    },
+    {
+      "id": "floor-3",
+      "category": "architecture",
+      "file": "architecture/floor-3.png",
+      "width": 32,
+      "height": 32,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      },
+      "placement": "tile",
+      "collision": null
+    },
+    {
+      "id": "floor-4",
+      "category": "architecture",
+      "file": "architecture/floor-4.png",
+      "width": 32,
+      "height": 32,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      },
+      "placement": "tile",
+      "collision": null
+    },
+    {
+      "id": "floor-5",
+      "category": "architecture",
+      "file": "architecture/floor-5.png",
+      "width": 32,
+      "height": 32,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      },
+      "placement": "tile",
+      "collision": null
+    },
+    {
+      "id": "floor-6",
+      "category": "architecture",
+      "file": "architecture/floor-6.png",
+      "width": 32,
+      "height": 32,
+      "anchor": {
+        "x": 16,
+        "y": 32
+      },
+      "placement": "tile",
+      "collision": null
+    },
+    {
+      "id": "side-wall",
+      "category": "architecture",
+      "file": "architecture/side-wall.png",
+      "width": 24,
+      "height": 96,
+      "anchor": {
+        "x": 12,
+        "y": 48
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "beam-wide",
+      "category": "architecture",
+      "file": "architecture/beam-wide.png",
+      "width": 20,
+      "height": 80,
+      "anchor": {
+        "x": 10,
+        "y": 40
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "beam-narrow",
+      "category": "architecture",
+      "file": "architecture/beam-narrow.png",
+      "width": 16,
+      "height": 80,
+      "anchor": {
+        "x": 8,
+        "y": 40
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "wall-panel-b",
+      "category": "architecture",
+      "file": "architecture/wall-panel-b.png",
+      "width": 96,
+      "height": 80,
+      "anchor": {
+        "x": 48,
+        "y": 40
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "wall-panel-a",
+      "category": "architecture",
+      "file": "architecture/wall-panel-a.png",
+      "width": 96,
+      "height": 80,
+      "anchor": {
+        "x": 48,
+        "y": 40
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "wall-trim",
+      "category": "architecture",
+      "file": "architecture/wall-trim.png",
+      "width": 112,
+      "height": 12,
+      "anchor": {
+        "x": 56,
+        "y": 6
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "door-open",
+      "category": "architecture",
+      "file": "architecture/door-open.png",
+      "width": 64,
+      "height": 80,
+      "anchor": {
+        "x": 32,
+        "y": 40
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "door-closed",
+      "category": "architecture",
+      "file": "architecture/door-closed.png",
+      "width": 64,
+      "height": 80,
+      "anchor": {
+        "x": 32,
+        "y": 40
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "window-curtains",
+      "category": "architecture",
+      "file": "architecture/window-curtains.png",
+      "width": 96,
+      "height": 70,
+      "anchor": {
+        "x": 48,
+        "y": 35
+      },
+      "placement": "wall",
+      "collision": null,
+      "colorMask": "architecture/window-curtains.mask.png"
+    },
+    {
+      "id": "window",
+      "category": "architecture",
+      "file": "architecture/window.png",
+      "width": 72,
+      "height": 56,
+      "anchor": {
+        "x": 36,
+        "y": 28
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "door-frame",
+      "category": "architecture",
+      "file": "architecture/door-frame.png",
+      "width": 80,
+      "height": 52,
+      "anchor": {
+        "x": 40,
+        "y": 26
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "corner-b",
+      "category": "architecture",
+      "file": "architecture/corner-b.png",
+      "width": 24,
+      "height": 48,
+      "anchor": {
+        "x": 12,
+        "y": 24
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "corner-a",
+      "category": "architecture",
+      "file": "architecture/corner-a.png",
+      "width": 20,
+      "height": 48,
+      "anchor": {
+        "x": 10,
+        "y": 24
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "front-wall",
+      "category": "architecture",
+      "file": "architecture/front-wall.png",
+      "width": 144,
+      "height": 24,
+      "anchor": {
+        "x": 72,
+        "y": 12
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "threshold",
+      "category": "architecture",
+      "file": "architecture/threshold.png",
+      "width": 80,
+      "height": 18,
+      "anchor": {
+        "x": 40,
+        "y": 9
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "bed",
+      "category": "furniture",
+      "file": "furniture/bed.png",
+      "width": 64,
+      "height": 96,
+      "anchor": {
+        "x": 32,
+        "y": 96
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 56,
+        "height": 29
+      },
+      "colorMask": "furniture/bed.mask.png"
+    },
+    {
+      "id": "chest-open",
+      "category": "furniture",
+      "file": "furniture/chest-open.png",
+      "width": 56,
+      "height": 66,
+      "anchor": {
+        "x": 28,
+        "y": 66
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 48,
+        "height": 20
+      }
+    },
+    {
+      "id": "chest-closed",
+      "category": "furniture",
+      "file": "furniture/chest-closed.png",
+      "width": 56,
+      "height": 48,
+      "anchor": {
+        "x": 28,
+        "y": 48
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 48,
+        "height": 14
+      }
+    },
+    {
+      "id": "nightstand",
+      "category": "furniture",
+      "file": "furniture/nightstand.png",
+      "width": 40,
+      "height": 40,
+      "anchor": {
+        "x": 20,
+        "y": 40
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 32,
+        "height": 12
+      }
+    },
+    {
+      "id": "chair",
+      "category": "furniture",
+      "file": "furniture/chair.png",
+      "width": 36,
+      "height": 60,
+      "anchor": {
+        "x": 18,
+        "y": 60
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 28,
+        "height": 18
+      },
+      "colorMask": "furniture/chair.mask.png"
+    },
+    {
+      "id": "table",
+      "category": "furniture",
+      "file": "furniture/table.png",
+      "width": 64,
+      "height": 58,
+      "anchor": {
+        "x": 32,
+        "y": 58
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 56,
+        "height": 17
+      }
+    },
+    {
+      "id": "stool",
+      "category": "furniture",
+      "file": "furniture/stool.png",
+      "width": 32,
+      "height": 36,
+      "anchor": {
+        "x": 16,
+        "y": 36
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 24,
+        "height": 11
+      }
+    },
+    {
+      "id": "bench",
+      "category": "furniture",
+      "file": "furniture/bench.png",
+      "width": 80,
+      "height": 40,
+      "anchor": {
+        "x": 40,
+        "y": 40
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 72,
+        "height": 12
+      }
+    },
+    {
+      "id": "bookcase",
+      "category": "furniture",
+      "file": "furniture/bookcase.png",
+      "width": 56,
+      "height": 88,
+      "anchor": {
+        "x": 28,
+        "y": 88
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 48,
+        "height": 26
+      }
+    },
+    {
+      "id": "wardrobe",
+      "category": "furniture",
+      "file": "furniture/wardrobe.png",
+      "width": 64,
+      "height": 88,
+      "anchor": {
+        "x": 32,
+        "y": 88
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 56,
+        "height": 26
+      }
+    },
+    {
+      "id": "dresser",
+      "category": "furniture",
+      "file": "furniture/dresser.png",
+      "width": 64,
+      "height": 66,
+      "anchor": {
+        "x": 32,
+        "y": 66
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 56,
+        "height": 20
+      }
+    },
+    {
+      "id": "low-shelf",
+      "category": "furniture",
+      "file": "furniture/low-shelf.png",
+      "width": 72,
+      "height": 56,
+      "anchor": {
+        "x": 36,
+        "y": 56
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 64,
+        "height": 17
+      }
+    },
+    {
+      "id": "rug-leaf",
+      "category": "decor",
+      "file": "decor/rug-leaf.png",
+      "width": 80,
+      "height": 64,
+      "anchor": {
+        "x": 40,
+        "y": 64
+      },
+      "placement": "tile",
+      "collision": null,
+      "colorMask": "decor/rug-leaf.mask.png"
+    },
+    {
+      "id": "rug-red",
+      "category": "decor",
+      "file": "decor/rug-red.png",
+      "width": 80,
+      "height": 64,
+      "anchor": {
+        "x": 40,
+        "y": 64
+      },
+      "placement": "tile",
+      "collision": null
+    },
+    {
+      "id": "rug-yellow",
+      "category": "decor",
+      "file": "decor/rug-yellow.png",
+      "width": 80,
+      "height": 64,
+      "anchor": {
+        "x": 40,
+        "y": 64
+      },
+      "placement": "tile",
+      "collision": null
+    },
+    {
+      "id": "rug-blue",
+      "category": "decor",
+      "file": "decor/rug-blue.png",
+      "width": 80,
+      "height": 64,
+      "anchor": {
+        "x": 40,
+        "y": 64
+      },
+      "placement": "tile",
+      "collision": null
+    },
+    {
+      "id": "plant",
+      "category": "decor",
+      "file": "decor/plant.png",
+      "width": 48,
+      "height": 52,
+      "anchor": {
+        "x": 24,
+        "y": 52
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 40,
+        "height": 16
+      }
+    },
+    {
+      "id": "ivy",
+      "category": "decor",
+      "file": "decor/ivy.png",
+      "width": 56,
+      "height": 50,
+      "anchor": {
+        "x": 28,
+        "y": 25
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "daisies",
+      "category": "decor",
+      "file": "decor/daisies.png",
+      "width": 40,
+      "height": 48,
+      "anchor": {
+        "x": 20,
+        "y": 48
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 32,
+        "height": 14
+      }
+    },
+    {
+      "id": "succulent",
+      "category": "decor",
+      "file": "decor/succulent.png",
+      "width": 36,
+      "height": 40,
+      "anchor": {
+        "x": 18,
+        "y": 40
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 28,
+        "height": 12
+      }
+    },
+    {
+      "id": "floor-lamp",
+      "category": "decor",
+      "file": "decor/floor-lamp.png",
+      "width": 28,
+      "height": 64,
+      "anchor": {
+        "x": 14,
+        "y": 64
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 20,
+        "height": 19
+      }
+    },
+    {
+      "id": "lantern",
+      "category": "decor",
+      "file": "decor/lantern.png",
+      "width": 24,
+      "height": 44,
+      "anchor": {
+        "x": 12,
+        "y": 44
+      },
+      "placement": "surface",
+      "collision": null
+    },
+    {
+      "id": "table-lamp",
+      "category": "decor",
+      "file": "decor/table-lamp.png",
+      "width": 36,
+      "height": 44,
+      "anchor": {
+        "x": 18,
+        "y": 44
+      },
+      "placement": "surface",
+      "collision": null
+    },
+    {
+      "id": "sconce",
+      "category": "decor",
+      "file": "decor/sconce.png",
+      "width": 40,
+      "height": 32,
+      "anchor": {
+        "x": 20,
+        "y": 16
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "bouquet",
+      "category": "decor",
+      "file": "decor/bouquet.png",
+      "width": 44,
+      "height": 52,
+      "anchor": {
+        "x": 22,
+        "y": 52
+      },
+      "placement": "surface",
+      "collision": null
+    },
+    {
+      "id": "painting",
+      "category": "decor",
+      "file": "decor/painting.png",
+      "width": 64,
+      "height": 56,
+      "anchor": {
+        "x": 32,
+        "y": 28
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "clock",
+      "category": "decor",
+      "file": "decor/clock.png",
+      "width": 48,
+      "height": 56,
+      "anchor": {
+        "x": 24,
+        "y": 28
+      },
+      "placement": "wall",
+      "collision": null
+    },
+    {
+      "id": "books",
+      "category": "decor",
+      "file": "decor/books.png",
+      "width": 40,
+      "height": 42,
+      "anchor": {
+        "x": 20,
+        "y": 42
+      },
+      "placement": "surface",
+      "collision": null
+    },
+    {
+      "id": "aquarium",
+      "category": "rare",
+      "file": "rare/aquarium.png",
+      "width": 80,
+      "height": 76,
+      "anchor": {
+        "x": 40,
+        "y": 76
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 72,
+        "height": 23
+      }
+    },
+    {
+      "id": "fossil",
+      "category": "rare",
+      "file": "rare/fossil.png",
+      "width": 64,
+      "height": 64,
+      "anchor": {
+        "x": 32,
+        "y": 64
+      },
+      "placement": "surface",
+      "collision": null
+    },
+    {
+      "id": "minerals",
+      "category": "rare",
+      "file": "rare/minerals.png",
+      "width": 80,
+      "height": 64,
+      "anchor": {
+        "x": 40,
+        "y": 64
+      },
+      "placement": "surface",
+      "collision": null
+    },
+    {
+      "id": "dinosaur",
+      "category": "rare",
+      "file": "rare/dinosaur.png",
+      "width": 64,
+      "height": 56,
+      "anchor": {
+        "x": 32,
+        "y": 56
+      },
+      "placement": "surface",
+      "collision": null
+    },
+    {
+      "id": "maple-trophy",
+      "category": "rare",
+      "file": "rare/maple-trophy.png",
+      "width": 44,
+      "height": 64,
+      "anchor": {
+        "x": 22,
+        "y": 64
+      },
+      "placement": "surface",
+      "collision": null
+    },
+    {
+      "id": "star-trophy",
+      "category": "rare",
+      "file": "rare/star-trophy.png",
+      "width": 56,
+      "height": 64,
+      "anchor": {
+        "x": 28,
+        "y": 64
+      },
+      "placement": "surface",
+      "collision": null
+    },
+    {
+      "id": "silver-trophy",
+      "category": "rare",
+      "file": "rare/silver-trophy.png",
+      "width": 56,
+      "height": 60,
+      "anchor": {
+        "x": 28,
+        "y": 60
+      },
+      "placement": "surface",
+      "collision": null
+    },
+    {
+      "id": "gold-trophy",
+      "category": "rare",
+      "file": "rare/gold-trophy.png",
+      "width": 56,
+      "height": 60,
+      "anchor": {
+        "x": 28,
+        "y": 60
+      },
+      "placement": "surface",
+      "collision": null
+    },
+    {
+      "id": "globe",
+      "category": "rare",
+      "file": "rare/globe.png",
+      "width": 56,
+      "height": 76,
+      "anchor": {
+        "x": 28,
+        "y": 76
+      },
+      "placement": "surface",
+      "collision": null
+    },
+    {
+      "id": "boat",
+      "category": "rare",
+      "file": "rare/boat.png",
+      "width": 64,
+      "height": 76,
+      "anchor": {
+        "x": 32,
+        "y": 76
+      },
+      "placement": "surface",
+      "collision": null
+    },
+    {
+      "id": "snow-globe",
+      "category": "rare",
+      "file": "rare/snow-globe.png",
+      "width": 64,
+      "height": 76,
+      "anchor": {
+        "x": 32,
+        "y": 76
+      },
+      "placement": "surface",
+      "collision": null
+    },
+    {
+      "id": "telescope",
+      "category": "rare",
+      "file": "rare/telescope.png",
+      "width": 60,
+      "height": 68,
+      "anchor": {
+        "x": 30,
+        "y": 68
+      },
+      "placement": "surface",
+      "collision": null
+    },
+    {
+      "id": "mini-fountain",
+      "category": "decor",
+      "file": "decor/mini-fountain.png",
+      "width": 64,
+      "height": 80,
+      "anchor": {
+        "x": 32,
+        "y": 80
+      },
+      "placement": "floor-object",
+      "collision": {
+        "width": 56,
+        "height": 24
+      }
+    }
+  ],
+  "palette": [
+    "#82933F",
+    "#548DB6",
+    "#BE4D48",
+    "#D9AC3F",
+    "#9873AA",
+    "#D68BA4",
+    "#EBD8AD",
+    "#4C9F98"
+  ],
+  "status": "integration candidate; anchors, collisions and tile seams require in-engine validation"
+}

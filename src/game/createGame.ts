@@ -1,3 +1,4 @@
+import { houseImages } from './rendering/houseView';
 import resources from '../../art/incoming/outils/resources/manifest.json';
 import { erablesPickups } from '../content/erables-pickups';
 import { pickupIcon } from './systems/pickups';
@@ -24,6 +25,7 @@ export function createGame(
   const images = technical ? [] : calibration ? erablesImages : [...erablesImages, ...extensionImages, chestImage];
   const pickups = world === villageWorld ? erablesPickups : [];
   const textures: [string, string][] = images.map(([key, path]) => [key, 'assets/erables/' + path]);
+  if (world === villageWorld) for (const [id, path] of houseImages) textures.push([id, path]);
   if (world === villageWorld) for (const asset of resources.assets) {
     textures.push([asset.id, 'assets/outils/resources/' + asset.path]);
   }

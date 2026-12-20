@@ -43,6 +43,33 @@
         <path fill="#643916" d="M13 13h6v7h-6z"/><path fill="#ffe684" d="M15 15h2v3h-2z"/>
       </svg>Mon sac
     </button>
+    <div id="home" hidden>
+      <button id="go-home" class="wood-button"><img width="40" height="40" alt="">Maison</button>
+      <div id="indoors" hidden>
+        <button id="decorate" class="wood-button"><img width="36" height="40" alt="">Décorer</button>
+        <button id="leave" class="wood-button">Sortir</button>
+        <button id="my-chest" class="wood-button" hidden><img width="44" height="40" alt="">Ouvrir</button>
+        <section id="workshop" aria-label="Décorer la maison" hidden>
+          <header><strong>Décorer</strong><button id="finish">Terminé</button></header>
+          <p id="hint" role="status"></p>
+          <div id="furnishings"></div>
+          <div id="editing" hidden>
+            <div id="selected"></div>
+            <div id="palette"></div>
+            <div class="decisions">
+              <button id="place">✓ Valider</button><button id="cancel-piece">Annuler</button>
+              <button id="store-piece">Ranger</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <dialog id="storage" aria-labelledby="storage-title">
+        <header><strong id="storage-title">Mon coffre</strong><form method="dialog"><button>Fermer</button></form></header>
+        <div class="stores"><section><h3>Mon sac →</h3><div id="deposit"></div></section>
+          <section><h3>← Mon coffre</h3><div id="withdraw"></div></section></div>
+        <p role="status">Touche un objet pour le déplacer.</p>
+      </dialog>
+    </div>
     <button id="tool" class="wood-button" hidden aria-keyshortcuts="T"><img alt="" width="38" height="38"><span></span></button>
     <button id="gather" class="wood-button" hidden aria-keyshortcuts="R"><img alt="" width="38" height="38">Ramasser</button>
     <button id="open-chest" class="wood-button" hidden aria-keyshortcuts="C" aria-haspopup="dialog"><img alt="" width="42">Ouvrir</button>
