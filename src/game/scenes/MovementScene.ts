@@ -1,3 +1,5 @@
+import { Home } from '../systems/house';
+import { cottage } from '../../content/house';
 import { Pickups } from '../systems/pickups';
 import type { Pickup } from '../../domain/inventory';
 import { localSave } from '../../services/saveRepository';
@@ -16,6 +18,8 @@ import { PerformanceMeter } from '../../platform/performance';
 export class MovementScene extends Phaser.Scene {
   private readonly movement: Movement;
   private readonly meter = new PerformanceMeter();
+  private home?: Home;
+  private get motion() { return this.home?.motion ?? this.movement; }
   private pickups?: Pickups;
   private residents?: Residents;
   private navigation!: Navigation;
@@ -53,10 +57,11 @@ export class MovementScene extends Phaser.Scene {
     this.diagnostics = new Diagnostics(this.meter);
     this.controls = new Controls(this.parent, document.querySelector<HTMLElement>('#joystick')!, {
       manual: (vector, takeControl) => {
-        this.movement.setManual(vector, takeControl);
-        if (takeControl) { this.residents?.cancel(); this.pickups?.cancel(); this.marker.clear(); }
+        if (this.home?.editing) return;
+        this.motion.setManual(vector, takeControl);
+        if (takeControl) { this.home?.cancel(); this.residents?.cancel(); this.pickups?.cancel(); this.marker.clear(); }
       },
-      cancel: () => { this.residents?.cancel(); this.pickups?.cancel(); this.movement.stop(); this.marker.clear(); this.lastFrame = 0; },
+      cancel: () => { this.residents?.cancel(); this.pickups?.cancel(); this.home?.cancel(); this.motion.stop(); this.marker.clear(); this.lastFrame = 0; },
       destination: (point) => this.navigate(point),
       toWorld: (client) => {
         const bounds = this.parent.getBoundingClientRect();
@@ -74,9 +79,15 @@ export class MovementScene extends Phaser.Scene {
         else this.scene.resume();
       });
     }
+    if (this.pickups) {
+      this.home = new Home(this, this.movement, this.player, this.diagnostics.enabled,
+        () => { if (!this.controls.suspended) this.navigate(cottage); },
+        open => this.controls.setDialogue(open), save => this.pickups?.apply(save));
+    }
     const cleanup = (): void => {
       this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
       this.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
+      this.home?.destroy();
       this.pickups?.destroy();
       this.residents?.destroy();
       this.controls.destroy();
@@ -91,7 +102,10 @@ export class MovementScene extends Phaser.Scene {
   private navigate(point: Point): void {
     if (this.player.usingTool) return;
     this.pickups?.cancel();
-    const selection = this.residents?.select(point, this.movement.position) ?? this.pickups?.select(point);
+    if (this.home?.inside) { this.home.tap(point); return; }
+    this.home?.cancel();
+    this.residents?.cancel();
+    const selection = this.home?.approach(point) ?? this.residents?.select(point, this.movement.position) ?? this.pickups?.select(point);
     if (selection === 'talk') return;
     if (selection) point = selection;
     const start = performance.now();
@@ -122,15 +136,22 @@ export class MovementScene extends Phaser.Scene {
     this.lastFrame = now;
     if (!this.controls.suspended) {
       if (this.diagnostics.enabled) this.meter.frame(milliseconds);
-      if (milliseconds > settings.movement.interruptionMs) this.controls.reset();
-      else {
+      if (milliseconds > settings.movement.interruptionMs) {
+        // Une image lente à l'entrée ne doit pas annuler le trajet vers le coffre.
+        // Controls réinitialise déjà le mouvement sur blur, pagehide et changement d'orientation.
+        if (!this.home?.inside || this.motion.mode !== 'auto') this.controls.reset();
+      } else if (this.home?.inside) {
+        if (!this.home.editing) this.pickups?.tickIndoor(milliseconds);
+        this.home.update(milliseconds);
+      } else {
         if (this.player.usingTool) this.player.advanceTool(milliseconds);
         else this.movement.advance(milliseconds);
         this.residents?.update(milliseconds, this.movement.position, this.movement.mode === 'auto');
         this.pickups?.update(this.movement.position, this.movement.mode === 'auto', milliseconds);
+        this.home?.arrive();
       }
     } else this.lastFrame = 0;
-    this.player.update(this.movement.renderPosition, this.movement.facing, this.movement.moving);
+    if (!this.home?.inside) this.player.update(this.movement.renderPosition, this.movement.facing, this.movement.moving);
     if (this.markerTime && now - this.markerTime > 1600 && this.movement.mode !== 'auto') {
       this.marker.clear();
       document.querySelector('#destination-feedback')!.textContent = '';
@@ -141,10 +162,11 @@ export class MovementScene extends Phaser.Scene {
     if (now - this.telemetryTime >= 80) {
       this.telemetryTime = now;
       // Observations en lecture seule, sans API de commande ni état global mutable.
-      this.parent.dataset.playerX = this.movement.position.x.toFixed(3);
-      this.parent.dataset.playerY = this.movement.position.y.toFixed(3);
-      this.parent.dataset.facing = this.movement.facing;
-      this.parent.dataset.mode = this.movement.mode;
+      this.parent.dataset.map = this.motion.world.id;
+      this.parent.dataset.playerX = this.motion.position.x.toFixed(3);
+      this.parent.dataset.playerY = this.motion.position.y.toFixed(3);
+      this.parent.dataset.facing = this.motion.facing;
+      this.parent.dataset.mode = this.motion.mode;
       this.parent.dataset.suspended = String(this.controls.suspended);
       this.parent.dataset.cameraX = this.cameras.main.scrollX.toFixed(3);
       this.parent.dataset.cameraY = this.cameras.main.scrollY.toFixed(3);
@@ -155,19 +177,19 @@ export class MovementScene extends Phaser.Scene {
         if (point) this.parent.dataset.residentPosition = JSON.stringify(point);
         else delete this.parent.dataset.residentPosition;
       }
-      this.parent.dataset.pathPoints = String(this.movement.route?.path.length ?? 0);
+      this.parent.dataset.pathPoints = String(this.motion.route?.path.length ?? 0);
     }
   }
 
   private drawDiagnostics(): void {
     this.debugGraphics.clear();
-    if (!this.diagnostics.visible) return;
+    if (this.home?.inside || !this.diagnostics.visible) return;
     this.debugGraphics.lineStyle(2, 0xff799c, 0.9);
     for (const obstacle of this.world.obstacles) this.debugGraphics.strokeRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
     this.residents?.debug(this.debugGraphics);
-    const { x, y } = this.movement.position;
+    const { x, y } = this.motion.position;
     this.debugGraphics.lineStyle(2, 0xffed65).strokeRect(x - settings.footprint.halfWidth, y - settings.footprint.halfHeight, settings.footprint.halfWidth * 2, settings.footprint.halfHeight * 2);
-    const route = this.movement.route;
+    const route = this.motion.route;
     if (route) {
       for (const [points, color, width] of [[route.rawPath, 0x9b95bd, 1], [route.path, 0x5ff5ff, 3]] as const) {
         this.debugGraphics.lineStyle(width, color, 0.9);

@@ -36,6 +36,8 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 
 **Phase 3C — Outils et récolte officiellement validés sur iPhone.** L’utilisateur a approuvé toutes les fonctionnalités et animations, y compris les dons, la coupe des érables, l’exploitation des rochers et l’arrosage du potager. Voir le [bilan de phase 3C](docs/phase-3c-outils.md).
 
+**Phase 4A — La maison de Milo est terminée et validée.** L’utilisateur a confirmé la validation manuelle sur iPhone. Cette étape couvre la pièce initiale, le coffre personnel, la décoration sur grille, les couleurs des textiles et la sauvegarde locale. Voir le [bilan de la phase 4A](docs/phase-4a-maison.md).
+
 | Phase | Livrable | Critères d'acceptation |
 |---|---|---|
 | 0 Fondations | Repo indépendant, Phaser/TS/Vite, scripts, CI, docs | Install/build/typecheck/tests réussis; scène vide démarre; aucun backend |

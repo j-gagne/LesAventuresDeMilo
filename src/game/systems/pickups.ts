@@ -65,7 +65,7 @@ export class Pickups {
     }
   }
 
-  private apply(save: Save): void {
+  apply(save: Save): void {
     this.bag.sync(save);
     this.chests.sync(save);
     this.tools.sync(save);
@@ -116,6 +116,8 @@ export class Pickups {
     }
     return this.target ?? this.tools.select(point);
   }
+
+  tickIndoor(ms: number): void { this.chests.tick(ms); }
 
   update(player: Point, moving: boolean, ms: number): void {
     this.chests.update(player, moving, ms);

@@ -1,3 +1,4 @@
+import { validHouse, type House } from './house';
 import { catalog, items, type Filter, type ItemId } from '../content/catalog';
 import type { Point } from './geometry';
 
@@ -9,6 +10,7 @@ export interface Reward {
 export interface Pickup extends Point, Reward { id: string }
 export interface Progress { revision: number; hits: number; due: number }
 export interface Save {
+  houses?: Record<string, House>;
   harvest?: Record<string, Progress>;
   schemaVersion: 2;
   activeMs: number;
@@ -31,6 +33,8 @@ export function parseSave(raw: unknown): Save {
   const state = raw as Partial<Save> | null;
   if (!state || state.schemaVersion !== 2 ||
       typeof state.activeMs !== 'number' || !Number.isSafeInteger(state.activeMs) || state.activeMs < 0 ||
+      (state.houses !== undefined && (!state.houses || Object.getPrototypeOf(state.houses) !== Object.prototype ||
+        !Object.entries(state.houses).every(([id, house]) => id && validHouse(house)))) ||
       (state.harvest !== undefined && (!state.harvest || Object.getPrototypeOf(state.harvest) !== Object.prototype ||
         !Object.entries(state.harvest).every(([id, p]) => id && p && Number.isSafeInteger(p.revision) && p.revision > 0 &&
           Number.isSafeInteger(p.hits) && p.hits >= 0 && p.hits < 3 && Number.isSafeInteger(p.due) && p.due >= 0 &&

@@ -102,12 +102,17 @@ export class Chests {
     }
   }
 
-  update(player: Point, moving: boolean, ms: number): void {
+  tick(ms: number): void {
     if (!this.state || this.busy) return;
     if (this.nextDue !== Infinity) {
       this.elapsed += ms;
       if (this.elapsed >= this.nextDue || this.elapsed - this.savedMs >= 5000) void this.flush();
     }
+  }
+
+  update(player: Point, moving: boolean, ms: number): void {
+    if (!this.state || this.busy) return;
+    this.tick(ms);
     let closest: Chest | undefined;
     let range = 95;
     for (const chest of this.images.keys()) {

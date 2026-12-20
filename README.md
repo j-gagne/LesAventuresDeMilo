@@ -13,6 +13,16 @@ La validation définitive inclut le correctif caméra `c0bfffa`. La
 [PR #2](https://github.com/j-gagne/LesAventuresDeMilo/pull/2) est fusionnée dans `main`.
 **Phase 1B.1 validée.** L’utilisateur a approuvé en jeu la marche définitive de Milo dans les quatre directions. Voir le [bilan et les essais](docs/phase-1b1.md).
 
+## Phase 4A — La maison de Milo
+
+**Phase terminée et validée manuellement sur iPhone par l’utilisateur.**
+
+Dans le village, toucher « Maison » ou la porte du chalet vert près de Sophie.
+À l’intérieur, toucher le coffre pour transférer des objets ou « Décorer » pour
+placer, déplacer, ranger et recolorer le mobilier. Le jeu enregistre les choix
+sur l’appareil. Le [bilan de la phase 4A](docs/phase-4a-maison.md) décrit aussi
+le catalogue temporaire accessible avec `?debug=1`.
+
 ## Phase 3C — Outils et récolte
 
 L’utilisateur a validé toutes les fonctionnalités et animations sur iPhone.
@@ -103,8 +113,8 @@ Ouvrir `http://127.0.0.1:5173/` en paysage. Utiliser les flèches, WASD ou ZQSD,
 le joystick en bas à gauche, ou toucher une destination. Échap arrête le déplacement.
 Le joystick et le clavier annulent le trajet automatique. En portrait, le jeu
 s'arrête et invite à tourner l'appareil; un nouveau geste est nécessaire au retour.
-Le bouton **Mesures** active le diagnostic en développement. Pour le build de
-production, ajouter `?debug=1` à l'URL. Les mesures restent sur l'appareil.
+En développement et en production, ajouter `?debug=1` à l’URL pour afficher
+« Mesures » et « Test tactile » dans le village. Les mesures restent sur l'appareil.
 
 Les navigateurs Playwright sont téléchargés dans le cache utilisateur Playwright;
 aucun paquet npm global n'est ajouté ou modifié sur le poste.
