@@ -1,0 +1,248 @@
+import {
+  availableAnswers, createAnswerBank, placementTexts, placeOccurrence, removeOccurrence,
+  type AnswerOccurrence, type OccurrencePlacements,
+} from '@j-gagne/milo-learning-engine';
+import type { Mode, Puzzle } from '../domain/challenge';
+import { schoolSource } from '../services/school';
+
+export interface Guide { name: string; portrait: string }
+interface Drag {
+  pointer: number;
+  button: HTMLButtonElement;
+  x: number;
+  y: number;
+  ghost?: HTMLButtonElement;
+}
+
+const tile = (text: string) => {
+  const button = document.createElement('button');
+  button.textContent = text;
+  return button;
+};
+
+export class ChallengePanel {
+  private readonly dialog = document.querySelector<HTMLDialogElement>('#challenge')!;
+  private readonly word = this.dialog.querySelector<HTMLElement>('#word')!;
+  private readonly answers = this.dialog.querySelector<HTMLElement>('#answers')!;
+  private readonly message = this.dialog.querySelector<HTMLElement>('#encourage')!;
+  private readonly controller = new AbortController();
+  private readonly source = schoolSource();
+  private puzzle: Puzzle | undefined;
+  private bank: readonly AnswerOccurrence[] = [];
+  private placed: OccurrencePlacements = {};
+  private selected: number | undefined;
+  private drag: Drag | undefined;
+  private done = false;
+  private timer = 0;
+  private speech: SpeechSynthesisUtterance | undefined;
+  private onReturn: (() => void) | undefined;
+
+  constructor(private readonly pause: (open: boolean) => void) {
+    const options = { signal: this.controller.signal };
+    for (const mode of ['complete', 'spell'] as const) {
+      this.dialog.querySelector('[data-mode="' + mode + '"]')!.addEventListener('click', () => {
+        if (!this.done) this.start(mode);
+      }, options);
+    }
+    this.dialog.querySelector('#listen')!.addEventListener('click', () => this.listen(), options);
+    this.dialog.addEventListener('close', () => this.finish(), options);
+    this.dialog.addEventListener('pointerdown', e => {
+      const button = (e.target as Element).closest<HTMLButtonElement>('button[data-answer]');
+      if (!button || this.done || this.drag || e.button !== 0 || !e.isPrimary) return;
+      button.setPointerCapture(e.pointerId);
+      this.drag = { pointer: e.pointerId, button, x: e.clientX, y: e.clientY };
+    }, options);
+    this.dialog.addEventListener('pointermove', e => {
+      const drag = this.drag;
+      if (!drag || e.pointerId !== drag.pointer) return;
+      if (!drag.ghost) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) <= 8) return;
+        drag.ghost = tile(drag.button.textContent!);
+        drag.ghost.className = 'drag-tile';
+        drag.ghost.tabIndex = -1;
+        this.dialog.append(drag.ghost);
+      }
+      drag.ghost.style.left = e.clientX + 'px';
+      drag.ghost.style.top = e.clientY + 'px';
+      this.word.querySelector('.over')?.classList.remove('over');
+      this.destination(e)?.classList.add('over');
+    }, options);
+    this.dialog.addEventListener('pointerup', e => {
+      const drag = this.drag;
+      if (!drag || drag.pointer !== e.pointerId) return;
+      const target = this.destination(e);
+      this.cancelDrag();
+      if (drag.ghost) {
+        if (target) this.answer(drag.button, Number(target.dataset.slot));
+      } else this.answer(drag.button);
+    }, options);
+    this.dialog.addEventListener('click', e => {
+      const button = (e.target as Element).closest<HTMLButtonElement>('button[data-answer]');
+      if (button && e.detail === 0) this.answer(button);
+    }, options);
+    const interrupt = (e: PointerEvent) => { if (this.drag?.pointer === e.pointerId) this.cancelDrag(); };
+    this.dialog.addEventListener('pointercancel', interrupt, options);
+    this.dialog.addEventListener('lostpointercapture', interrupt, options);
+    for (const event of ['blur', 'pagehide', 'resize']) window.addEventListener(event, () => this.cancelDrag(), options);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { this.cancelDrag(); this.stopAudio(); }
+    }, options);
+  }
+
+  open(guide: Guide, onReturn?: () => void) {
+    if (this.dialog.open) return;
+    this.onReturn = onReturn;
+    this.pause(true);
+    this.dialog.querySelector<HTMLImageElement>('#guide img')!.src = guide.portrait;
+    this.dialog.querySelector('#guide span')!.textContent = guide.name;
+    this.dialog.showModal();
+    this.start('complete');
+  }
+
+  private start(mode: Mode) {
+    this.cancelDrag();
+    this.stopAudio();
+    this.done = false;
+    this.placed = {};
+    this.selected = undefined;
+    for (const b of this.dialog.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
+      b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+    }
+    this.puzzle = this.source.open()(mode);
+    this.word.replaceChildren();
+    this.answers.replaceChildren();
+    this.dialog.querySelector('#clue')!.textContent = this.puzzle?.emoji ?? '';
+    this.dialog.querySelector<HTMLButtonElement>('#listen')!.disabled = !this.puzzle;
+    if (!this.puzzle) {
+      this.message.textContent = 'Aucun mot disponible. Essaie l’autre jeu !';
+      return;
+    }
+    this.bank = createAnswerBank(this.puzzle);
+    this.message.textContent = 'Touche une tuile ou glisse-la dans une case.';
+    this.render();
+    this.dialog.querySelector('section')!.scrollTop = 0;
+    this.listen();
+  }
+
+  private render() {
+    const p = this.puzzle!;
+    const texts = placementTexts(this.bank, this.placed);
+    this.word.replaceChildren();
+    const next = this.selected ?? p.slots.find(s => !this.placed[s.segmentIndex])?.segmentIndex;
+    p.segments.forEach((segment, i) => {
+      const value = texts[i];
+      this.word.append(p.gaps?.[i] ?? '');
+      if (p.slots.some(s => s.segmentIndex === i)) {
+        const slot = tile(value ?? '');
+        slot.dataset.slot = String(i);
+        slot.classList.toggle('selected', next === i);
+        if (value) slot.dataset.answer = this.placed[i]!;
+        else {
+          slot.setAttribute('aria-label', 'Case ' + (i + 1));
+          slot.onclick = () => { this.selected = i; this.render(); };
+        }
+        this.word.append(slot);
+      } else {
+        const fixed = document.createElement('span');
+        fixed.classList.toggle('silent', !!p.silentSegmentIndexes?.includes(i));
+        fixed.textContent = segment;
+        this.word.append(fixed);
+      }
+    });
+    this.word.append(p.gaps?.[p.segments.length] ?? '');
+    this.answers.replaceChildren(...availableAnswers(this.bank, this.placed).map(a => {
+      const b = tile(a.text);
+      b.dataset.answer = a.id;
+      return b;
+    }));
+  }
+
+  private answer(button: HTMLButtonElement, destination?: number) {
+    if (!this.puzzle || this.done || !this.dialog.open || !this.dialog.contains(button)) return;
+    const from = button.dataset.slot === undefined ? undefined : Number(button.dataset.slot);
+    if (from !== undefined && destination === undefined) {
+      this.placed = removeOccurrence(this.placed, from);
+      this.selected = from;
+      this.render();
+      return;
+    }
+    const to = destination ?? this.selected ?? this.puzzle.slots.find(s => !this.placed[s.segmentIndex])?.segmentIndex;
+    if (to === undefined) return;
+    const result = placeOccurrence(this.puzzle, this.bank, this.placed, to, button.dataset.answer!, from);
+    if (!result.accepted) {
+      this.message.textContent = 'Essaie encore, Milo ! Écoute bien.';
+      this.listen();
+      return;
+    }
+    this.placed = result.placements;
+    this.selected = undefined;
+    this.done = result.complete;
+    this.render();
+    this.message.textContent = this.done ? 'Bravo Milo !' : 'Très bien, continue !';
+    if (this.done) {
+      this.answers.replaceChildren();
+      this.listen();
+      this.timer = window.setTimeout(() => this.dialog.close(), 5000);
+    }
+  }
+
+  private destination(e: PointerEvent) {
+    return document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLButtonElement>('#word button[data-slot]');
+  }
+
+  private cancelDrag() {
+    const drag = this.drag;
+    this.drag = undefined;
+    drag?.ghost?.remove();
+    this.word.querySelector('.over')?.classList.remove('over');
+    if (drag?.button.hasPointerCapture(drag.pointer)) drag.button.releasePointerCapture(drag.pointer);
+  }
+
+  private stopAudio() {
+    if (!this.speech) return;
+    this.speech = undefined;
+    window.speechSynthesis?.cancel();
+  }
+
+  private listen() {
+    if (!this.puzzle) return;
+    this.stopAudio();
+    const fallback = () => {
+      if (!this.done) this.message.textContent = 'Son indisponible. Tu peux changer de mot.';
+    };
+    try {
+      const synth = window.speechSynthesis;
+      const voice = new SpeechSynthesisUtterance(this.puzzle.spoken);
+      voice.lang = 'fr-CA';
+      voice.rate = 0.60;
+      const voices = synth.getVoices();
+      voice.voice = voices.find(v => v.lang.toLowerCase() === 'fr-ca') ?? voices.find(v => v.lang.startsWith('fr')) ?? null;
+      voice.onend = () => {
+        if (this.done && this.speech === voice) {
+          clearTimeout(this.timer);
+          this.timer = window.setTimeout(() => this.dialog.close(), 950);
+        }
+      };
+      voice.onerror = () => { if (this.speech === voice) fallback(); };
+      this.speech = voice;
+      synth.speak(voice);
+    } catch { fallback(); }
+  }
+
+  private finish() {
+    clearTimeout(this.timer);
+    this.stopAudio();
+    this.cancelDrag();
+    if (this.onReturn) this.onReturn();
+    else this.pause(false);
+    this.onReturn = undefined;
+  }
+
+  destroy() {
+    this.controller.abort();
+    if (this.dialog.open) this.dialog.close();
+    clearTimeout(this.timer);
+    this.stopAudio();
+    this.cancelDrag();
+  }
+}

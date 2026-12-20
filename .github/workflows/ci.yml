@@ -2,6 +2,9 @@ name: Qualité
 
 on:
   workflow_call:
+    secrets:
+      MILO_ENGINE_READ:
+        required: true
     inputs:
       publish:
         type: boolean
@@ -30,6 +33,17 @@ jobs:
         run: npm install --global npm@12.1.0
       - name: Installer depuis le lockfile
         run: npm ci
+      - name: Lire le moteur privé verrouillé
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: j-gagne/MiloLearningEngine
+          ref: 364718b02c0a32112262ead3b3a9237c3f9772c1
+          path: private/engine
+          token: ${{ secrets.MILO_ENGINE_READ }}
+          persist-credentials: false
+      - name: Installer uniquement la distribution vérifiée
+        run: node scripts/install-engine.mjs private/engine
       - name: Vérifier TypeScript
         run: npm run typecheck
       - name: Vérifier le lint

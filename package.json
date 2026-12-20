@@ -9,6 +9,7 @@
   },
   "packageManager": "npm@12.1.0",
   "scripts": {
+    "engine:install": "node scripts/install-engine.mjs",
     "dev": "vite",
     "dev:lan": "vite --host 0.0.0.0",
     "build": "vite build",

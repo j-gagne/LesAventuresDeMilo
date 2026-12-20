@@ -1,3 +1,4 @@
+import { ChallengePanel } from '../../ui/challenge';
 import Phaser from 'phaser';
 import kit from '../../../art/incoming/pnj-v2/manifest.json';
 import { Resident, residentFoot, talkRange, type ResidentDefinition } from '../../domain/resident';
@@ -34,6 +35,7 @@ function createActor(scene: Phaser.Scene, data: ResidentDefinition, world: World
 type Actor = ReturnType<typeof createActor>;
 
 export class Residents {
+  private readonly challenge: ChallengePanel;
   private readonly actors: Actor[];
   private readonly action = document.querySelector<HTMLButtonElement>('#talk')!;
   private readonly dialog = document.querySelector<HTMLDialogElement>('#greeting')!;
@@ -44,8 +46,13 @@ export class Residents {
   constructor(private readonly scene: Phaser.Scene, private readonly world: World,
     definitions: ResidentDefinition[], private readonly pause: (open: boolean) => void,
     private readonly gift: (id: string, dialog: HTMLDialogElement) => void) {
+    this.challenge = new ChallengePanel(pause);
     this.actors = definitions.map(data => createActor(scene, data, world));
     const options = { signal: this.abort.signal };
+    document.querySelector('#offer-challenge')!.addEventListener('click', () => {
+      this.challenge.open({ name: this.dialog.querySelector('h2')!.textContent!,
+        portrait: this.dialog.querySelector('img')!.src }, () => this.dialog.close());
+    }, options);
     const interact = () => { if (this.nearby && !document.querySelector('dialog[open]')) this.open(this.nearby); };
     this.action.addEventListener('click', interact, options);
     this.action.addEventListener('pointerup', e => { if (e.pointerType === 'touch') interact(); }, options);
@@ -67,6 +74,7 @@ export class Residents {
     this.dialog.querySelector('p')!.textContent = actor.resident.data.greeting;
     this.dialog.querySelector<HTMLInputElement>('#offer-craft')!.hidden = actor.resident.data.id !== 'pierre';
     this.dialog.querySelector<HTMLInputElement>('#offer-shop')!.hidden = actor.resident.data.id !== 'mathi';
+    this.dialog.querySelector<HTMLInputElement>('#offer-challenge')!.hidden = actor.resident.data.id !== 'emilie';
     this.dialog.showModal();
     this.gift(actor.resident.data.id, this.dialog);
   }
@@ -133,6 +141,7 @@ export class Residents {
   }
 
   destroy(): void {
+    this.challenge.destroy();
     this.abort.abort();
     this.dialog.close();
     this.action.hidden = true;

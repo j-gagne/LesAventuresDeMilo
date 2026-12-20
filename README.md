@@ -110,12 +110,14 @@ de conclure sur les performances du village.
 
 - Node.js **24.21.0**, npm **12.1.0** : installations globales conservées.
 - Dépendances locales fixées dans `package.json` et `package-lock.json`.
-- Aucun compte, backend, service externe ou secret nécessaire.
+- Pour développer, disposer du dépôt privé `MiloLearningEngine` à côté du jeu. Après chaque `npm ci`, réinstaller sa distribution verrouillée. Voir [les phases 5A.2 et 5A.3](docs/phase-5a-education.md).
+- Aucun compte ni secret pour jouer. Les défis disposent d’une copie embarquée du programme scolaire.
 
 Depuis la racine du dépôt :
 
 ```powershell
 npm ci
+npm run engine:install
 npx --no-install playwright install chromium webkit
 npm run dev
 ```

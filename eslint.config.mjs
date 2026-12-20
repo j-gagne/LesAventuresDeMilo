@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint';
 
 export default [
   {
-    ignores: ['node_modules/**', 'dist/**', 'dist-subpath/**', 'coverage/**', 'playwright-report/**', 'test-results/**'],
+    ignores: ['private/**', 'node_modules/**', 'dist/**', 'dist-subpath/**', 'coverage/**', 'playwright-report/**', 'test-results/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
