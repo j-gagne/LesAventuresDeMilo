@@ -15,6 +15,14 @@ export interface Piece {
 }
 export const pieceKey = (p: Piece) => p.id + ':' + (p.copy ?? 1);
 
+export function addCopies(stock: Piece[], id: string, quantity: number): Piece[] {
+  let copy = 1;
+  for (const p of stock) if (p.id === id) copy = Math.max(copy, (p.copy ?? 1) + 1);
+  const pieces = [...stock];
+  for (let i = 0; i < quantity; i++) pieces.push({ id, copy: copy++ });
+  return pieces;
+}
+
 export interface House {
   version: 1;
   revision: number;

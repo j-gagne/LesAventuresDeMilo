@@ -1,4 +1,5 @@
 import { Crafting } from '../../ui/crafting';
+import { Shop } from '../../ui/shop';
 import { Home } from '../systems/house';
 import { cottage } from '../../content/house';
 import { Pickups } from '../systems/pickups';
@@ -81,6 +82,7 @@ export class MovementScene extends Phaser.Scene {
       });
     }
     const crafting = this.pickups && new Crafting(localSave, save => this.pickups?.apply(save));
+    const shop = this.pickups && new Shop(localSave, save => this.pickups?.apply(save));
     if (this.pickups) {
       this.home = new Home(this, this.movement, this.player, this.diagnostics.enabled,
         () => { if (!this.controls.suspended) this.navigate(cottage); },
@@ -90,6 +92,7 @@ export class MovementScene extends Phaser.Scene {
       this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
       this.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
       crafting?.destroy();
+      shop?.destroy();
       this.home?.destroy();
       this.pickups?.destroy();
       this.residents?.destroy();

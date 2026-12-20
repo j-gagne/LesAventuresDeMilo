@@ -94,7 +94,7 @@ p { margin: 8px 0; }
   .orientation-message { display: grid; }
 }
 
-#talk, #greeting button, #offer-craft {
+#talk, #greeting button, #offer-craft, #offer-shop {
   border: 3px solid #623c25;
   border-radius: 24px;
   background: #ffe19c;

@@ -1,7 +1,7 @@
 #greeting form { display: flex; gap: 10px; flex-wrap: wrap; justify-content: end; }
-#greeting #offer-craft { background: #426327; color: white; }
+#greeting :is(#offer-craft, #offer-shop) { background: #426327; color: white; }
 
-#craft {
+:is(#craft, #shop, #confirm-shop) {
   box-sizing: border-box;
   width: min(940px, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 18px));
   max-width: none;
@@ -17,11 +17,11 @@
   user-select: none;
   -webkit-user-select: none;
 }
-#craft[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
-#craft::backdrop { background: #241723ac; }
-#craft header { display: flex; align-items: center; justify-content: space-between; }
-#craft h2, #craft h3 { margin: 0; font-size: clamp(19px, 3vw, 26px); }
-#craft button {
+:is(#craft, #shop)[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
+:is(#craft, #shop, #confirm-shop)::backdrop { background: #241723ac; }
+:is(#craft, #shop) header { display: flex; align-items: center; justify-content: space-between; }
+:is(#craft, #shop) :is(h2, h3) { margin: 0; font-size: clamp(19px, 3vw, 26px); }
+:is(#craft, #shop, #confirm-shop) button {
   font: 750 16px system-ui;
   min-height: 44px;
   cursor: pointer;
@@ -32,7 +32,7 @@
   background: #fffae8;
   padding: 4px 12px;
 }
-#craft img { object-fit: contain; image-rendering: pixelated; pointer-events: none; }
+:is(#craft, #shop, #confirm-shop) img { object-fit: contain; image-rendering: pixelated; pointer-events: none; }
 .craft-layout { display: grid; grid-template-columns: 40% minmax(0, 1fr); gap: 12px; min-height: 0; }
 #recipes, .craft-layout section { overflow-y: auto; overscroll-behavior: contain; }
 #recipes {

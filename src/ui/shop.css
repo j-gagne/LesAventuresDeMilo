@@ -1,0 +1,73 @@
+#shop { padding: 6px 10px 10px; }
+#shop header { gap: 6px; }
+#shop :is(h2, strong, .shop-preview, .quantity) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+#merchant { width: 50px; height: 50px; }
+#shop .coin { width: 34px; height: 34px; }
+#shop strong { font-size: clamp(30px, 4vw, 40px); line-height: 1.15; }
+#shop header strong { background: #ffde87; border-radius: 24px; padding: 2px 12px; }
+#shop button[aria-pressed=true] {
+  background: #ffda80;
+  border-color: #613310;
+  box-shadow: inset 0 0 0 3px #db8b31;
+  text-decoration: underline;
+}
+#goods {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: max-content;
+  gap: 6px;
+  align-content: start;
+  padding-right: 4px;
+}
+#goods button { min-height: max-content; padding: 6px 3px; line-height: 1.1; overflow-wrap: anywhere; }
+#goods img { display: block; margin: 0 auto 4px; height: clamp(44px, 13dvh, 74px); max-width: 90%; }
+#goods small { display: block; color: #764113; font-size: 15px; margin-top: 3px; }
+#shop section { font-size: clamp(16px, 2vw, 20px); font-weight: 700; }
+#offer:not([hidden]) { display: grid; gap: clamp(4px, 1.4dvh, 12px); }
+#product { width: 76px; height: clamp(52px, 15dvh, 106px); }
+#shop .quantity button { font-size: 28px; width: 60px; line-height: 1; }
+#quantity { min-width: 68px; }
+.comparison { display: grid; grid-template-columns: 1fr 1fr; background: #f7dfa9; border-radius: 12px; padding: 4px; }
+.comparison div + div { border-left: 2px solid #cb9955; }
+#after.short { color: #972215; }
+#shop #order, #confirm-shop #confirm-trade { background: #426327; color: white; font-size: 20px; }
+#shop button:disabled, #shop #order:disabled { color: #645242; background: #ded0b7; border-color: #a68c6c; cursor: default; }
+#shop-status { color: #37541f; }
+#shop-status:empty { display: none; }
+#confirm-shop { width: min(440px, 85vw); height: auto; max-height: 90dvh; overflow: auto; text-align: center; padding: 16px; }
+#confirm-shop img { width: 88px; height: min(22dvh, 94px); }
+#confirm-shop h2 { margin: 6px 0 16px; font-size: 23px; }
+#confirm-wallet { display: block; font-size: 19px; }
+#confirm-shop form { display: inline; }
+#confirm-shop button { width: 46%; min-height: 50px; font-size: 20px; }
+@media (max-height: 410px), (max-width: 720px) {
+  #shop[open] { padding: 4px 7px 7px; gap: 4px; }
+  #shop section { padding: 3px; gap: 2px; font-size: 16px; }
+  #shop h3 { font-size: 19px; }
+  #shop strong { font-size: 30px; }
+  #offer:not([hidden]) { gap: 3px; }
+  #merchant { height: 44px; width: 44px; }
+  #product { height: 46px; width: 56px; }
+  .comparison { padding: 2px; }
+  #shop header button { padding: 4px 8px; }
+  #goods button { font-size: 15px; }
+}
+@media (max-width: 620px) {
+  #goods { grid-template-columns: 1fr; }
+  #shop h2 { font-size: 0; gap: 0; }
+  #shop header strong { padding: 0; gap: 2px; }
+}
+@media (max-height: 345px) {
+  #shop section { padding: 2px; }
+  #offer:not([hidden]) { gap: 1px; }
+  #shop .comparison { padding: 0; line-height: 1.05; }
+  #product { height: 40px; }
+  #shop-status:not(:empty) { position: absolute; bottom: 8px; left: 8px; max-width: 32%; background: #fff7df; border-radius: 8px; padding: 4px; pointer-events: none; }
+}

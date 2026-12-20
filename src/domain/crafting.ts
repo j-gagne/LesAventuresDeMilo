@@ -1,7 +1,7 @@
 import { items } from '../content/catalog';
 import { cottage, furnishing } from '../content/house';
 import { recipes, type Material, type Recipe } from '../content/recipes';
-import { enterHouse, replaceHouse } from './house';
+import { addCopies, enterHouse, replaceHouse } from './house';
 import type { Save } from './inventory';
 
 export function requirements(recipe: Recipe, inventory: Save['inventory']) {
@@ -33,8 +33,6 @@ export function craft(save: Save, furniture: string, expected: number): Save {
   }
   const current = enterHouse(save);
   const house = current.houses![cottage.id]!;
-  let copy = 1;
-  for (const p of house.pieces) if (p.id === furniture) copy = Math.max(copy, (p.copy ?? 1) + 1);
-  const pieces = [...house.pieces, { id: furniture, copy }];
+  const pieces = addCopies(house.pieces, furniture, 1);
   return replaceHouse({ ...current, inventory }, { ...house, pieces });
 }
