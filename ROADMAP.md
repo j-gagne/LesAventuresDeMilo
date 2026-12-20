@@ -44,6 +44,8 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 
 **Phase 4D — Alimentation, pouvoirs temporaires et interactions validés.** L’utilisateur a confirmé la validation complète sur son iPhone. Voir le [bilan de la phase 4D](docs/phase-4d-alimentation.md).
 
+**Phases 5A.2 et 5A.3 terminées et validées sur iPhone.** Après l’approbation du moteur partagé en 5A.1, l’utilisateur a validé l’intégration du programme scolaire et les défis facultatifs de complétion et d’épellation avec Émilie. Voir le [bilan des phases 5A.2 et 5A.3](docs/phase-5a-education.md).
+
 | Phase | Livrable | Critères d'acceptation |
 |---|---|---|
 | 0 Fondations | Repo indépendant, Phaser/TS/Vite, scripts, CI, docs | Install/build/typecheck/tests réussis; scène vide démarre; aucun backend |

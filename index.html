@@ -117,9 +117,27 @@
       </div>
       <form method="dialog">
         <input id="offer-craft" type="button" value="Fabriquer un objet" hidden>
+        <input id="offer-challenge" type="button" value="Défi" hidden>
         <input id="offer-shop" type="button" value="Magasin" hidden>
         <button type="submit" autofocus>Au revoir !</button>
       </form>
+    </dialog>
+    <dialog id="challenge" aria-labelledby="guide" lang="fr">
+      <header>
+        <h2 id="guide"><img alt=""><span></span></h2>
+        <button data-mode="complete">Complète</button>
+        <button data-mode="spell">Épelle</button>
+        <form method="dialog"><button autofocus>Quitter</button></form>
+      </header>
+      <section>
+        <div class="prompt">
+          <span id="clue" aria-hidden="true"></span>
+          <button id="listen">Réécouter</button>
+        </div>
+        <div id="word" role="group" aria-label="Mot à compléter"></div>
+        <div id="answers" role="group" aria-label="Tuiles disponibles"></div>
+        <div id="encourage" role="status"></div>
+      </section>
     </dialog>
     <dialog id="shop" aria-label="Magasin de Mathi" lang="fr">
       <header>

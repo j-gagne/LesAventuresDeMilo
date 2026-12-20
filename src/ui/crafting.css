@@ -1,7 +1,7 @@
 #greeting form { display: flex; gap: 10px; flex-wrap: wrap; justify-content: end; }
-#greeting :is(#offer-craft, #offer-shop) { background: #426327; color: white; }
+#greeting :is(#offer-craft, #offer-shop, #offer-challenge) { background: #426327; color: white; }
 
-:is(#craft, #shop, #confirm-shop) {
+:is(#craft, #shop, #confirm-shop, #challenge) {
   box-sizing: border-box;
   width: min(940px, calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 18px));
   max-width: none;
@@ -18,10 +18,10 @@
   -webkit-user-select: none;
 }
 :is(#craft, #shop)[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px; }
-:is(#craft, #shop, #confirm-shop)::backdrop { background: #241723ac; }
+:is(#craft, #shop, #confirm-shop, #challenge)::backdrop { background: #241723ac; }
 :is(#craft, #shop) header { display: flex; align-items: center; justify-content: space-between; }
 :is(#craft, #shop) :is(h2, h3) { margin: 0; font-size: clamp(19px, 3vw, 26px); }
-:is(#craft, #shop, #confirm-shop) button {
+:is(#craft, #shop, #confirm-shop, #challenge) button {
   font: 750 16px system-ui;
   min-height: 44px;
   cursor: pointer;

@@ -16,6 +16,8 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/ci.yml
+    secrets:
+      MILO_ENGINE_READ: ${{ secrets.MILO_ENGINE_READ }}
     with:
       publish: true
 
