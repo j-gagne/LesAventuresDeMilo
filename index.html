@@ -116,8 +116,46 @@
       </div>
       <form method="dialog">
         <input id="offer-craft" type="button" value="Fabriquer un objet" hidden>
+        <input id="offer-shop" type="button" value="Magasin" hidden>
         <button type="submit" autofocus>Au revoir !</button>
       </form>
+    </dialog>
+    <dialog id="shop" aria-label="Magasin de Mathi" lang="fr">
+      <header>
+        <h2><img id="merchant" alt=""> Mathi</h2>
+        <button id="buy">Acheter</button>
+        <button id="sell">Vendre</button>
+        <strong aria-label="Mes pièces"><img class="coin" alt="Pièces"><span id="wallet"></span></strong>
+        <form method="dialog"><button autofocus>Retour</button></form>
+      </header>
+      <div class="craft-layout">
+        <div id="goods" role="group" aria-label="Marchandises"></div>
+        <section>
+          <div id="offer" hidden>
+            <div class="shop-preview">
+              <img id="product" alt="">
+              <div><h3 id="product-name"></h3><span id="unit"></span></div>
+            </div>
+            <div class="quantity">
+              <button id="minus" aria-label="Enlever un">−</button>
+              <strong id="quantity"></strong>
+              <button id="plus" aria-label="Ajouter un">+</button>
+            </div>
+            <div class="comparison">
+              <div><span id="cost"></span><strong><img class="coin" alt=""><span id="total"></span></strong></div>
+              <div>Mes pièces<strong><img class="coin" alt=""><span id="balance-now"></span></strong></div>
+            </div>
+            <div id="after"></div>
+            <button id="order"></button>
+          </div>
+          <div id="shop-status" role="status"></div>
+        </section>
+      </div>
+    </dialog>
+    <dialog id="confirm-shop" aria-labelledby="question" lang="fr">
+      <img alt=""><strong id="confirm-wallet"></strong><h2 id="question"></h2>
+      <button id="confirm-trade">Confirmer</button>
+      <form method="dialog"><button autofocus>Annuler</button></form>
     </dialog>
     <dialog id="craft" aria-labelledby="craft-title" lang="fr">
       <header>

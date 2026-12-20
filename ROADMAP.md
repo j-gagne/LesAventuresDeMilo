@@ -40,6 +40,8 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 
 **Phase 4B — Fabrication avec Pierre terminée et validée.** L’utilisateur a confirmé la validation manuelle complète sur son iPhone. Les douze recettes de départ permettent de fabriquer plusieurs exemplaires d’un meuble. La sauvegarde enregistre ensemble les matériaux dépensés et le meuble obtenu. Voir le [bilan de la phase 4B](docs/phase-4b-fabrication.md).
 
+**Phase 4C — Magasin de Mathi et commerce terminés et validés.** L’utilisateur a confirmé la validation manuelle sur son iPhone. Voir le [bilan de la phase 4C](docs/phase-4c-commerce.md).
+
 | Phase | Livrable | Critères d'acceptation |
 |---|---|---|
 | 0 Fondations | Repo indépendant, Phaser/TS/Vite, scripts, CI, docs | Install/build/typecheck/tests réussis; scène vide démarre; aucun backend |
@@ -47,6 +49,11 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 | 2 Monde interactif | Dix PNJ des Érables et dialogues | Promenades, profondeur, approche au toucher, annulation au joystick et salutations |
 | 3 Inventaire | Sac, collecte, pièces, coffres, outils et récolte | Piles correctes, dons uniques, récompenses persistantes et renouvellement en temps de jeu actif |
 | 4 Maison | Grille mobilier, rangement, construction | Placement valide, rotation applicable, inventaire cohérent, accès porte, restauration après reload |
+| 4C Commerce | Magasin de Mathi | Transactions confirmées, stock et solde sauvegardés ensemble |
+| 4D | Alimentation et pouvoirs temporaires | À définir |
+| 4E | Jardinage personnel | À définir |
+| 4F | Cuisine et recettes | À définir |
+| 4G | Agrandissement de la maison et décoration extérieure | À définir |
 | 5 Missions | Carnet, dialogues, récompenses, pont | Progression persistante, choix cadeau, monde transformé, pas de récompense double |
 | 6 Éducation | Lecture source commune, maths, audio, parent | Fallback offline, essais illimités, aide, résultats locaux, difficulté indépendante; tests de contenu |
 | 7 Érables V1 | Missions du chapitre, 5 compagnons, pêche et soccer, économie | Parcours complet jusqu'à gare, exploration libre, aucune mécanique punitive |

@@ -5,6 +5,7 @@ import './ui/inventory.css';
 import './ui/treasure.css';
 import './ui/house.css';
 import './ui/crafting.css';
+import './ui/shop.css';
 
 const parent = document.querySelector<HTMLElement>('#game');
 const status = document.querySelector<HTMLElement>('#boot-status');
