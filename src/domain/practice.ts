@@ -1,8 +1,10 @@
-export type PracticeType = 'complete' | 'spell' | 'reading';
+import type { MathFamily } from '@j-gagne/milo-learning-engine';
+
+export type PracticeType = 'math' | 'complete' | 'spell' | 'reading';
 export interface Practice {
   contentId: string;
   type: PracticeType;
-  skill: 'segments' | 'orthographe' | 'lecture-orale' | 'lecture-phrase';
+  skill: MathFamily | 'segments' | 'orthographe' | 'lecture-orale' | 'lecture-phrase';
 }
 export type Outcome = 'error' | 'independent' | 'assisted' | 'guided';
 export interface Statistics extends Practice {

@@ -8,6 +8,8 @@ import './ui/crafting.css';
 import './ui/shop.css';
 import './ui/challenge.css';
 import './ui/reading.css';
+import './ui/math.css';
+import { mathDebug } from './ui/mathDebug';
 
 const parent = document.querySelector<HTMLElement>('#game');
 const status = document.querySelector<HTMLElement>('#boot-status');
@@ -29,7 +31,10 @@ function showError(message: string): void {
 
 let disposeGame: (() => void) | undefined;
 try {
-  disposeGame = createGame(
+  const params = new URLSearchParams(location.search);
+  if (params.get('debug') === '1' && params.get('math') === '1') {
+    disposeGame = mathDebug();
+  } else disposeGame = createGame(
     parent,
     () => {
       parent.dataset.state = 'ready';

@@ -27,6 +27,7 @@
       <button id="diagnostics-toggle" type="button" aria-controls="diagnostics" aria-expanded="false" hidden>Mesures</button>
       <aside id="diagnostics" hidden aria-label="Mesures du prototype">
         <strong>Diagnostic · prototype</strong>
+        <a class="math-link" href="?debug=1&amp;math=1">Tester les maths</a>
         <p id="performance-values"></p>
         <p class="caption">p95/p99 : 600 dernières images. Jaune : pieds · rose : collisions · gris : A* · cyan : chemin simplifié.</p>
         <p class="caption">Ces mesures ne représentent pas les performances du jeu final. Les interruptions sont exclues du temps actif.</p>
@@ -126,6 +127,8 @@
     <dialog id="challenge" aria-labelledby="guide" lang="fr">
       <header>
         <h2 id="guide"><img alt=""><span></span></h2>
+        <strong id="math-instruction" hidden></strong>
+        <button id="math-replay" hidden>Réécouter</button>
         <button data-mode="complete">Complète</button>
         <button data-mode="read">Je lis</button>
         <button data-mode="spell">Épelle</button>
@@ -141,6 +144,7 @@
         <div id="encourage" role="status"></div>
       </section>
       <section id="reading" hidden></section>
+      <section id="math" hidden></section>
       <small id="practice-warning" role="alert" hidden>Progression non enregistrée.</small>
     </dialog>
     <dialog id="shop" aria-label="Magasin de Mathi" lang="fr">

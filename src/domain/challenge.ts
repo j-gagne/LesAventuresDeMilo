@@ -1,5 +1,5 @@
 import {
-  createReadingSession, activityToExercise, createContentRepository, createContentService, getCompleteWordChallenges,
+  interactiveMath, type MathFamily, createReadingSession, activityToExercise, createContentRepository, createContentService, getCompleteWordChallenges,
   newSpellActivity, parseSchoolProgram, primaryConstruction, spellTiles, validateSpellActivity,
   type CompletionBoard, type ContentChallenge, type Word,
 } from '@j-gagne/milo-learning-engine';
@@ -74,6 +74,10 @@ export function schoolCatalog(payload: unknown, random = Math.random) {
   }
 
   return Object.assign(pick, {
+    math(seed: number, avoid = '', family?: MathFamily) {
+      const rng = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+      return interactiveMath(service, education.mathLimits, rng, family, avoid);
+    },
     question(seed: number, avoid: string) {
       // Un même tirage reconstruit aussi l’ordre des tuiles après rechargement.
       const rng = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);

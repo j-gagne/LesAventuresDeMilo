@@ -10,6 +10,8 @@ import { education } from '../content/education';
 import type { Practice, Outcome } from '../domain/practice';
 import { savePractice } from '../services/saveRepository';
 
+import { MathPanel } from './math';
+import type { InteractiveMath } from '@j-gagne/milo-learning-engine';
 import type { Ticket } from '../domain/inventory';
 
 interface RequiredQuestion {
@@ -42,6 +44,7 @@ export class ChallengePanel {
   private readonly message = this.dialog.querySelector<HTMLElement>('#encourage')!;
   private readonly controller = new AbortController();
   private readonly source = schoolSource();
+  private math: MathPanel | undefined;
   private reading: ReadingPanel | undefined;
   private required: RequiredQuestion | undefined;
   private mode: Mode = 'complete';
@@ -110,9 +113,53 @@ export class ChallengePanel {
   }
 
   async ask(guide: Guide, ticket: Ticket, assist: () => void, solve: (word: string) => void) {
-    const question = this.source.open().question(ticket.seed, ticket.avoid);
+    const catalog = this.source.open();
+    const math = ticket.subject === 'math' ? catalog.math(ticket.seed, ticket.avoid) : undefined;
+    const question = math ? undefined : catalog.question(ticket.seed, ticket.avoid);
+    if (!question) {
+      const exercise = math ?? catalog.math(ticket.seed, ticket.avoid);
+      if (exercise) return this.openMath(guide, exercise, { ticket, assist, solve });
+    }
     if (!question || this.dialog.open) throw Error('Défi indisponible');
     await new Promise<void>(resolve => this.open(guide, resolve, { ...question, helped: ticket.helped, assist, solve }));
+  }
+
+  async openMath(guide: Guide, exercise: InteractiveMath, paid?: {
+    ticket: Ticket; assist: () => void; solve: (id: string) => void;
+  }) {
+    if (this.dialog.open) throw Error('Un défi est déjà ouvert');
+    this.done = false;
+    this.puzzle = undefined;
+    this.errors = paid?.ticket.helped ? 1 : 0;
+    this.dialog.querySelector<HTMLImageElement>('#guide img')!.src = guide.portrait;
+    this.dialog.querySelector('#guide span')!.textContent = guide.name;
+    this.dialog.querySelector<HTMLButtonElement>('form button')!.disabled = false;
+    for (const b of this.dialog.querySelectorAll<HTMLElement>('[data-mode], section')) b.hidden = true;
+    const root = this.dialog.querySelector<HTMLElement>('#math')!;
+    const title = this.dialog.querySelector<HTMLElement>('#math-instruction')!;
+    const replay = this.dialog.querySelector<HTMLButtonElement>('#math-replay')!;
+    root.hidden = title.hidden = replay.hidden = false;
+    const closed = new Promise<void>(resolve => { this.onReturn = resolve; });
+    this.dialog.showModal();
+    this.math = new MathPanel(root, title, replay, exercise, text => this.listen(text), correct => {
+      const activity: Practice = { type: 'math', contentId: exercise.id, skill: exercise.type };
+      if (!correct) {
+        if (paid) {
+          if (!this.errors) paid.assist();
+          this.record(activity, 'error');
+        }
+        return ++this.errors;
+      }
+      this.done = true;
+      this.stopAudio();
+      if (paid) {
+        paid.solve(exercise.id);
+        this.record(activity, this.errors ? 'assisted' : 'independent');
+      }
+      if (exercise.type !== 'ORDER_NUMBERS') this.timer = window.setTimeout(() => this.dialog.close(), education.returnDelay);
+      return this.errors;
+    });
+    await closed;
   }
 
   open(guide: Guide, onReturn?: () => void, required?: RequiredQuestion) {
@@ -281,8 +328,8 @@ export class ChallengePanel {
     this.stopAudio();
     if (!text) return;
     const fallback = () => {
-      const status = this.dialog.querySelector<HTMLElement>('.read-status') ?? this.message;
-      if (!this.done) status.textContent = 'Son indisponible. Tu peux changer de mot.';
+      const status = this.dialog.querySelector<HTMLElement>('.math-feedback, .read-status') ?? this.message;
+      if (!this.done) status.textContent = 'Son indisponible. Touche Réécouter.';
     };
     try {
       const synth = window.speechSynthesis;
@@ -292,7 +339,7 @@ export class ChallengePanel {
       const voices = synth.getVoices();
       voice.voice = voices.find(v => v.lang.toLowerCase() === education.language.toLowerCase()) ?? voices.find(v => v.lang.startsWith('fr')) ?? null;
       voice.onend = () => {
-        if (this.done && this.speech === voice) {
+        if (this.done && !this.math && this.speech === voice) {
           clearTimeout(this.timer);
           this.timer = window.setTimeout(() => this.dialog.close(), education.returnDelay);
         }
@@ -304,6 +351,8 @@ export class ChallengePanel {
   }
 
   private finish() {
+    this.math?.destroy();
+    this.math = undefined;
     this.required = undefined;
     this.reading?.destroy();
     this.reading = undefined;
@@ -316,6 +365,7 @@ export class ChallengePanel {
   }
 
   destroy() {
+    this.math?.destroy();
     this.reading?.destroy();
     this.controller.abort();
     if (this.dialog.open) this.dialog.close();
