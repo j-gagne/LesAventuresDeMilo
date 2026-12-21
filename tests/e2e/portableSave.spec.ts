@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { savedGame } from './adventure';
+import { visitResident } from './villageTravel';
 import { practiceKey, recordPractice } from '../../src/domain/practice';
 import type { Archive } from '../../src/domain/portableSave';
 
@@ -169,4 +170,119 @@ test('un ancien onglet ne peut pas réécrire la partie après remplacement', as
   await expect(page.locator('#village-content')).toContainText('Sauvegarde impossible');
   expect(await savedGame(page)).toEqual(fresh);
   await other.close();
+});
+
+test('prologue de Za, voix, reprise, nouvelle partie, import et secours', async ({ page }, info) => {
+  test.setTimeout(120000);
+  await page.addInitScript(() => {
+    if (!window.SpeechSynthesisUtterance) Object.defineProperty(window, 'SpeechSynthesisUtterance',
+      { value: class { constructor(public text: string) {} } });
+    Object.defineProperty(window, 'speechSynthesis', { value: {
+      getVoices: () => [],
+      cancel() { delete document.body.dataset.speaking; },
+      speak(u: SpeechSynthesisUtterance) {
+        const d = document.body.dataset;
+        if (d.speaking) throw Error('Deux voix simultanées');
+        d.speaking = u.text;
+        d.rate = String(u.rate);
+        d.count = String(1 + Number(d.count ?? 0));
+      },
+    } });
+    Object.defineProperty(navigator, 'canShare', { value: () => true });
+    Object.defineProperty(navigator, 'share', { value: async ({ files }: ShareData) => {
+      document.body.dataset.archive = await files![0]!.text();
+    } });
+  });
+  await page.goto('./');
+  await page.locator('#profile-button').waitFor();
+  // Partie antérieure au carnet, avec deux outils. Za remet le dernier.
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open('aventures-milo');
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction('saves', 'readwrite');
+      tx.objectStore('saves').put({ schemaVersion: 2, coins: 37, inventory: { pickaxe: 1, 'watering-can': 1 },
+        activeMs: 0, chests: {}, collected: [] }, 'local');
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+      db.close();
+    };
+  }));
+  await page.reload();
+  const body = page.locator('body');
+  const next = page.locator('#resident-next');
+  const message = page.locator('#resident-message');
+  async function heard(part: string) {
+    await expect(message).toContainText(part);
+    await expect(body).toHaveAttribute('data-speaking', await message.innerText());
+    // SpeechSynthesisUtterance.rate est exposé en simple précision.
+    expect(Math.fround(Number(await body.getAttribute('data-rate')))).toBe(Math.fround(0.6));
+  }
+  await page.locator('#talk').tap();
+  await heard('hache');
+  await next.tap();
+  await heard('trois outils');
+  const count = Number(await body.getAttribute('data-count'));
+  await page.locator('#resident-replay').tap();
+  await heard('trois outils');
+  await expect(body).toHaveAttribute('data-count', String(count + 1));
+  await next.tap();
+  await heard('vieille carte');
+  await page.screenshot({ path: info.outputPath('za.png') });
+  await button(page, 'Au revoir !').tap();
+  await expect(body).not.toHaveAttribute('data-speaking', /.+/);
+  const partial = await savedGame(page);
+  expect(partial.journey?.steps).toEqual(['za.tools']);
+  expect(partial.inventory).toEqual({ axe: 1, pickaxe: 1, 'watering-can': 1 });
+  await page.reload();
+  await page.locator('#talk').tap();
+  await heard('vieille carte');
+  await next.tap();
+  await heard('forêt');
+  await button(page, 'Terminer').tap();
+  await heard('amuse-toi');
+  await expect(next).toBeHidden();
+  await button(page, 'Au revoir !').tap();
+  await page.locator('#journal-button').tap();
+  await expect(page.locator('.mission-header')).toContainText('Le mystère des Érables');
+  await expect(page.locator('.mission-detail')).toContainText('à ton rythme');
+  await page.getByText('Missions secondaires').tap();
+  const text = await page.locator('.mission-detail strong').innerText();
+  await expect(body).toHaveAttribute('data-speaking', text);
+  const reads = Number(await body.getAttribute('data-count'));
+  await page.locator('.mission-actions').getByText('Écouter', { exact: false }).tap();
+  await expect(body).toHaveAttribute('data-count', String(reads + 1));
+  await expect(body).toHaveAttribute('data-speaking', text);
+  await page.locator('#village-close').tap();
+  await settings(page);
+  await button(page, 'Exporter ma partie').tap();
+  await expect(body).toHaveAttribute('data-archive', /erables.intro/);
+  const file = await body.getAttribute('data-archive');
+  const done = await savedGame(page);
+  expect(done.coins).toBe(37);
+  expect(done.journey?.completed.filter(id => id === 'erables.intro')).toHaveLength(1);
+  await button(page, 'Nouvelle partie').tap();
+  await button(page, 'Oui, recommencer').tap();
+  await approve(page, 'Effacer et recommencer');
+  expect((await savedGame(page)).journey?.completed).toEqual([]);
+  await settings(page);
+  await button(page, 'Restaurer la copie de secours').tap();
+  await button(page, 'Continuer').tap();
+  await approve(page, 'Remplacer ma partie');
+  expect(await savedGame(page)).toEqual(done);
+  await settings(page);
+  await button(page, 'Restaurer la copie de secours').tap();
+  await button(page, 'Continuer').tap();
+  await approve(page, 'Remplacer ma partie');
+  expect((await savedGame(page)).journey?.completed).toEqual([]);
+  await settings(page);
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'Milo.json', mimeType: 'application/json', buffer: Buffer.from(file!),
+  });
+  await button(page, 'Continuer').tap();
+  await approve(page, 'Remplacer ma partie');
+  await visitResident(page, 'za', 'Za');
+  await heard('amuse-toi');
+  await expect(next).toBeHidden();
+  expect(await savedGame(page)).toEqual(done);
 });

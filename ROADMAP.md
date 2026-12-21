@@ -71,7 +71,8 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 | [5F Carnet](docs/phase-5f-missions.md) | Sept missions d’apprentissage du village | Terminée et validée sur iPhone |
 | [5G Sauvegarde](docs/phase-5g-sauvegarde.md) | Export et import JSON, nouvelle partie et copie de secours | Validée sur un seul iPhone réel. Restent à vérifier le transfert AirDrop entre deux iPhone et la restauration après désinstallation et réinstallation depuis l’écran d’accueil. |
 | 5 Missions restantes | Dialogues, récompenses, pont | Progression persistante, choix cadeau, monde transformé, pas de récompense double |
-| 6 Éducation | Lecture source commune, maths, audio | Fallback offline, essais illimités, aide, résultats locaux, difficulté indépendante; tests de contenu |
+| [6A Moteur narratif et prologue](docs/phase-6a-narration.md) | Trois outils dans l’ordre choisi, introduction de Za, carnet et dialogues audio | Terminée et validée par l’utilisateur sur iPhone réel, 9 points sur 9 réussis |
+| 6B La carte déchirée | Première aventure du mystère des Érables | À venir après validation de 6A |
 | 7 Érables V1 | Missions du chapitre, 5 compagnons, pêche et soccer, économie | Parcours complet jusqu'à gare, exploration libre, aucune mécanique punitive |
 | 8 Finition | Jour/nuit, météo, musique, PWA, performance | Tests iPhone, reprise fiable, offline après cache, audio contrôlable, lisibilité |
 | 9 Flocons | Nouveau village, chalet, luge, neige | Voyage aller-retour, progression conservée, nouvelle mécanique; validation avant autres villages |

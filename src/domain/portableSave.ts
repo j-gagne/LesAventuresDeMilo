@@ -152,7 +152,7 @@ function validateWorld(s: Save, pos: Position) {
 function validateJourney(s: Save) {
   const j = s.journey;
   check(j);
-  fields(j, 'xp claimed completed seen tracking');
+  fields(j, 'xp claimed completed seen tracking steps');
   check(j.xp <= 1e10 && j.xp % challengeXP === 0);
   for (const ids of [j.seen, j.completed]) {
     unique(ids);
@@ -163,7 +163,8 @@ function validateJourney(s: Save) {
   delete evidence.journey;
   const proven = journey(evidence).completed;
   check(proven.every(id => j.completed.includes(id)));
-  check(j.completed.every(id => id === 'decorate' ? !!s.houses?.[cottage.id] : proven.includes(id)));
+  check(j.completed.every(id => id === 'decorate' ? !!s.houses?.[cottage.id] :
+    proven.includes(id) || missions.find(m => m.id === id)?.objectives.every(o => 'id' in o)));
   unique(j.claimed);
   check(j.claimed.every(n => levels[n - 1]?.gift && levels[n - 1]!.threshold <= j.xp));
   const pieces = s.houses?.[cottage.id]?.pieces ?? [];

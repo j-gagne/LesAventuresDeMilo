@@ -1,4 +1,5 @@
 import { gifts, journey } from '../../domain/journey';
+import { Conversation } from '../../ui/conversation';
 import type { Adventure } from '../../ui/adventure';
 import type { Save } from '../../domain/inventory';
 import { localSave } from '../../services/saveRepository';
@@ -41,6 +42,8 @@ type Actor = ReturnType<typeof createActor>;
 export class Residents {
   private readonly presents = new Map<string, Phaser.GameObjects.Image>();
   private pendingGifts: string[] = [];
+  private readonly conversation: Conversation;
+  private save?: Save;
   private speaking = '';
   private readonly actors: Actor[];
   private readonly action = document.querySelector<HTMLButtonElement>('#talk')!;
@@ -51,7 +54,8 @@ export class Residents {
 
   constructor(private readonly scene: Phaser.Scene, private readonly world: World,
     definitions: ResidentDefinition[], private readonly pause: (open: boolean) => void,
-    private readonly gift: (id: string, dialog: HTMLDialogElement) => void, adventure: Adventure, apply: (save: Save) => void, showGift: (id: string) => void) {
+    private readonly gift: (id: string) => Promise<string | undefined>, adventure: Adventure, apply: (save: Save) => void, showGift: (id: string) => void) {
+    this.conversation = new Conversation(this.dialog, apply, this.abort.signal);
     this.actors = definitions.map(data => createActor(scene, data, world));
     const options = { signal: this.abort.signal };
     document.querySelector('#offer-challenge')!.addEventListener('click', () => {
@@ -95,13 +99,12 @@ export class Residents {
     this.dialog.querySelector('img')!.src = assetUrl('assets/characters/pnj/' + actor.art.portrait, import.meta.env.BASE_URL);
     this.dialog.querySelector('h2')!.textContent = actor.art.name;
     this.dialog.querySelector('small')!.textContent = actor.resident.data.role;
-    this.dialog.querySelector('p')!.textContent = actor.resident.data.greeting;
+
     this.dialog.querySelector<HTMLInputElement>('#offer-craft')!.hidden = actor.resident.data.id !== 'pierre';
     this.dialog.querySelector<HTMLInputElement>('#offer-shop')!.hidden = actor.resident.data.id !== 'mathi';
     this.dialog.querySelector<HTMLInputElement>('#offer-challenge')!.hidden = actor.resident.data.id !== 'emilie';
     this.showGiftButton();
-    this.dialog.showModal();
-    this.gift(actor.resident.data.id, this.dialog);
+    void this.conversation.open(this.speaking, actor.resident.data.greeting, this.gift(this.speaking), () => this.save);
   }
 
   private showGiftButton() {
@@ -109,6 +112,7 @@ export class Residents {
   }
 
   sync(save: Save) {
+    this.save = save;
     this.pendingGifts = [...this.presents.keys()].filter(id => gifts(journey(save), id).length);
     this.showGiftButton();
   }

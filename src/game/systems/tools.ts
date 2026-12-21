@@ -41,11 +41,10 @@ export class Tools {
     }, options);
   }
 
-  async gift(id: string, dialog: HTMLDialogElement): Promise<void> {
+  async gift(id: string): Promise<string | undefined> {
     const tool = toolIds.find(key => tools[key].from === id);
     if (!tool || this.state?.inventory[tool]) return;
-    const text = dialog.querySelector('p')!;
-    const greeting = text.textContent;
+
     try {
       let added = false;
       const save = await this.repository.update(current => {
@@ -55,11 +54,8 @@ export class Tools {
       });
       if (this.abort.signal.aborted) return;
       this.apply(save);
-      if (added) {
-        if (dialog.open && text.textContent === greeting) text.textContent = tools[tool].gift;
-        else this.notify('Dans le sac · ' + items.get(tool)!.name);
-      }
-    } catch { this.notify('Cadeau non sauvegardé. Reparle-moi !', true); }
+      if (added) return tools[tool].gift;
+    } catch { return 'Cadeau non sauvegardé. Reparle-moi !'; }
   }
 
   resources() { return this.views.map(v => ({ resource: v.data })); }

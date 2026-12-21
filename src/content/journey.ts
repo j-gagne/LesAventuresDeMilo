@@ -1,3 +1,6 @@
+import type { ItemId } from './catalog';
+import type { Tool } from './harvest';
+
 export const challengeXP = 10;
 export interface Level {
   threshold: number;
@@ -29,13 +32,72 @@ export const levels: readonly Level[] = [
   { threshold: 4370, gift: 'both', furniture: 'gold-trophy' },
 ];
 
-export const missions = [
-  { id: 'axe', guide: 'za', title: 'Ma première hache', text: 'Va voir Za. Elle te donnera ta hache !', target: 'za', reward: 'Hache', icon: 'axe' },
-  { id: 'pickaxe', guide: 'jo', title: 'Ma première pioche', text: 'Va voir Jo sur la place. Il te donnera ta pioche !', target: 'jo', reward: 'Pioche', icon: 'pickaxe' },
-  { id: 'watering-can', guide: 'flo', title: 'Mon arrosoir', text: 'Retrouve Flo près du verger. Elle a un arrosoir pour toi !', target: 'flo', reward: 'Arrosoir', icon: 'watering-can' },
-  { id: 'tree', guide: 'za', title: 'Mon premier arbre', text: 'Donne trois coups de hache sur un érable. Termine le défi si une étoile brille !', requires: 'axe', target: 'tree', reward: 'Bûches et branches', icon: 'log' },
-  { id: 'vegetable', guide: 'flo', title: 'Mon premier légume', text: 'Au potager, arrose une pousse ou récolte un légume mûr.', requires: 'watering-can', target: 'vegetable', reward: 'Légume récolté', icon: 'carrot' },
-  { id: 'chair', guide: 'pierre', title: 'Ma première chaise', text: 'Apporte quatre bûches à Pierre. Fabrique une chaise avec lui !', requires: 'tree', target: 'pierre', reward: 'Chaise', icon: 'chair' },
-  { id: 'decorate', guide: 'sophie', title: 'Chez moi', text: 'Entre dans ta maison. Touche Décorer et place un meuble.', target: 'home', reward: 'Bouquet', icon: 'bouquet', bonus: 'bouquet' },
+
+export type Objective =
+  | { kind: 'tool'; item: Tool }
+  | { kind: 'harvest'; crop: 'tree' | 'vegetable' }
+  | { kind: 'craft'; furniture: string }
+  | { kind: 'decorate' }
+  | { kind: 'dialogue'; id: string; message: string }
+  | { kind: 'challenge'; id: string; action: string };
+
+export type Unlock = { kind: 'area' | 'interaction' | 'event'; id: string };
+type Prize = Pick<Level, 'coins' | 'furniture'>;
+export interface Mission {
+  id: string;
+  adventure: string;
+  guide: string;
+  title: string;
+  text: string;
+  target: string;
+  reward: string;
+  icon: ItemId | 'chair' | 'bouquet';
+  requires?: readonly string[];
+  objectives: readonly Objective[];
+  prize?: { automatic: Prize } | { choices: Readonly<Record<string, Prize>> };
+  unlocks?: readonly Unlock[];
+}
+
+export const chapters = [
+  { id: 'prologue', village: 'erables', title: 'Mes trois outils', requires: [] },
+  { id: 'mystery', village: 'erables', title: 'Le mystère des Érables', requires: ['axe', 'pickaxe', 'watering-can'] },
+];
+export const adventures = [
+  { id: 'tools', chapter: 'prologue', category: 'main' },
+  { id: 'introduction', chapter: 'mystery', category: 'main' },
+  { id: 'village', chapter: 'prologue', category: 'side' },
 ] as const;
-export type Mission = typeof missions[number];
+
+export const missions: readonly Mission[] = [
+  { id: 'axe', adventure: 'tools', guide: 'za', title: 'Ma première hache', text: 'Va voir Za. Elle te donnera ta hache !',
+    target: 'za', reward: 'Hache', icon: 'axe', objectives: [{ kind: 'tool', item: 'axe' }] },
+  { id: 'pickaxe', adventure: 'tools', guide: 'jo', title: 'Ma première pioche', text: 'Va voir Jo sur la place. Il te donnera ta pioche !',
+    target: 'jo', reward: 'Pioche', icon: 'pickaxe', objectives: [{ kind: 'tool', item: 'pickaxe' }] },
+  { id: 'watering-can', adventure: 'tools', guide: 'flo', title: 'Mon arrosoir', text: 'Retrouve Flo près du verger. Elle a un arrosoir pour toi !',
+    target: 'flo', reward: 'Arrosoir', icon: 'watering-can', objectives: [{ kind: 'tool', item: 'watering-can' }] },
+  { id: 'erables.intro', adventure: 'introduction', guide: 'za', title: 'Une nouvelle de Za',
+    text: 'Retrouve Za sur la place et écoute ce qu’elle a découvert.', target: 'za',
+    reward: 'Le début du mystère', icon: 'maple-leaves',
+    objectives: [
+      { kind: 'dialogue', id: 'za.tools', message: 'Milo ! Maintenant que tu as tes trois outils, tu es prêt pour une grande aventure !' },
+      { kind: 'dialogue', id: 'za.map', message: 'J’ai trouvé un morceau de vieille carte près de la rivière. Je crois qu’elle cache un secret !' },
+      { kind: 'dialogue', id: 'za.forest', message: 'Flo a aussi remarqué quelque chose d’étrange près de la forêt. Nous allons avoir besoin de ton aide.' },
+    ], unlocks: [{ kind: 'event', id: 'erables.introduced' }] },
+  { id: 'tree', adventure: 'village', guide: 'za', title: 'Mon premier arbre',
+    text: 'Donne trois coups de hache sur un érable. Termine le défi si une étoile brille !',
+    requires: ['axe'], target: 'tree', reward: 'Bûches et branches', icon: 'log', objectives: [{ kind: 'harvest', crop: 'tree' }] },
+  { id: 'vegetable', adventure: 'village', guide: 'flo', title: 'Mon premier légume',
+    text: 'Au potager, arrose une pousse ou récolte un légume mûr.',
+    requires: ['watering-can'], target: 'vegetable', reward: 'Légume récolté', icon: 'carrot', objectives: [{ kind: 'harvest', crop: 'vegetable' }] },
+  { id: 'chair', adventure: 'village', guide: 'pierre', title: 'Ma première chaise', text: 'Apporte quatre bûches à Pierre. Fabrique une chaise avec lui !',
+    requires: ['tree'], target: 'pierre', reward: 'Chaise', icon: 'chair', objectives: [{ kind: 'craft', furniture: 'chair' }] },
+  { id: 'decorate', adventure: 'village', guide: 'sophie', title: 'Chez moi', text: 'Entre dans ta maison. Touche Décorer et place un meuble.',
+    target: 'home', reward: 'Bouquet', icon: 'bouquet', objectives: [{ kind: 'decorate' }], prize: { automatic: { furniture: 'bouquet' } } },
+];
+
+export const interlude = {
+  event: 'erables.introduced',
+  journal: 'Za t’a confié son secret. Tu peux explorer le village à ton rythme !',
+  guide: 'za',
+  message: 'Merci de ton aide, Milo ! En attendant la suite, amuse-toi au village !',
+};

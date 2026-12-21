@@ -15,6 +15,13 @@ test('profil, carnet, itinéraire vers Jo et remise de la pioche', async ({ page
   await page.screenshot({ path: info.outputPath('profile.png') });
   await page.locator('#village-close').tap();
   await page.locator('#journal-button').tap();
+  await expect(page.locator('.mission-header h2')).toContainText('Mes trois outils');
+  await expect(page.locator('[data-mission]')).toHaveCount(3);
+  await expect(page.locator('#village-content')).not.toContainText('mystère');
+  await page.getByText('Missions secondaires').tap();
+  await expect(page.locator('[data-mission=decorate]')).toBeVisible();
+  await expect(page.locator('[data-mission=chair]')).toHaveCount(0);
+  await page.getByText('Histoire principale').tap();
   await page.locator('[data-mission=pickaxe]').tap();
   await page.screenshot({ path: info.outputPath('book.png') });
   await page.getByText('M’y conduire').tap();

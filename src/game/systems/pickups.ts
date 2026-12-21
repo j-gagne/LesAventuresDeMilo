@@ -179,7 +179,7 @@ export class Pickups {
     } finally { this.busy = false; }
   }
 
-  gift(id: string, dialog: HTMLDialogElement): void { void this.tools.gift(id, dialog); }
+  gift(id: string) { return this.tools.gift(id); }
 
   cancel(): void { this.tools.cancel(); this.target = undefined; this.chests.cancel(); }
 

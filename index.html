@@ -112,6 +112,7 @@
     <dialog id="greeting" aria-labelledby="resident-name" aria-describedby="resident-message" lang="fr">
       <img alt="" width="112" height="112">
       <div>
+        <button type="button" id="resident-replay" aria-label="Réécouter le message">🔊</button>
         <h2 id="resident-name"></h2>
         <small></small>
         <p id="resident-message"></p>
@@ -122,6 +123,7 @@
         <input id="offer-challenge" type="button" value="Exercices libres" hidden>
         <input id="paid-challenge" type="button" value="Défi">
         <input id="offer-shop" type="button" value="Magasin" hidden>
+        <button type="button" id="resident-next" hidden>Suite →</button>
         <button type="submit" autofocus>Au revoir !</button>
       </form>
     </dialog>

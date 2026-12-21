@@ -1,7 +1,8 @@
-import { levels, missions, type Level, type Mission } from '../content/journey';
-import { education } from '../content/education';
+import { interlude, levels, missions, type Level, type Mission } from '../content/journey';
+import { Narration } from './narration';
 import { furnishing } from '../content/house';
-import { availableMissions, claimGift, gifts, journey, progress, status, type Journey } from '../domain/journey';
+import { adventureOf, availableMissions, chapter, claimGift, gifts, journey, missionProgress,
+  progress, status, unlocked, type Journey } from '../domain/journey';
 import type { Save } from '../domain/inventory';
 import { localSave, type snapshot } from '../services/saveRepository';
 import { settingsPanel } from './settings';
@@ -31,7 +32,7 @@ export class VillageUI {
   private save?: Save;
   private disposeMap: (() => void) | undefined;
   private celebration: number[] = [];
-  private narration: SpeechSynthesisUtterance | undefined;
+  private readonly narration = new Narration();
   private busy = false;
   private after: (() => void) | undefined;
 
@@ -59,7 +60,7 @@ export class VillageUI {
       this.after = undefined;
     }, options);
     document.addEventListener('close', () => window.setTimeout(() => this.congratulate(), 0), { ...options, capture: true });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) this.stop(); }, options);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.narration.stop(); }, options);
   }
 
   sync(s: Save) {
@@ -81,26 +82,11 @@ export class VillageUI {
     this.congratulate();
   }
 
-  private stop() {
-    if (this.narration) window.speechSynthesis?.cancel();
-    this.narration = undefined;
-  }
-
-  private speak(text: string) {
-    this.stop();
-    if (!window.speechSynthesis) return;
-    const voice = new SpeechSynthesisUtterance(text);
-    voice.rate = education.rate;
-    voice.lang = education.language;
-    this.narration = voice;
-    window.speechSynthesis.speak(voice);
-  }
-
   private celebrationTimer?: number;
 
   private cleanup() {
     window.clearTimeout(this.celebrationTimer);
-    this.stop();
+    this.narration.stop();
     this.disposeMap?.();
     this.disposeMap = undefined;
     this.content.replaceChildren();
@@ -197,21 +183,28 @@ export class VillageUI {
     const list = el('div', '', 'mission-list'), details = el('div', '', 'mission-detail');
     const pages = el('div', '', 'mission-pages');
     pages.append(list, details);
-    this.content.append(el('h2', 'Mes missions'), pages);
+    const current = chapter(j);
+    const main = missions.filter(m => adventureOf(m).chapter === current.id && adventureOf(m).category === 'main');
+    const count = main.filter(m => j.completed.includes(m.id)).length;
+    const heading = el('h2', current.title + '  ·  ' + count + '/' + main.length);
+    const header = el('div', '', 'mission-header');
+    header.append(heading);
+    this.content.append(header, pages);
     const select = (m: Mission) => {
       const state = status(j, m), figure = el('div', '', 'mission-art');
       for (const b of list.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.mission === m.id));
       figure.append(pictureOf(character(m.guide).image, character(m.guide).name), pictureOf(illustration(m)));
-      const locked = state === 'Verrouillée', done = state === 'Terminée';
-      const required = 'requires' in m ? missions.find(o => o.id === m.requires) : undefined;
-      const text = done ? 'Bravo ! Mission terminée.' : locked ? 'Commence par la mission ' + required!.title + '.' : m.text;
+      const done = state === 'Terminée';
+      const text = done && m.unlocks?.some(u => u.id === interlude.event) ? interlude.journal :
+        done ? 'Bravo ! Mission terminée.' : m.text;
       const meter = el('progress');
-      const hits = Object.entries(this.save!.harvest ?? {}).reduce((n,[id,p]) => id.startsWith('erables.maple.') ? Math.max(n,p.hits) : n, 0);
-      meter.max = m.id === 'tree' ? 3 : 1;
-      meter.value = done ? meter.max : m.id === 'tree' ? hits : 0;
+      const { value, total } = missionProgress(this.save!, m);
+      meter.max = total;
+      meter.value = value;
+      meter.setAttribute('aria-label', 'Progression');
       const buttons = el('div', '', 'mission-actions');
-      buttons.append(action('Écouter', () => this.speak(text)));
-      if (!done && !locked) {
+      buttons.append(action('🔊 Écouter', () => this.narration.speak(text)));
+      if (!done) {
         const follow = async (go: boolean) => {
           const saved = await this.update((old,s) => ({ ...s, journey: { ...old,
             tracking: old.completed.includes(m.id) || (!go && old.tracking === m.id) ? '' : m.id } }));
@@ -222,20 +215,37 @@ export class VillageUI {
         buttons.append(action(j.tracking === m.id ? 'Ne plus suivre' : 'Suivre', () => void follow(false)),
           action('M’y conduire', () => void follow(true), 'green'));
       }
-      details.replaceChildren(figure, el('strong', text), meter, el('span', 'Récompense · ' + m.reward), buttons);
-      this.speak(text);
+      details.replaceChildren(figure, el('strong', text), meter, el('span', value + '/' + total + ' · Récompense · ' + m.reward), buttons);
+      this.narration.speak(text);
     };
-    for (const m of missions) {
-      const b = action('', () => select(m));
-      b.dataset.mission = m.id;
-      const text = el('span', m.title);
-      text.append(el('small', character(m.guide).name + ' · ' + status(j,m)));
-      b.append(pictureOf(illustration(m)), text);
-      list.append(b);
+    const visible = missions.filter(m => status(j, m) !== 'Verrouillée');
+    const waiting = unlocked(j, 'event', interlude.event);
+    const preferred = visible.find(m => m.id === j.tracking) ??
+      (waiting ? visible.find(m => m.unlocks?.some(u => u.id === interlude.event)) : undefined) ??
+      availableMissions(j)[0] ?? visible[0]!;
+    const show = (group: string) => {
+      for (const b of header.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.group === group));
+      list.replaceChildren();
+      const entries = visible.filter(m => adventureOf(m).category === group);
+      entries.sort((a,b) => Number(j.completed.includes(a.id)) - Number(j.completed.includes(b.id)));
+      for (const m of entries) {
+        const b = action('', () => select(m));
+        b.dataset.mission = m.id;
+        const text = el('span', m.title);
+        text.append(el('small', character(m.guide).name + ' · ' + status(j,m)));
+        b.append(pictureOf(illustration(m)), text);
+        list.append(b);
+      }
+      select(entries.includes(preferred) ? preferred : entries[0]!);
+      list.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
+    };
+    for (const group of ['main', 'side'] as const) {
+      if (!visible.some(m => adventureOf(m).category === group)) continue;
+      const b = action(group === 'main' ? 'Histoire principale' : 'Missions secondaires', () => show(group));
+      b.dataset.group = group;
+      header.append(b);
     }
-    const active = missions.find(m => m.id === j.tracking) ?? availableMissions(j)[0] ?? missions[0];
-    select(active);
-    list.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
+    show(adventureOf(preferred).category);
     const ids = availableMissions(j).map(m => m.id);
     if (ids.some(id => !j.seen.includes(id))) void this.update((old,s) => ({ ...s,
       journey: { ...old, seen: [...new Set([...old.seen, ...ids])] } }));
