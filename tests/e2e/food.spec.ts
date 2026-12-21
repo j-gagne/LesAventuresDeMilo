@@ -33,7 +33,7 @@ test('repas, sauvegarde, chaise et lit', async ({ page }, info) => {
   await page.getByRole('button', { name: 'Pomme × 2' }).tap();
   await page.locator('#eat').evaluate((b: HTMLButtonElement) => { b.click(); b.click(); });
   await animation('eat');
-  await expect(page.locator('#powers')).toContainText(/1:5|2:00/);
+  await expect(page.locator('#powers')).toContainText(/1 min 5\d s|2 min 0 s/);
   await animation('idle');
   await page.reload();
   await expect(page.locator('#powers span')).toHaveCount(1);

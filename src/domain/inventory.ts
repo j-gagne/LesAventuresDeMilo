@@ -1,3 +1,4 @@
+import { validJourney, type Journey } from './journey';
 import type { Powers } from '../content/food';
 import { validPowers } from './food';
 import { validHouse, type House } from './house';
@@ -34,6 +35,7 @@ function validAdventure(a: AdventureState) {
 }
 
 export interface Save {
+  journey?: Journey;
   adventure?: AdventureState;
   powers?: Powers;
   houses?: Record<string, House>;
@@ -58,6 +60,7 @@ export function parseSave(raw: unknown): Save {
   }
   const state = raw as Partial<Save> | null;
   if (!state || state.schemaVersion !== 2 ||
+      (state.journey !== undefined && !validJourney(state.journey)) ||
       (state.adventure !== undefined && !validAdventure(state.adventure)) ||
       (state.powers !== undefined && !validPowers(state.powers)) ||
       typeof state.activeMs !== 'number' || !Number.isSafeInteger(state.activeMs) || state.activeMs < 0 ||

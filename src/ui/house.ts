@@ -40,7 +40,7 @@ export class HouseUI {
   constructor(private readonly actions: Actions, private readonly debug: boolean) {
     const options = { signal: this.abort.signal };
     element('home').hidden = false;
-    for (const [id, asset] of [['go-home', 'door-closed'], ['decorate', 'chair'], ['my-chest', 'chest-closed']] as const) {
+    for (const [id, asset] of [['decorate', 'chair'], ['my-chest', 'chest-closed']] as const) {
       button(id).querySelector('img')!.src = picture(asset);
     }
     const on = (id: string, run: () => void) => button(id).addEventListener('click', () => {
@@ -112,16 +112,47 @@ export class HouseUI {
     this.select();
   }
 
+  private drag: { source: Piece; previous: Piece | undefined } | undefined;
+
+  movePiece(start: Point, point: Point, drop: boolean) {
+    if (!this.editing || this.busy) return;
+    if (!this.drag) {
+      const source = this.preview ?? this.hit(start);
+      if (!source) return;
+      this.drag = { source, previous: this.preview };
+    }
+    const p = snap(this.drag.source, point, this.house.pieces);
+    if (p.at?.x !== this.preview?.at?.x || p.at?.y !== this.preview?.at?.y || !this.preview) this.select(p);
+    this.hint.textContent = this.valid ? '✓ Relâche pour placer' : '✕ Pas ici !';
+    this.hint.dataset.valid = String(this.valid);
+    if (drop) {
+      if (this.valid) { this.drag = undefined; delete this.hint.dataset.valid; this.actions.save(p); }
+      else this.cancelDrag();
+    }
+  }
+
+  cancelDrag() {
+    if (!this.drag) return;
+    const previous = this.drag.previous;
+    this.drag = undefined;
+    delete this.hint.dataset.valid;
+    this.select(previous);
+  }
+
+  private hit(point: Point) {
+    return this.house.pieces.filter(p => p.at).sort((a,b) => b.at!.y - a.at!.y).find(p => {
+      const box = bounds(p);
+      return point.x >= box.x && point.x <= box.x + box.width && point.y >= box.y && point.y <= box.y + box.height;
+    });
+  }
+
   tap(point: Point): void {
     if (this.busy) return;
     if (this.preview) {
       this.select(snap(this.preview, point, this.house.pieces));
       return;
     }
-    const hit = this.house.pieces.filter(p => p.at).find(p => {
-      const box = bounds(p);
-      return point.x >= box.x && point.x <= box.x + box.width && point.y >= box.y && point.y <= box.y + box.height;
-    });
+    const hit = this.hit(point);
     if (hit) this.select(hit);
   }
 

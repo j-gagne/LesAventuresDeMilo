@@ -9,6 +9,7 @@ import './ui/shop.css';
 import './ui/challenge.css';
 import './ui/reading.css';
 import './ui/math.css';
+import './ui/village.css';
 import { mathDebug } from './ui/mathDebug';
 
 const parent = document.querySelector<HTMLElement>('#game');

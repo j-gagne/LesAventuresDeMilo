@@ -66,7 +66,10 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 | 4G | Agrandissement de la maison et décoration extérieure | À définir |
 | 5B Défis intégrés | Priorité avant les mathématiques | Récoltes, fabrication, coffres et habitants, gains uniquement après réussite |
 | 5C Mathématiques interactives | Huit familles de défis dans LesAventuresDeMilo | Répartition français et maths configurable, essais isolés en debug |
-| 5 Missions | Carnet, dialogues, récompenses, pont | Progression persistante, choix cadeau, monde transformé, pas de récompense double |
+| [5D Progression](docs/phase-5d-progression.md) | Profil, 20 niveaux, cadeaux et décoration tactile | Terminée et validée sur iPhone |
+| [5E Carte](docs/phase-5e-carte.md) | Terrain réel, trajets et guidage | Terminée et validée sur iPhone |
+| [5F Carnet](docs/phase-5f-missions.md) | Sept missions d’apprentissage du village | Terminée et validée sur iPhone |
+| 5 Missions restantes | Dialogues, récompenses, pont | Progression persistante, choix cadeau, monde transformé, pas de récompense double |
 | 6 Éducation | Lecture source commune, maths, audio | Fallback offline, essais illimités, aide, résultats locaux, difficulté indépendante; tests de contenu |
 | 7 Érables V1 | Missions du chapitre, 5 compagnons, pêche et soccer, économie | Parcours complet jusqu'à gare, exploration libre, aucune mécanique punitive |
 | 8 Finition | Jour/nuit, météo, musique, PWA, performance | Tests iPhone, reprise fiable, offline après cache, audio contrôlable, lisibilité |

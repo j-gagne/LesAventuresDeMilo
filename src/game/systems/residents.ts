@@ -1,3 +1,4 @@
+import { gifts, journey } from '../../domain/journey';
 import type { Adventure } from '../../ui/adventure';
 import type { Save } from '../../domain/inventory';
 import { localSave } from '../../services/saveRepository';
@@ -9,6 +10,7 @@ import { canTravel } from '../../domain/collisions';
 import { assetUrl } from '../../platform/assetUrl';
 
 export function loadResidents(scene: Phaser.Scene, definitions: ResidentDefinition[]): void {
+  for (const key of ['vert', 'violet']) scene.load.image('present.' + key, assetUrl('assets/phase5d/' + key + '.png', import.meta.env.BASE_URL));
   for (const { id } of definitions) {
     const art = kit.characters.find(c => c.id === id)!;
     scene.load.spritesheet('npc.' + id, assetUrl('assets/characters/pnj/' + art.sprite, import.meta.env.BASE_URL),
@@ -37,6 +39,8 @@ function createActor(scene: Phaser.Scene, data: ResidentDefinition, world: World
 type Actor = ReturnType<typeof createActor>;
 
 export class Residents {
+  private readonly presents = new Map<string, Phaser.GameObjects.Image>();
+  private pendingGifts: string[] = [];
   private speaking = '';
   private readonly actors: Actor[];
   private readonly action = document.querySelector<HTMLButtonElement>('#talk')!;
@@ -47,12 +51,17 @@ export class Residents {
 
   constructor(private readonly scene: Phaser.Scene, private readonly world: World,
     definitions: ResidentDefinition[], private readonly pause: (open: boolean) => void,
-    private readonly gift: (id: string, dialog: HTMLDialogElement) => void, adventure: Adventure, apply: (save: Save) => void) {
+    private readonly gift: (id: string, dialog: HTMLDialogElement) => void, adventure: Adventure, apply: (save: Save) => void, showGift: (id: string) => void) {
     this.actors = definitions.map(data => createActor(scene, data, world));
     const options = { signal: this.abort.signal };
     document.querySelector('#offer-challenge')!.addEventListener('click', () => {
       adventure.free(this.speaking, () => this.dialog.close());
     }, options);
+    for (const id of ['flo', 'za']) {
+      const marker = scene.add.image(0, 0, 'present.' + (id === 'flo' ? 'vert' : 'violet')).setDisplaySize(38, 38).setVisible(false);
+      this.presents.set(id, marker);
+    }
+    this.dialog.querySelector('#offer-gift')!.addEventListener('click', () => showGift(this.speaking), options);
     const paid = this.dialog.querySelector<HTMLInputElement>('#paid-challenge')!;
     paid.addEventListener('click', async () => {
       if (paid.disabled) return;
@@ -90,8 +99,22 @@ export class Residents {
     this.dialog.querySelector<HTMLInputElement>('#offer-craft')!.hidden = actor.resident.data.id !== 'pierre';
     this.dialog.querySelector<HTMLInputElement>('#offer-shop')!.hidden = actor.resident.data.id !== 'mathi';
     this.dialog.querySelector<HTMLInputElement>('#offer-challenge')!.hidden = actor.resident.data.id !== 'emilie';
+    this.showGiftButton();
     this.dialog.showModal();
     this.gift(actor.resident.data.id, this.dialog);
+  }
+
+  private showGiftButton() {
+    this.dialog.querySelector<HTMLInputElement>('#offer-gift')!.hidden = !this.pendingGifts.includes(this.speaking);
+  }
+
+  sync(save: Save) {
+    this.pendingGifts = [...this.presents.keys()].filter(id => gifts(journey(save), id).length);
+    this.showGiftButton();
+  }
+
+  follow(id: string) {
+    this.pending = this.actors.find(a => a.resident.data.id === id);
   }
 
   cancel(): void { this.pending = undefined; }
@@ -127,11 +150,14 @@ export class Residents {
       const visible = x > camera.scrollX - 160 && x < camera.scrollX + camera.width + 160 &&
         y > camera.scrollY - 160 && y < camera.scrollY + camera.height + 200;
       sprite.setVisible(visible).setActive(visible);
+      const present = this.presents.get(resident.data.id);
+      present?.setVisible(visible && this.pendingGifts.includes(resident.data.id));
       if (!visible) continue;
       if (actor === this.pending) resident.face(player);
       else if (!this.dialog.open) resident.advance(Math.min(ms, 100), player);
       const p = resident.position;
       sprite.setPosition(p.x, p.y);
+      present?.setPosition(p.x, p.y - 98).setDepth(p.y + 2);
       if (sprite.depth !== p.y) sprite.setDepth(p.y);
       sprite.play(key + '.' + resident.facing + (resident.walking ? '.walk' : '.idle'), true);
       const d = distance(player, p);

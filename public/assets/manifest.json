@@ -1,6 +1,13 @@
 {
   "schemaVersion": 1,
   "assets": [
+    {"id":"journey.face","path":"phase5d/face.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-5D-5F.zip"},
+    {"id":"journey.sac","path":"phase5d/sac.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-5D-5F.zip"},
+    {"id":"journey.maison","path":"phase5d/maison.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-5D-5F.zip"},
+    {"id":"journey.vert","path":"phase5d/vert.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-5D-5F.zip"},
+    {"id":"journey.violet","path":"phase5d/violet.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-5D-5F.zip"},
+    {"id":"journey.saut","path":"phase5d/saut.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-5D-5F.zip"},
+    {"id":"journey.stars","path":"phase5d/stars.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-5D-5F.zip"},
     {"id":"phase4d.milo-sit","path":"phase4d/spritesheets/milo-sit.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-kit-phase-4D.zip"},
     {"id":"phase4d.milo-sit-eat","path":"phase4d/spritesheets/milo-sit-eat.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-kit-phase-4D.zip"},
     {"id":"phase4d.milo-sit-drink","path":"phase4d/spritesheets/milo-sit-drink.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-kit-phase-4D.zip"},

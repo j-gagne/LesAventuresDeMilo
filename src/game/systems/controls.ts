@@ -5,6 +5,8 @@ import type { Point } from '../../domain/geometry';
 
 interface Commands {
   manual: (vector: Point, takeControl: boolean) => void;
+  drag?: (start: Point, current: Point, drop: boolean) => void;
+  cancelDrag?: () => void;
   destination: (point: Point) => void;
   cancel: () => void;
   toWorld: (client: Point) => Point;
@@ -54,6 +56,7 @@ export class Controls {
     this.setSuspended('visibility', document.hidden);
   }
 
+  setVillage(open: boolean) { this.setSuspended('village', open); }
   setChallenge(open: boolean): void { this.setSuspended('challenge', open); }
   setBag(open: boolean): void { this.setSuspended('bag', open); }
   setDialogue(open: boolean): void { this.setSuspended('dialogue', open); }
@@ -66,6 +69,7 @@ export class Controls {
     this.reset();
   }
   reset(): void {
+    this.commands.cancelDrag?.();
     const owner = this.owner;
     const tap = this.tap;
     this.owner = null;
@@ -128,6 +132,7 @@ export class Controls {
   private readonly worldMove = (event: PointerEvent): void => {
     if (!this.tap || event.pointerId !== this.tap.id) return;
     if (Math.hypot(event.clientX - this.tap.client.x, event.clientY - this.tap.client.y) > settings.tap.tolerance) this.tap.moved = true;
+    if (this.tap.moved) this.commands.drag?.(this.tap.world, this.commands.toWorld({ x: event.clientX, y: event.clientY }), false);
   };
   private readonly worldUp = (event: PointerEvent): void => {
     if (!this.tap || event.pointerId !== this.tap.id) return;
@@ -135,10 +140,11 @@ export class Controls {
     const tap = this.tap;
     this.tap = null;
     if (this.surface.hasPointerCapture(event.pointerId)) this.surface.releasePointerCapture(event.pointerId);
+    if (!this.suspended && tap.moved) this.commands.drag?.(tap.world, this.commands.toWorld({ x: event.clientX, y: event.clientY }), true);
     if (!this.suspended && this.owner === null && !this.keys.size && !tap.moved && performance.now() - tap.time <= settings.tap.maxDurationMs) this.commands.destination(tap.world);
   };
   private readonly worldCancel = (event: PointerEvent): void => {
-    if (this.tap?.id === event.pointerId) { this.tap = null; this.commands.cancel(); }
+    if (this.tap?.id === event.pointerId) { this.tap = null; this.commands.cancelDrag?.(); this.commands.cancel(); }
   };
   private isMovementKey(event: KeyboardEvent): boolean { return ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyZ', 'KeyQ'].includes(event.code); }
   private readonly keyDown = (event: KeyboardEvent): void => {
@@ -149,6 +155,7 @@ export class Controls {
     if (event.repeat && !this.keys.has(event.code)) return;
     const tap = this.tap;
     this.tap = null;
+    if (tap) this.commands.cancelDrag?.();
     if (tap && this.surface.hasPointerCapture(tap.id)) this.surface.releasePointerCapture(tap.id);
     this.keys.add(event.code);
     this.emit(true);

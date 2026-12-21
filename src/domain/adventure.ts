@@ -1,3 +1,5 @@
+import { earn } from './journey';
+import { challengeXP } from '../content/journey';
 import { education } from '../content/education';
 import { chestDelayMs } from '../content/erables-chests';
 import { harvestRules, type Resource } from '../content/harvest';
@@ -119,7 +121,7 @@ export function attempt(current: Save, before: Save, a: Action, solved?: { seria
     const coins = rewards.find(r => r.item === 'coin');
     if (coins) coins.quantity += coin.quantity;
     else rewards.push(coin);
-    next = grant(next, extra);
+    next = earn(grant(next, extra), challengeXP);
   }
   if (final && kind) {
     const pending = { ...data.pending };

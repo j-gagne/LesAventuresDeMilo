@@ -106,7 +106,12 @@ export class HouseView {
       if (piece === preview) {
         const rect = bounds(piece);
         img.setAlpha(0.85).setDepth(409);
-        this.grid.lineStyle(3, valid ? 0xabff79 : 0xff5348).strokeRect(rect.x, rect.y, rect.width, rect.height);
+        const color = valid ? 0xabff79 : 0xff5348;
+        this.grid.lineStyle(3, color).strokeRect(rect.x, rect.y, rect.width, rect.height);
+        const cx = rect.x + rect.width, cy = rect.y;
+        this.grid.fillStyle(color).fillCircle(cx, cy, 11).lineStyle(3, 0x302508);
+        if (valid) this.grid.lineBetween(cx - 6, cy, cx - 1, cy + 5).lineBetween(cx - 1, cy + 5, cx + 6, cy - 5);
+        else this.grid.lineBetween(cx - 5, cy - 5, cx + 5, cy + 5).lineBetween(cx - 5, cy + 5, cx + 5, cy - 5);
       }
     }
   }

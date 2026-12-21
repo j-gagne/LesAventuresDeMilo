@@ -51,7 +51,7 @@ export class Pickups {
       img.src = icon(id);
       img.alt = items.get(id)!.name;
       const seconds = Math.ceil((this.powers![id]! - now) / 1000);
-      badge.append(img, Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0'));
+      badge.append(img, Math.floor(seconds / 60) + ' min ' + seconds % 60 + ' s');
       if (id === 'blueberry' && radar) badge.append(' ' + radar);
       return badge;
     }));
