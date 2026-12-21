@@ -35,17 +35,17 @@
       </aside>
       <button id="touch-probe" type="button" hidden>Test tactile</button>
     </div>
-    <button id="bag-open" class="wood-button" aria-haspopup="dialog" aria-keyshortcuts="I" hidden>
-      <svg width="36" height="36" viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
-        <path fill="#603718" d="M10 6V1h12v5h4v4h2v5h3v13h-4v3H5v-3H1V15h3v-5h2V6zm3 0h6V4h-6z"/>
-        <path fill="#b3652a" d="M6 12h20v16H6zM3 18h2v8H3zm24 0h2v8h-2z"/>
-        <path fill="#e5a447" d="M8 8h16v2h2v5h-2v2H8v-2H6v-5h2zM9 21h14v6H9z"/>
-        <path fill="#ffdb81" d="M9 9h13v2H9zM9 21h14v2H9z"/>
-        <path fill="#643916" d="M13 13h6v7h-6z"/><path fill="#ffe684" d="M15 15h2v3h-2z"/>
-      </svg>Mon sac
-    </button>
+    <div id="village-hud" hidden>
+      <button id="profile-button" aria-label="Profil de Milo"><img alt=""><b></b></button>
+      <span id="purse"><img alt="Pièces"><b></b></span>
+      <button id="bag-open" class="wood-button" aria-haspopup="dialog" aria-keyshortcuts="I" hidden><img alt="">Mon sac</button>
+      <button id="go-home" class="wood-button"><img alt="">Maison</button>
+      <button id="journal-button" class="wood-button" aria-label="Missions"><svg xmlns="http://www.w3.org/2000/svg" width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><g stroke="#633316" stroke-width="2.4" stroke-linejoin="round"><path fill="#c98033" d="M7 5H28Q35 5 31 13H13Z"/><path fill="#ffdd85" d="M5 33L5 9Q5 3 11 5H28Q24 5 24 11V33Z"/><path fill="#efab48" d="M2 27H21Q20 35 26 34H7Q1 34 2 27Z"/><path d="M10 12H20M10 17H17M10 22H19"/></g></svg></button>
+      <button id="map-button" class="wood-button" aria-label="Carte"><img alt=""></button>
+    </div>
+    <button id="tracking" hidden></button>
+    <dialog id="village-panel" lang="fr"><button id="village-close" aria-label="Fermer">×</button><div id="village-content"></div></dialog>
     <div id="home" hidden>
-      <button id="go-home" class="wood-button"><img width="40" height="40" alt="">Maison</button>
       <div id="indoors" hidden>
         <button id="rise" class="wood-button" hidden>Se relever</button>
         <button id="decorate" class="wood-button"><img width="36" height="40" alt="">Décorer</button>
@@ -117,6 +117,7 @@
         <p id="resident-message"></p>
       </div>
       <form method="dialog">
+        <input id="offer-gift" type="button" value="Mon cadeau" hidden>
         <input id="offer-craft" type="button" value="Fabriquer un objet" hidden>
         <input id="offer-challenge" type="button" value="Exercices libres" hidden>
         <input id="paid-challenge" type="button" value="Défi">

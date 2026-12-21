@@ -1,3 +1,4 @@
+import { challengeXP } from '../content/journey';
 import kit from '../../art/incoming/pnj-v2/manifest.json';
 import { attempt, keyOf, type Action, type Resolution } from '../domain/adventure';
 import { checkpoint } from '../domain/chests';
@@ -33,11 +34,11 @@ export class Adventure {
       document.querySelector<HTMLDialogElement>('#greeting[open]');
     const transact = async (solved?: { serial: number; word: string }) => {
       let outcome: Resolution;
-      await this.repository.update(current => {
+      const committed = await this.repository.update(current => {
         outcome = attempt(checkpoint(current, now), before, action, solved);
         return outcome.save;
       });
-      return outcome!;
+      return { ...outcome!, save: committed };
     };
     try {
       const first = await transact();
@@ -78,7 +79,7 @@ export class Adventure {
     const banner = document.createElement('div');
     banner.className = 'earned';
     banner.setAttribute('role', 'status');
-    for (const { item, quantity } of [{ item: 'star', quantity: 0 } as const, ...rewards]) {
+    for (const { item, quantity } of [{ item: 'star', quantity: challengeXP } as const, ...rewards]) {
       const image = new Image();
       image.src = icon(item);
       image.alt = items.get(item)!.name;

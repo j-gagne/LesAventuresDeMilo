@@ -137,12 +137,25 @@ export class Home {
     camera.flash(320, 73, 39, 26);
   }
 
+  walkOutside() {
+    if (this.player.eating || this.ui.busy || this.editing) return false;
+    this.player.rise();
+    this.walk('exit');
+    return true;
+  }
+
   private walk(action: 'exit' | (Point & { piece: Piece })): void {
     const target = action === 'exit' ? room.door : action;
     if (this.editing || this.ui.busy || this.player.resting || this.player.eating) return;
     this.target = action;
     this.view?.openDoor(action === 'exit');
     this.motion.follow(this.nav.findPath(this.motion.position, target, 0));
+  }
+
+  cancelDrag() { this.ui.cancelDrag(); }
+  drag(start: Point, world: Point, drop: boolean) {
+    this.ui.movePiece({ x: start.x - originX, y: start.y },
+      { x: world.x - originX, y: world.y - 32 / this.scene.cameras.main.zoom }, drop);
   }
 
   tap(world: Point): void {

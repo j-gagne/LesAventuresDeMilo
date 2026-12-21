@@ -1,3 +1,7 @@
+import { VillageUI } from '../../ui/village';
+import { character } from '../../ui/villageArt';
+import { itinerary, places, type Destination } from '../../domain/destinations';
+import { villageMap } from '../rendering/mapView';
 import { Adventure } from '../../ui/adventure';
 import { Crafting } from '../../ui/crafting';
 import { Shop } from '../../ui/shop';
@@ -26,6 +30,8 @@ export class MovementScene extends Phaser.Scene {
   private get motion() { return this.home?.motion ?? this.movement; }
   private pickups?: Pickups;
   private residents?: Residents;
+  private mapRoute: Movement['route'] = null;
+  private trip: Destination | undefined;
   private navigation!: Navigation;
   private controls!: Controls;
   private gate?: Phaser.GameObjects.Image;
@@ -67,9 +73,11 @@ export class MovementScene extends Phaser.Scene {
         if (this.home?.editing) return;
         this.motion.setManual(vector, takeControl);
         if (takeControl) this.player.rise();
-        if (takeControl) { this.home?.cancel(); this.residents?.cancel(); this.pickups?.cancel(); this.marker.clear(); }
+        if (takeControl) { this.trip = undefined; this.home?.cancel(); this.residents?.cancel(); this.pickups?.cancel(); this.marker.clear(); }
       },
-      cancel: () => { this.residents?.cancel(); this.pickups?.cancel(); this.home?.cancel(); this.motion.stop(); this.marker.clear(); this.lastFrame = 0; },
+      cancel: () => { this.trip = undefined; this.residents?.cancel(); this.pickups?.cancel(); this.home?.cancel(); this.motion.stop(); this.marker.clear(); this.lastFrame = 0; },
+      drag: (start, point, drop) => { if (this.home?.editing) this.home.drag(start, point, drop); },
+      cancelDrag: () => this.home?.cancelDrag(),
       destination: (point) => this.navigate(point),
       toWorld: (client) => {
         const bounds = this.parent.getBoundingClientRect();
@@ -77,12 +85,23 @@ export class MovementScene extends Phaser.Scene {
       },
     });
     const adventure = new Adventure(localSave, open => this.controls.setChallenge(open));
+    const village = this.drops.length ? new VillageUI(open => this.controls.setVillage(open), save => this.pickups?.apply(save), save => {
+      const player = this.movement.position;
+      const residents = this.people.map(({ id }) => ({ ...character(id), id, resident: id, ...this.residents!.positionOf(id)! }));
+      return { width: world.width, height: world.height, player, terrain: villageMap(this, save),
+        places: [...residents, ...places(save, player, this.navigation)], inside: !!this.home?.inside,
+        route: d => itinerary(this.navigation, player, d), travel: d => this.travel(d) };
+    }, () => !this.player.usingTool && !this.player.eating && !this.home?.editing) : undefined;
     if (this.people.length) {
       this.residents = new Residents(this, world, this.people, open => this.controls.setDialogue(open),
-        (id, dialog) => this.pickups?.gift(id, dialog), adventure, save => this.pickups?.apply(save));
+        (id, dialog) => this.pickups?.gift(id, dialog), adventure, save => this.pickups?.apply(save), id => village?.gift(id));
     }
     if (this.drops.length) {
-      this.pickups = new Pickups(this, world, this.drops, localSave, this.player, this.movement, () => this.motion, save => this.home?.sync(save), open => {
+      this.pickups = new Pickups(this, world, this.drops, localSave, this.player, this.movement, () => this.motion, save => {
+        this.home?.sync(save);
+        this.residents?.sync(save);
+        village?.sync(save);
+      }, open => {
         this.controls.setBag(open);
         if (open) this.scene.pause();
         else this.scene.resume();
@@ -98,6 +117,7 @@ export class MovementScene extends Phaser.Scene {
     const cleanup = (): void => {
       this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
       this.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
+      village?.destroy();
       adventure.destroy();
       crafting?.destroy();
       shop?.destroy();
@@ -113,7 +133,26 @@ export class MovementScene extends Phaser.Scene {
     this.game.events.once(Phaser.Core.Events.POST_RENDER, this.onReady);
   }
 
+  private travel(target: Destination) {
+    if (this.home?.inside) {
+      if (target.id !== 'home' && this.home.walkOutside()) this.trip = target;
+      return;
+    }
+    const point = target.resident ? this.residents?.positionOf(target.resident) : undefined;
+    const route = itinerary(this.navigation, this.movement.position, { ...target, ...point });
+    this.parent.dataset.destination = route.status;
+    if (route.status === 'unreachable') {
+      document.querySelector('#destination-feedback')!.textContent = 'Chemin inaccessible.';
+      return;
+    }
+    if (target.resident) this.residents?.follow(target.resident);
+    if (target.id === 'home') this.home?.approach(cottage);
+    this.mapRoute = route;
+    this.movement.follow(route);
+  }
+
   private navigate(point: Point): void {
+    this.trip = undefined;
     if (this.player.usingTool) return;
     this.pickups?.cancel();
     if (this.home?.inside) { this.home.tap(point); return; }
@@ -155,10 +194,17 @@ export class MovementScene extends Phaser.Scene {
       if (milliseconds > settings.movement.interruptionMs) {
         // Une image lente à l'entrée ne doit pas annuler le trajet vers le coffre.
         // Controls réinitialise déjà le mouvement sur blur, pagehide et changement d'orientation.
-        if (!this.home?.inside || this.motion.mode !== 'auto') this.controls.reset();
+        // Une image lente saute une étape de simulation, sans effacer le trajet de la carte.
+        const mapActive = this.motion.route !== null && this.motion.route === this.mapRoute;
+        if (!mapActive && (!this.home?.inside || this.motion.mode !== 'auto')) this.controls.reset();
       } else if (this.home?.inside) {
         if (!this.home.editing) this.pickups?.tickIndoor(milliseconds);
         this.home.update(milliseconds);
+        if (!this.home.inside && this.trip) {
+          const target = this.trip;
+          this.trip = undefined;
+          this.travel(target);
+        }
       } else {
         if (this.player.usingTool) this.player.advanceTool(milliseconds);
         else this.movement.advance(milliseconds);

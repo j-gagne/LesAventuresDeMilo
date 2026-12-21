@@ -1,3 +1,4 @@
+import { reconcile } from '../domain/journey';
 import { practiceKey, recordPractice, type Outcome, type Practice } from '../domain/practice';
 import { emptySave, parseSave, type Save } from '../domain/inventory';
 
@@ -38,7 +39,10 @@ async function transact<T>(key: string, write: boolean, resolveValue: (raw: unkn
 const loadGame = (raw: unknown) => raw === undefined ? emptySave() : parseSave(raw);
 export const localSave: SaveRepository = {
   load: () => transact('local', false, loadGame),
-  update: change => transact('local', true, raw => parseSave(change(loadGame(raw)))),
+  update: change => transact('local', true, raw => {
+    const before = loadGame(raw);
+    return parseSave(reconcile(before, change(before)));
+  }),
 };
 
 export function savePractice(activity: Practice, outcome: Outcome) {
