@@ -12,6 +12,7 @@ export interface Reward {
 export interface Pickup extends Point, Reward { id: string }
 export interface Progress { revision: number; hits: number; due: number }
 export interface Ticket {
+  subject?: 'math' | 'fr';
   serial: number;
   seed: number;
   guide: string;
@@ -28,7 +29,7 @@ function validAdventure(a: AdventureState) {
   return a && Number.isSafeInteger(a.serial) && a.serial >= 0 && typeof a.last === 'string' &&
     a.flags && Object.getPrototypeOf(a.flags) === Object.prototype && Object.values(a.flags).every(v => typeof v === 'boolean') &&
     a.pending && Object.getPrototypeOf(a.pending) === Object.prototype && Object.values(a.pending).every(t =>
-      t && Number.isSafeInteger(t.serial) && t.serial > 0 && t.serial <= a.serial && Number.isSafeInteger(t.seed) &&
+      t && (t.subject === undefined || t.subject === 'math' || t.subject === 'fr') && Number.isSafeInteger(t.serial) && t.serial > 0 && t.serial <= a.serial && Number.isSafeInteger(t.seed) &&
       typeof t.guide === 'string' && typeof t.avoid === 'string' && typeof t.helped === 'boolean');
 }
 

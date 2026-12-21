@@ -15,7 +15,7 @@ IndexedDB conserve les compteurs sous des clés `education.v1:` par type, compé
 
 ## Installation et accès
 
-Le moteur privé `j-gagne/MiloLearningEngine` v0.2.0 est verrouillé sur `74561ccd5b85afb7e32f52053491ed7fc1653b63`. Le verrou figure dans le script d’installation et le checkout du workflow. Le moteur est installé séparément des dépendances npm publiques. Après `npm ci`, exécuter `node scripts/install-engine.mjs` depuis le jeu. Le script prend en argument facultatif le chemin du dépôt du moteur, par défaut `../MiloLearningEngine`. Il lit le commit avec Git et extrait uniquement le manifeste du paquet et sa distribution dans node_modules. Il faut Git et tar. Une modification locale du moteur n’entre pas dans le build.
+Le moteur privé `j-gagne/MiloLearningEngine` v0.3.0 est verrouillé sur `17b5bf74f3ec8d61d84edd3de0fc9bd5da0ea2c9`. Le verrou figure dans le script d’installation et le checkout du workflow. Le moteur est installé séparément des dépendances npm publiques. Après `npm ci`, exécuter `node scripts/install-engine.mjs` depuis le jeu. Le script prend en argument facultatif le chemin du dépôt du moteur, par défaut `../MiloLearningEngine`. Il lit le commit avec Git et extrait uniquement le manifeste du paquet et sa distribution dans node_modules. Il faut Git et tar. Une modification locale du moteur n’entre pas dans le build.
 
 La présence du secret de dépôt `MILO_ENGINE_READ` a été vérifiée sur GitHub sans consulter sa valeur. Pour renouveler cet accès en lecture, suivre les étapes ci-dessous.
 

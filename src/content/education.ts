@@ -1,4 +1,10 @@
 export const education = {
+  mathShare: 0.50,
+  mathLimits: {
+    HEAR_NUMBER: 15, COUNT: 15, COMPARE: 10, ORDER_NUMBERS: 15, MISSING_NUMBER: 15,
+    NEIGHBOR: 15, ADD: 5, SUBTRACT: 5, includeZero: true,
+  },
+  mathObjects: ['apple', 'log', 'carrot', 'stone', 'coin', 'ruby', 'emerald', 'pear', 'tomato'],
   rate: 0.60,
   language: 'fr-CA',
   pages: 6,

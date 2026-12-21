@@ -50,6 +50,8 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 
 **Phase 5B terminée et validée sur iPhone.** Les [défis intégrés à l’aventure](docs/phase-5b-defis.md) précèdent les mathématiques. Les exercices libres d’Émilie restent accessibles.
 
+**Phase 5C terminée et validée par l’utilisateur.** [Mathématiques interactives](docs/phase-5c-mathematiques.md) avec le moteur 0.3.0 et essais isolés du village.
+
 | Phase | Livrable | Critères d'acceptation |
 |---|---|---|
 | 0 Fondations | Repo indépendant, Phaser/TS/Vite, scripts, CI, docs | Install/build/typecheck/tests réussis; scène vide démarre; aucun backend |

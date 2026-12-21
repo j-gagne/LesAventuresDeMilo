@@ -79,7 +79,8 @@ export function attempt(current: Save, before: Save, a: Action, solved?: { seria
   if (gated && !solved) {
     if (ticket) return { save, ticket };
     const serial = data.serial + 1;
-    const next = { serial, seed: Math.floor(random() * 4294967296), avoid: data.last, helped: false,
+    const next: Ticket = { serial, subject: random() < education.mathShare ? 'math' : 'fr',
+      seed: Math.floor(random() * 4294967296), avoid: data.last, helped: false,
       guide: 'resident' in a ? a.resident : chooseGuide(random) };
     return { save: { ...save, adventure: { ...data, serial, pending: { ...data.pending, [key]: next } } }, ticket: next };
   }

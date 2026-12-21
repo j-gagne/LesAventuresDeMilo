@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: j-gagne/MiloLearningEngine
-          ref: 74561ccd5b85afb7e32f52053491ed7fc1653b63
+          ref: 17b5bf74f3ec8d61d84edd3de0fc9bd5da0ea2c9
           path: private/engine
           token: ${{ secrets.MILO_ENGINE_READ }}
           persist-credentials: false
