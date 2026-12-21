@@ -92,6 +92,7 @@ test('défi mathématique de Za, abandon puis gain unique après assistance', as
   if (q.type !== 'ADD') throw Error('Addition attendue');
   const s = await savedGame(page);
   s.adventure!.serial = 1;
+  s.adventure!.flags['resident.za'] = true;
   s.adventure!.pending['resident.za'] = { serial: 1, seed, guide: 'za', subject: 'math', avoid: '', helped: false };
   await page.evaluate(save => new Promise<void>((resolve, reject) => {
     const request = indexedDB.open('aventures-milo');
@@ -104,23 +105,51 @@ test('défi mathématique de Za, abandon puis gain unique après assistance', as
     };
   }), s);
   const root = page.locator('#math');
+  const ticket = s.adventure!.pending['resident.za'];
+  const bank = root.locator('.math-bank button');
+  const expected = q.choices.map(String);
+  const equation = q.left + ' + ' + q.right + ' =';
+  expect(expected.length).toBeGreaterThan(1);
   async function visit() {
     await page.locator('#talk').tap();
+    await expect(page.locator('#resident-name')).toHaveText('Za');
     await page.locator('#paid-challenge').tap();
+    // data-family subsiste sur la section masquée entre deux ouvertures.
+    await expect(root).toBeVisible();
     await expect(root).toHaveAttribute('data-family', 'ADD');
     await expect(page.locator('#game')).toHaveAttribute('data-suspended', 'true');
-    return root.locator('.math-bank button').allTextContents();
+    await expect(root.locator('.math-board')).toContainText(equation);
+    await expect(bank).toHaveText(expected);
+    expect((await savedGame(page)).adventure!.pending['resident.za']).toEqual(ticket);
+    return bank.allTextContents();
   }
   const choices = await visit();
   await page.locator('#challenge').getByText('Quitter').tap();
   await expect(page.locator('#greeting')).toBeHidden();
-  expect((await savedGame(page)).coins).toBe(0);
+  const abandoned = await savedGame(page);
+  expect(abandoned.coins).toBe(0);
+  expect(abandoned.journey!.xp).toBe(0);
+  expect(abandoned.adventure!.pending['resident.za']).toEqual(ticket);
   expect(await visit()).toEqual(choices);
   await root.locator('[data-value="' + q.choices.find(n => n !== q.answer) + '"]').tap();
+  await expect.poll(async () => (await savedGame(page)).adventure!.pending['resident.za'])
+    .toEqual({ ...ticket, helped: true });
   expect((await savedGame(page)).coins).toBe(0);
-  await root.locator('[data-value="' + q.answer + '"]').tap();
+  const answer = root.locator('[data-value="' + q.answer + '"]');
+  // Envoyer une deuxième activation dès le relâchement, avant la fermeture du panneau.
+  await answer.evaluate((button: HTMLButtonElement) =>
+    button.addEventListener('pointerup', () => button.click(), { once: true }));
+  await answer.tap();
   await expect(root).toBeHidden();
-  expect((await savedGame(page)).coins).toBe(5);
+  await expect(page.locator('#greeting')).toBeHidden();
+  const rewarded = await savedGame(page);
+  expect(rewarded.coins).toBe(5);
+  expect(rewarded.journey!.xp).toBe(10);
+  expect(rewarded.adventure!.serial).toBe(ticket.serial);
+  expect(rewarded.adventure!.pending['resident.za']).toBeUndefined();
+  await page.reload();
+  await page.locator('#gather').waitFor();
+  expect(await savedGame(page)).toEqual(rewarded);
   const records = await page.evaluate(() => new Promise<unknown[]>((resolve, reject) => {
     const open = indexedDB.open('aventures-milo');
     open.onsuccess = () => {
@@ -131,5 +160,6 @@ test('défi mathématique de Za, abandon puis gain unique après assistance', as
       db.close();
     };
   }));
-  expect(records).toEqual([expect.objectContaining({ type: 'math', skill: 'ADD', assisted: 1, independent: 0, errors: 1 })]);
+  expect(records).toEqual([expect.objectContaining({ type: 'math', skill: 'ADD', contentId: q.id,
+    attempts: 2, assisted: 1, independent: 0, errors: 1 })]);
 });

@@ -71,9 +71,9 @@ test('ressources Milo : cellules, alpha, alignement et correspondance de la plan
 });
 
 test('Milo anime attente et marche dans les quatre orientations', async ({ page }) => {
-  await page.goto('./');
+  // Éviter qu'un banc du village interrompe la marche avant la deuxième image.
+  await page.goto('./?map=movement-test');
   await expect(page.locator('#game')).toHaveAttribute('data-state', 'ready');
-  const canvas = page.locator('canvas');
   // La marche v2 et l’attente originale utilisent deux textures distinctes.
   const columns = async (name: string) => {
     const png = await readFile('public/assets/characters/milo/' + name);
@@ -82,18 +82,39 @@ test('Milo anime attente et marche dans les quatre orientations', async ({ page 
   const walkColumns = await columns('milo-spritesheet.png');
   const idleColumns = await columns('milo-idle-original.png');
   expect([walkColumns, idleColumns]).toEqual([10, 8]);
+  // Lire les deux attributs dans la même image rendue. Un retour à l'attente
+  // ne doit jamais compter comme une deuxième image de marche.
+  async function twoFrames(key: string, action: 'walk' | 'idle', facing: string, first: number, last: number) {
+    // Installer l'observation avant la commande, même si le rendu logiciel est lent.
+    const observation = await page.locator('#game canvas').evaluateHandle((canvas, animation) => ({
+      frames: new Promise<number[]>((resolve, reject) => {
+        const seen = new Set<number>();
+        const deadline = performance.now() + 5000;
+        function observe() {
+          if (canvas.dataset.miloAnimation === animation) {
+            seen.add(Number(canvas.dataset.miloFrame));
+            if (seen.size === 2) return resolve([...seen]);
+          }
+          if (performance.now() >= deadline) return reject(Error(animation + ' · images observées ' + [...seen]));
+          requestAnimationFrame(observe);
+        }
+        observe();
+      }),
+    }), `milo.base.${action}.${facing}`);
+    if (action === 'walk') await page.keyboard.down(key);
+    else await page.keyboard.up(key);
+    const frames = await observation.evaluate(state => state.frames);
+    await observation.dispose();
+    expect(frames).toHaveLength(2);
+    for (const frame of frames) {
+      expect(Number.isInteger(frame)).toBe(true);
+      expect(frame).toBeGreaterThanOrEqual(first);
+      expect(frame).toBeLessThanOrEqual(last);
+    }
+  }
   for (const [key, facing] of [['ArrowRight', 'east'], ['ArrowDown', 'south'], ['ArrowLeft', 'west'], ['ArrowUp', 'north']] as const) {
-    await page.keyboard.down(key);
-    await expect(canvas).toHaveAttribute('data-milo-animation', `milo.base.walk.${facing}`);
-    const frame = await canvas.getAttribute('data-milo-frame');
     const row = ['south', 'east', 'north', 'west'].indexOf(facing);
-    expect(Number(frame) - row * walkColumns).toBeGreaterThanOrEqual(2);
-    expect(Number(frame) - row * walkColumns).toBeLessThanOrEqual(9);
-    await expect(canvas).not.toHaveAttribute('data-milo-frame', frame!);
-    await page.keyboard.up(key);
-    await expect(canvas).toHaveAttribute('data-milo-animation', `milo.base.idle.${facing}`);
-    const idle = await canvas.getAttribute('data-milo-frame');
-    expect([row * idleColumns, row * idleColumns + 1]).toContain(Number(idle));
-    await expect(canvas).not.toHaveAttribute('data-milo-frame', idle!);
+    await twoFrames(key, 'walk', facing, row * walkColumns + 2, row * walkColumns + 9);
+    await twoFrames(key, 'idle', facing, row * idleColumns, row * idleColumns + 1);
   }
 });

@@ -1,3 +1,4 @@
+import { placeOnFloor, reachStreet, visitResident } from './villageTravel';
 import { expect, test } from './fixtures';
 import { localProgram, savedGame, solve } from './adventure';
 import type { Save } from '../../src/domain/inventory';
@@ -21,15 +22,8 @@ test('Pierre compare les matériaux et ajoute chaque meuble une seule fois à la
       tx.onabort = () => { db.close(); reject(tx.error); };
     };
   }), { schemaVersion: 2, activeMs: 0, chests: {}, coins: 0, collected: [], inventory: { log: 8, stone: 10 } } satisfies Save);
-  await game.evaluate(el => { el.dataset.observeResident = 'pierre'; });
-  await page.touchscreen.tap(422, 42);
-  await expect(game).toHaveAttribute('data-player-y', '1111.000');
-  await expect.poll(() => game.evaluate(el => Number(el.dataset.cameraY))).toBeLessThan(960);
-  const pierre = await game.evaluate(el => {
-    const p = JSON.parse(el.dataset.residentPosition!) as { x: number; y: number };
-    return { x: p.x - Number(el.dataset.cameraX), y: p.y - 28 - Number(el.dataset.cameraY) };
-  });
-  await page.touchscreen.tap(pierre.x, pierre.y);
+  await reachStreet(page);
+  await visitResident(page, 'pierre', 'Pierre');
   await expect(page.locator('#resident-message')).toContainText('bois tout frais');
   await page.getByRole('button', { name: 'Fabriquer un objet' }).tap();
   const dialog = page.locator('#craft');
@@ -78,7 +72,6 @@ test('Pierre compare les matériaux et ajoute chaque meuble une seule fois à la
   const chairs = page.locator('[data-piece="chair"]');
   await expect(chairs).toHaveCount(3);
   await chairs.nth(1).tap();
-  await page.touchscreen.tap(370, 234);
-  await page.locator('#place').tap();
+  await placeOnFloor(page);
   await expect(page.locator('[data-piece="chair"].placed')).toHaveCount(1);
 });

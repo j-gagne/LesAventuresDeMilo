@@ -1,3 +1,4 @@
+import { reachStreet, visitResident } from './villageTravel';
 import { expect, test } from './fixtures';
 import { school } from '../school-fixture';
 
@@ -31,20 +32,13 @@ test('Émilie, défi tactile et retour au village', async ({ page }, info) => {
   await page.goto('./');
   const game = page.locator('#game');
   await page.locator('#gather').waitFor();
-  await game.evaluate(el => { el.dataset.observeResident = 'emilie'; });
   await page.keyboard.down('ArrowRight');
   await expect.poll(() => game.evaluate(el => Number(el.dataset.playerX)),
     { timeout: 20000, intervals: [80] }).toBeGreaterThan(2990);
   await page.keyboard.up('ArrowRight');
-  await page.touchscreen.tap(422, 42);
-  await expect.poll(() => game.evaluate(el => Number(el.dataset.cameraY))).toBeLessThan(960);
+  await reachStreet(page);
   const visit = async () => {
-    const p = await game.evaluate(el => {
-      const point = JSON.parse(el.dataset.residentPosition!) as { x: number; y: number };
-      return { x: point.x - Number(el.dataset.cameraX), y: point.y - 24 - Number(el.dataset.cameraY) };
-    });
-    await page.touchscreen.tap(p.x, p.y);
-    await expect(page.locator('#resident-name')).toHaveText('Émilie');
+    await visitResident(page, 'emilie', 'Émilie');
     await page.locator('#offer-challenge').tap();
     await expect(game).toHaveAttribute('data-suspended', 'true');
   };
