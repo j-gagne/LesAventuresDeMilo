@@ -225,6 +225,8 @@ Chromium et WebKit, à la racine et en sous-chemin, sans publication.
 [Ouvrir le jeu](https://j-gagne.github.io/LesAventuresDeMilo/) sans compte.
 La sauvegarde IndexedDB reste dans le navigateur, par origine. Une partie
 locale ne se transfère donc pas automatiquement vers GitHub Pages.
+Pour la transférer manuellement ou conserver une copie avant une réinstallation,
+ouvrir **Profil → ⚙ Paramètres → Ma partie**. Voir le [guide de sauvegarde et de restauration](docs/phase-5g-sauvegarde.md).
 
 ## Références et prochaine validation
 

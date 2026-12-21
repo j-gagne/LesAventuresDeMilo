@@ -69,6 +69,7 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 | [5D Progression](docs/phase-5d-progression.md) | Profil, 20 niveaux, cadeaux et décoration tactile | Terminée et validée sur iPhone |
 | [5E Carte](docs/phase-5e-carte.md) | Terrain réel, trajets et guidage | Terminée et validée sur iPhone |
 | [5F Carnet](docs/phase-5f-missions.md) | Sept missions d’apprentissage du village | Terminée et validée sur iPhone |
+| [5G Sauvegarde](docs/phase-5g-sauvegarde.md) | Export et import JSON, nouvelle partie et copie de secours | Validée sur un seul iPhone réel. Restent à vérifier le transfert AirDrop entre deux iPhone et la restauration après désinstallation et réinstallation depuis l’écran d’accueil. |
 | 5 Missions restantes | Dialogues, récompenses, pont | Progression persistante, choix cadeau, monde transformé, pas de récompense double |
 | 6 Éducation | Lecture source commune, maths, audio | Fallback offline, essais illimités, aide, résultats locaux, difficulté indépendante; tests de contenu |
 | 7 Érables V1 | Missions du chapitre, 5 compagnons, pêche et soccer, économie | Parcours complet jusqu'à gare, exploration libre, aucune mécanique punitive |

@@ -83,7 +83,7 @@ export class Chests {
   }
 
   // Le maximum des horloges évite de compter deux fois le temps des onglets simultanés.
-  private async flush(): Promise<void> {
+  async flush(): Promise<void> {
     if (this.saving || this.busy || Math.floor(this.elapsed) <= this.savedMs) return;
     this.saving = true;
     const elapsed = this.elapsed;

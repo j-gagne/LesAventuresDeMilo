@@ -1,3 +1,4 @@
+import { placeOnFloor, reachStreet, visitResident } from './villageTravel';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 import type { Save } from '../../src/domain/inventory';
@@ -7,15 +8,8 @@ test.use({ viewport: { width: 844, height: 390 }, hasTouch: true });
 async function visit(page: Page) {
   const game = page.locator('#game');
   await page.locator('#gather').waitFor();
-  await game.evaluate(el => { el.dataset.observeResident = 'mathi'; });
-  await page.touchscreen.tap(600, 42);
-  await expect(game).toHaveAttribute('data-player-y', '1111.000', { timeout: 10000 });
-  await expect.poll(() => game.evaluate(el => Number(el.dataset.cameraY))).toBeLessThan(960);
-  const point = await game.evaluate(el => {
-    const p = JSON.parse(el.dataset.residentPosition!) as { x: number; y: number };
-    return { x: p.x - Number(el.dataset.cameraX), y: p.y - 28 - Number(el.dataset.cameraY) };
-  });
-  await page.touchscreen.tap(point.x, point.y);
+  await reachStreet(page);
+  await visitResident(page, 'mathi', 'Mathi');
   await expect(page.locator('#resident-message')).toContainText('Bienvenue au magasin', { timeout: 10000 });
   await page.locator('#offer-shop').tap();
   await expect(game).toHaveAttribute('data-suspended', 'true');
@@ -97,8 +91,7 @@ test('Mathi, du sac à la maison puis retour au magasin', async ({ page }, info)
   await tap('decorate');
   const plant = page.locator('[data-piece="plant"]');
   await plant.tap();
-  await page.touchscreen.tap(370, 234);
-  await tap('place');
+  await placeOnFloor(page);
   await expect(plant).toHaveClass(/placed/);
   await plant.tap();
   await tap('store-piece');

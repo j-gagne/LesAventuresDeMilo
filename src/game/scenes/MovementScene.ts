@@ -9,7 +9,7 @@ import { Home } from '../systems/house';
 import { cottage } from '../../content/house';
 import { Pickups } from '../systems/pickups';
 import type { Pickup } from '../../domain/inventory';
-import { localSave } from '../../services/saveRepository';
+import { localSave, snapshot } from '../../services/saveRepository';
 import { Residents } from '../systems/residents';
 import type { ResidentDefinition } from '../../domain/resident';
 import Phaser from 'phaser';
@@ -91,7 +91,11 @@ export class MovementScene extends Phaser.Scene {
       return { width: world.width, height: world.height, player, terrain: villageMap(this, save),
         places: [...residents, ...places(save, player, this.navigation)], inside: !!this.home?.inside,
         route: d => itinerary(this.navigation, player, d), travel: d => this.travel(d) };
-    }, () => !this.player.usingTool && !this.player.eating && !this.home?.editing) : undefined;
+    }, () => !this.player.usingTool && !this.player.eating && !this.home?.editing, async () => {
+      const point = ({ x, y }: Point) => ({ x, y });
+      return snapshot({ outside: point(this.movement.position), facing: this.motion.facing,
+        ...(this.home?.inside ? { inside: point(this.motion.position) } : {}) }, await this.pickups!.captureTime());
+    }) : undefined;
     if (this.people.length) {
       this.residents = new Residents(this, world, this.people, open => this.controls.setDialogue(open),
         (id, dialog) => this.pickups?.gift(id, dialog), adventure, save => this.pickups?.apply(save), id => village?.gift(id));
@@ -105,7 +109,12 @@ export class MovementScene extends Phaser.Scene {
         this.controls.setBag(open);
         if (open) this.scene.pause();
         else this.scene.resume();
-      }, adventure);
+      }, adventure, position => {
+        this.movement.position = position.outside;
+        this.movement.stop();
+        if (position.inside) this.home!.enter(position.inside);
+        this.motion.facing = position.facing;
+      });
     }
     const crafting = this.pickups && new Crafting(localSave, save => this.pickups?.apply(save), adventure);
     const shop = this.pickups && new Shop(localSave, save => this.pickups?.apply(save));

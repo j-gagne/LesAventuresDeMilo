@@ -18,7 +18,7 @@ export function keyOf(a: Action) {
   return 'resource' in a ? a.resource.id : 'pickup' in a ? a.pickup.id : a.chest.id;
 }
 
-function kindOf(a: Action): Kind | undefined {
+export function kindOf(a: Action): Kind | undefined {
   if ('recipe' in a) return 'craft';
   if ('resident' in a) return 'resident';
   if ('chest' in a) return a.chest.kind;
@@ -61,7 +61,7 @@ function eligible(s: Save, before: Save, a: Action) {
     (stage(s, r) === 'ripe' || !!s.inventory[r.tool]);
 }
 
-function finalStep(s: Save, a: Action) {
+export function finalStep(s: Save, a: Action) {
   if (!('resource' in a)) return true;
   const r = a.resource;
   if (r.tool === 'watering-can') return stage(s, r) === 'ripe';

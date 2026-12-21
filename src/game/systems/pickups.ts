@@ -15,7 +15,8 @@ import { settings } from '../../content/prototype-settings';
 import { canTravel } from '../../domain/collisions';
 import { distance, type Point, type World } from '../../domain/geometry';
 import { type Pickup, type Save } from '../../domain/inventory';
-import type { SaveRepository } from '../../services/saveRepository';
+import { startGame, type SaveRepository } from '../../services/saveRepository';
+import type { Position } from '../../domain/portableSave';
 import { Bag, icon } from '../../ui/bag';
 
 export function pickupIcon(pickup: Pickup) {
@@ -57,6 +58,13 @@ export class Pickups {
     }));
   }
 
+  async captureTime() {
+    // Le sélecteur iOS peut masquer la page. Sauver le temps avant la lecture
+    // évite que visibilitychange ne périme le comparatif pendant la sélection.
+    await this.chests.flush();
+    return this.chests.activeMs;
+  }
+
   private timer = 0;
   private busy = false;
   private near: Pickup | undefined;
@@ -64,7 +72,8 @@ export class Pickups {
 
   constructor(scene: Phaser.Scene, private readonly world: World, pickups: Pickup[],
     private readonly repository: SaveRepository, player: PlayerView, movement: Movement, motion: () => Movement,
-    private readonly syncHome: (s: Save) => void, pause: (open: boolean) => void, private readonly adventure: Adventure) {
+    private readonly syncHome: (s: Save) => void, pause: (open: boolean) => void, private readonly adventure: Adventure,
+    private readonly resume: (position: Position) => void) {
     this.hud.id = 'powers';
     document.body.append(this.hud);
     this.bag = new Bag(pause, () => player.canEat && !document.body.classList.contains('decorating'), async (id, expected) => {
@@ -126,8 +135,10 @@ export class Pickups {
     try {
       const actions: Action[] = [...this.tools.resources(), ...erablesChests.map(chest => ({ chest })),
         ...Array.from(this.sprites.keys(), pickup => ({ pickup }))];
-      const save = await this.repository.update(current => spawn(current, actions));
-      if (!this.abort.signal.aborted) this.apply(save);
+      const { game, position } = await startGame(current => spawn(current, actions));
+      if (this.abort.signal.aborted) return;
+      this.apply(game);
+      if (position) this.resume(position);
     } catch {
       this.notify('Sauvegarde inaccessible. Recharge la page pour réessayer.', true);
     }
