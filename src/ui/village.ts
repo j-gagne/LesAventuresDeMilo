@@ -3,7 +3,8 @@ import { education } from '../content/education';
 import { furnishing } from '../content/house';
 import { availableMissions, claimGift, gifts, journey, progress, status, type Journey } from '../domain/journey';
 import type { Save } from '../domain/inventory';
-import { localSave } from '../services/saveRepository';
+import { localSave, type snapshot } from '../services/saveRepository';
+import { settingsPanel } from './settings';
 import { picture } from '../game/rendering/houseView';
 import { icon } from './bag';
 import { action, art, character, el, pictureOf } from './villageArt';
@@ -35,7 +36,7 @@ export class VillageUI {
   private after: (() => void) | undefined;
 
   constructor(private readonly pause: (open: boolean) => void, private readonly apply: (s: Save) => void,
-    private readonly data: (s: Save) => MapData, canOpen: () => boolean) {
+    private readonly data: (s: Save) => MapData, canOpen: () => boolean, private readonly capture: () => ReturnType<typeof snapshot>) {
     const options = { signal: this.abort.signal };
     const image = (id: string, url: string) => { byId(id).querySelector('img')!.src = url; };
     image('profile-button', art('face'));
@@ -133,7 +134,11 @@ export class VillageUI {
     details.append(el('b', 'MILO   •   NIVEAU ' + p.number), el('h2', p.level.title ?? 'Niveau ' + p.number),
       bar, el('span', j.xp + ' étoiles · ' + percent + ' %'),
       el('div', p.next ? 'Encore ' + p.remaining + ' étoiles pour le niveau ' + (p.number + 1) : 'Tous les niveaux sont atteints !'));
-    top.append(pictureOf(art('face')), details, pictureOf(art('stars')));
+    const settings = action('⚙ Paramètres', () => {
+      this.open('settings', 'Ma partie');
+      this.content.append(settingsPanel(this.capture, () => this.profile()));
+    });
+    top.append(pictureOf(art('face')), details, settings);
     const cards = el('div', '', 'level-list');
     levels.forEach((l, i) => {
       const claimed = l.gift ? j.claimed.includes(i + 1) : i < p.number;

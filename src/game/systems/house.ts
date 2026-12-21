@@ -93,6 +93,15 @@ export class Home {
     } else void this.write(save => decorate(save, p, position, this.house.revision));
   }
 
+  enter(position: Point) {
+    const home = this.save.houses![cottage.id]!;
+    this.house = this.debug ? trial(home) : home;
+    this.view = new HouseView(this.scene);
+    this.ui.show(true);
+    this.rebuild(position);
+    this.renderPlayer();
+  }
+
   private async write(change: (s: Save) => Save): Promise<void> {
     if (this.ui.busy) return;
     this.ui.busy = true;
@@ -105,11 +114,7 @@ export class Home {
       this.apply(saved);
       const home = saved.houses![cottage.id]!;
       if (entering) {
-        this.house = this.debug ? trial(home) : home;
-        this.view = new HouseView(this.scene);
-        this.ui.show(true);
-        this.rebuild(room.door);
-        this.renderPlayer();
+        this.enter(room.door);
         this.scene.cameras.main.flash(320, 73, 39, 26);
       } else if (this.editing) {
         this.house = home;

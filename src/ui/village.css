@@ -73,7 +73,7 @@ body:has(#diagnostics-toggle:not([hidden])) #village-hud { right: max(125px, env
 [data-screen=profile] #village-content { display: grid; grid-template-rows: 39% auto minmax(0,1fr); gap: 6px; }
 .profile-top { display: flex; align-items: center; gap: 22px; margin-right: 46px; }
 .profile-top img { width: 18%; height: 100%; }
-.profile-top img:last-child { width: 10%; }
+
 .profile-top div { flex: 1; font-size: clamp(13px, 1.85vw, 18px); }
 .profile-top progress { margin: 4px 0; }
 .level-list { display: flex; gap: 10px; padding: 3px 2px 8px; overflow-x: auto; overscroll-behavior: contain; scroll-snap-type: x proximity; }
@@ -142,7 +142,7 @@ body:has(#diagnostics-toggle:not([hidden])) #village-hud { right: max(125px, env
   .mission-pages { grid-template-columns: 37% 1fr; gap: 8px; }
   .mission-detail { padding-left: 6px; gap: 4px; }
   .level-list > div { flex-basis: 30%; }
-  .profile-top img:last-child { display: none; }
+
   .profile-top { gap: 8px; }
   .profile-top div { font-size: 12px; }
   #village-panel h2 { font-size: 19px; }
@@ -152,3 +152,26 @@ body:has(#diagnostics-toggle:not([hidden])) #village-hud { right: max(125px, env
   #village-hud :is(#bag-open,#go-home) { width: var(--size); font-size: 0; gap: 0; }
 }
 @media (orientation: portrait) { #village-hud, #tracking { display: none; } }
+
+#village-panel .profile-top button { font-size: clamp(14px, 2vw, 18px); }
+.save-settings {
+  display: flex; flex-direction: column; align-items: center; gap: clamp(9px, 3dvh, 18px);
+  height: 100%; padding: 3px 44px 8px; text-align: center; overflow-y: auto;
+  touch-action: pan-y; overscroll-behavior: contain;
+}
+.save-settings > * { flex-shrink: 0; }
+.save-settings > :first-child { margin-top: auto; }
+.save-settings > :last-child { margin-bottom: auto; }
+.save-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+#village-panel .save-settings button { font-size: clamp(15px, 2.2vw, 19px); }
+#village-panel .danger { color: white; background: #a3381d; }
+.save-settings input { font: inherit; width: 4em; min-height: 44px; text-align: center; border: 2px solid #814620; border-radius: 10px; }
+.save-settings table { width: 100%; border-collapse: collapse; font-size: clamp(13px, 2vw, 18px); }
+.save-settings :is(td,th) { padding: 0.7dvh 4px; }
+.save-settings th:first-child { text-align: left; }
+.save-settings tr:nth-child(even), .save-settings thead { background: #f4d899; }
+.save-settings [role=status]:empty { height: 0; }
+@media (max-height: 340px) {
+  .save-settings { padding-inline: 30px; gap: 8px; }
+  .save-settings :is(td,th) { padding: 1px; }
+}
