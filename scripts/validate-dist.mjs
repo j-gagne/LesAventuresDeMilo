@@ -28,11 +28,20 @@ for (const directory of pages ? [subpath ? 'dist-subpath' : 'dist'] : ['dist', '
       assert.ok(bundles.some(([, path]) => path.endsWith(extension)), 'Base Pages incorrecte pour ' + extension);
     }
     for (const [, path] of bundles) allowed.add(path);
-    // Les deux imports ?no-inline de BootScene sont copiés tels quels par Vite.
+    // BootScene importe ces SVG avec ?no-inline. Vite choisit le suffixe
+    // selon les octets du fichier, y compris les fins de ligne du checkout.
+    const svgPaths = new Set();
+    for (const [, bundle] of bundles) {
+      if (!bundle.endsWith('.js')) continue;
+      const js = await readFile(resolve(output, bundle), 'utf8');
+      for (const [, path] of js.matchAll(/["'`]\/LesAventuresDeMilo\/(assets\/[\w-]+\.svg)["'`]/gu)) {
+        svgPaths.add(path);
+      }
+    }
     for (const name of ['prints', 'symbol']) {
-      const files = entries.filter(entry => entry.isFile() && entry.name.startsWith(name + '-') && entry.name.endsWith('.svg'));
-      assert.equal(files.length, 1, `SVG attendu une seule fois : ${name}`);
-      const path = 'assets/' + files[0].name;
+      const paths = [...svgPaths].filter(path => path.startsWith(`assets/${name}-`));
+      assert.equal(paths.length, 1, `Un seul SVG attendu dans le JavaScript Pages : ${name}`);
+      const [path] = paths;
       assert.deepEqual(await readFile(resolve(output, path)), await readFile(resolve(root, 'src/ui', name + '.svg')));
       allowed.add(path);
     }
