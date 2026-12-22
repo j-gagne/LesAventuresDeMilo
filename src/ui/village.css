@@ -97,7 +97,18 @@ body:has(#diagnostics-toggle:not([hidden])) #village-hud { right: max(125px, env
 .level-prize { display: flex; gap: 10px; align-items: center; }
 .level-prize img { height: 44px; }
 .confetti { position: absolute; width: 30px; animation: craft-stars .55s ease-out backwards; }
-[data-screen=book] #village-content { display: grid; grid-template-rows: auto minmax(0,1fr); gap: 14px; text-align: center; }
+[data-screen=book] #village-content { display: grid; grid-template-rows: auto minmax(0,1fr); gap: 8px; text-align: center; }
+.mission-header { display: flex; align-items: center; gap: 8px; padding: 0 46px 6px 0; }
+#village-panel .mission-header h2 { flex: 1; font-size: clamp(16px,2.5vw,23px); line-height: 1.1; }
+#village-panel .mission-header button { font-size: clamp(14px,1.8vw,17px); padding: 4px 9px; max-width: 31%; }
+#village-panel .mission-header [aria-pressed=true] { background: #356443; color: white; text-decoration: underline; }
+.mission-detail strong { max-width: 100%; }
+.mission-detail > span { font-size: 15px; }
+@media (max-height: 420px) {
+  #village-panel .mission-detail .mission-actions button { font-size: 14px; padding-inline: 6px; }
+  #village-panel .mission-detail { gap: 5px; font-size: 16px; }
+  #village-panel .mission-art { height: 24%; }
+}
 .mission-pages, [data-screen=map] #village-content { display: grid; grid-template-columns: 42% 1fr; gap: 20px; min-height: 0; }
 .mission-list, .mission-detail, .map-side { overflow-y: auto; overscroll-behavior: contain; }
 .mission-list { padding: 3px 5px 6px; }

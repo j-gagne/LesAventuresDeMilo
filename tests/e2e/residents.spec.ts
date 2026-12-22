@@ -17,7 +17,7 @@ test('habitants : dialogue proche, fermeture, approche au toucher et reprise', a
   await page.keyboard.press('ArrowRight');
   await game.evaluate(element => { element.dataset.observeResident = 'jo'; });
   await expect(game).toHaveAttribute('data-resident-position', /.+/);
-  await dialog.getByRole('button').tap();
+  await dialog.getByRole('button', { name: 'Au revoir !' }).tap();
   await expect(game).toHaveAttribute('data-suspended', 'false');
   await expect(game).toHaveAttribute('data-player-x', '1672.000');
   const jo = await game.evaluate(element => {

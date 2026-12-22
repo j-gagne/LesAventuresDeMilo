@@ -39,16 +39,17 @@ test('Émilie, défi tactile et retour au village', async ({ page }, info) => {
   await reachStreet(page);
   const visit = async () => {
     await visitResident(page, 'emilie', 'Émilie');
+    await expect(page.locator('body')).toHaveAttribute('data-spoken', /bibliothèque/);
     await page.locator('#offer-challenge').tap();
     await expect(game).toHaveAttribute('data-suspended', 'true');
   };
   await visit();
   const panel = page.locator('#challenge');
   const body = page.locator('body');
-  await expect(body).toHaveAttribute('data-played', '1');
+  await expect(body).toHaveAttribute('data-played', '2');
   expect(Number(await body.getAttribute('data-rate'))).toBeCloseTo(0.6);
   await panel.locator('#listen').tap();
-  await expect(body).toHaveAttribute('data-played', '2');
+  await expect(body).toHaveAttribute('data-played', '3');
   await panel.getByText('Je lis').tap();
   const reading = panel.locator('#reading');
   const stats = () => page.evaluate(() => new Promise<unknown[]>((resolve, reject) => {

@@ -98,7 +98,7 @@ export class MovementScene extends Phaser.Scene {
     }) : undefined;
     if (this.people.length) {
       this.residents = new Residents(this, world, this.people, open => this.controls.setDialogue(open),
-        (id, dialog) => this.pickups?.gift(id, dialog), adventure, save => this.pickups?.apply(save), id => village?.gift(id));
+        id => this.pickups!.gift(id), adventure, save => this.pickups?.apply(save), id => village?.gift(id));
     }
     if (this.drops.length) {
       this.pickups = new Pickups(this, world, this.drops, localSave, this.player, this.movement, () => this.motion, save => {

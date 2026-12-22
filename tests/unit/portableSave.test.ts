@@ -4,7 +4,7 @@ import { erablesPickups } from '../../src/content/erables-pickups';
 import { cottage, room } from '../../src/content/house';
 import { attempt, spawn } from '../../src/domain/adventure';
 import { emptySave } from '../../src/domain/inventory';
-import { claimGift, earn, reconcile, villageResources } from '../../src/domain/journey';
+import { acknowledge, claimGift, earn, reconcile, villageResources } from '../../src/domain/journey';
 import { archive, parseArchive, maxBytes } from '../../src/domain/portableSave';
 import { recordPractice } from '../../src/domain/practice';
 
@@ -61,4 +61,25 @@ it('rejette les données incohérentes et les champs étrangers', () => {
   expect(() => archive({ ...data, position: { ...data.position, inside: { x: -1, y: 0 } } })).toThrow();
   expect(() => archive({ ...data, practice: [...data.practice, ...data.practice] })).toThrow();
   expect(() => archive({ ...data, practice: [{ ...data.practice[0]!, attempts: 9 }] })).toThrow();
+});
+
+it('importe une archive 5G puis conserve la progression de Za sans valider un saut de dialogue', () => {
+  const legacy = parseArchive(JSON.stringify(example())).data;
+  expect(legacy.game.journey?.steps).toBeUndefined();
+  const transfer = (game: typeof legacy.game) => parseArchive(JSON.stringify(archive({ ...legacy, game }))).data.game;
+  const ready = reconcile(legacy.game, { ...legacy.game, inventory: { axe: 1, pickaxe: 1, 'watering-can': 1 } });
+  const partial = transfer(acknowledge(ready, 'za', 'za.tools'));
+  expect(partial.journey?.steps).toEqual(['za.tools']);
+  const done = transfer(acknowledge(acknowledge(partial, 'za', 'za.map'), 'za', 'za.forest'));
+  expect(done.journey?.completed).toContain('erables.intro');
+  expect(acknowledge(done, 'za', 'za.forest')).toBe(done);
+  expect(done.houses).toEqual(legacy.game.houses);
+  expect(done.adventure).toEqual(legacy.game.adventure);
+  expect(done.journey?.claimed).toEqual([5]);
+  for (const steps of [['za.map'], ['za.tools', 'za.tools'], ['secret'], []]) {
+    const bad = structuredClone(done);
+    bad.journey!.steps = steps;
+    expect(() => transfer(bad)).toThrow();
+  }
+  expect(() => transfer({ ...legacy.game, journey: { ...legacy.game.journey!, steps: ['za.tools'] } })).toThrow();
 });

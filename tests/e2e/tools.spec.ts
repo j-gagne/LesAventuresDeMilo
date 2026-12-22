@@ -13,7 +13,7 @@ test('Za offre la hache, approche tactile puis trois coups et ajout au sac', asy
   await expect(page.locator('#talk')).toContainText('Za');
   await page.locator('#talk').tap();
   await expect(page.locator('#resident-message')).toContainText('hache');
-  await page.locator('#greeting button').tap();
+  await page.locator('#greeting').getByRole('button', { name: 'Au revoir !' }).tap();
   await expect(game).toHaveAttribute('data-suspended', 'false');
   const point = await game.evaluate(el => {
     const box = el.getBoundingClientRect();
