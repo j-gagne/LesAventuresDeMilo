@@ -1,6 +1,16 @@
 {
   "schemaVersion": 1,
   "assets": [
+    {"id":"ruins.crystals","path":"ruins/crystals.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/planches/23.png"},
+    {"id":"ruins.light","path":"ruins/light.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/planches/24-masque-lumiere.png"},
+    {"id":"ruins.engravings","path":"ruins/engravings.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/planches/22.png"},
+    {"id":"ruins.stairs","path":"ruins/stairs.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/sprites/19/07.png"},
+    {"id":"ruins.tunnel","path":"ruins/tunnel.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/sprites/19/06.png"},
+    {"id":"ruins.ivy","path":"ruins/ivy.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/sprites/19/08.png"},
+    {"id":"ruins.bridge","path":"ruins/bridge.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / candidats-modules/planches/21.png (tablier et parapets)"},
+    {"id":"ruins.wall","path":"ruins/wall.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / candidats-modules/planches/18.png (mur)"},
+    {"id":"ruins.upright","path":"ruins/upright.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / candidats-modules/planches/18.png (pilier)"},
+    {"id":"ruins.paving","path":"ruins/paving.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / textures/20-dallage.png et transitions des Érables"},
     {"id":"meadow.flowers","path":"meadow/02.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/planches/02.png"},
     {"id":"meadow.willow1","path":"meadow/15-saule-1.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/structures/15-saule-1.png"},
     {"id":"meadow.willow2","path":"meadow/15-saule-2.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/structures/15-saule-2.png"},

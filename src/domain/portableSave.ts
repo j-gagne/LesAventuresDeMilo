@@ -1,3 +1,4 @@
+import { ruinResources } from '../content/maps/ruins';
 import { meadowResources } from '../content/maps/meadow';
 import { bankResources } from '../content/maps/banks';
 import { forestResources } from '../content/maps/forest';
@@ -79,7 +80,7 @@ function validatePractice(records: Statistics[]) {
   unique(records.map(practiceKey));
 }
 
-const allResources = [...villageResources, ...forestResources, ...bankResources, ...meadowResources];
+const allResources = [...villageResources, ...forestResources, ...bankResources, ...meadowResources, ...ruinResources];
 const actions: Action[] = [
   ...erablesChests.map(chest => ({ chest })), ...erablesPickups.map(pickup => ({ pickup })),
   ...allResources.map(resource => ({ resource })), ...recipes.map(recipe => ({ recipe })),
@@ -97,7 +98,7 @@ function validateAdventure(s: Save) {
   for (const [key, action] of challenges) {
     // Les anciens exports peuvent omettre une zone entière avant sa première visite.
     const prefix = key.split('.')[0];
-    if ((prefix === 'forest' || prefix === 'banks' || prefix === 'meadow') && !visited.has(prefix)) {
+    if ((prefix === 'forest' || prefix === 'banks' || prefix === 'meadow' || prefix === 'ruins') && !visited.has(prefix)) {
       check(!s.harvest?.[key]);
       continue;
     }
