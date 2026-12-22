@@ -10,6 +10,7 @@ export type Tool = keyof typeof tools;
 export const toolIds = Object.keys(tools) as Tool[];
 
 export const harvestRules = {
+  hand: { blows: 1, delay: 60_000 },
   axe: { blows: 3, delay: 90_000, rewards: [{ item: 'log', quantity: 2 }, { item: 'branches', quantity: 1 }] },
   pickaxe: { blows: 3, delay: 60_000, rewards: [{ item: 'stone', quantity: 2 }] },
   iron: [{ item: 'iron-ore', quantity: 1 }],
@@ -19,7 +20,7 @@ export const harvestRules = {
 export interface Resource extends Placement {
   id: string;
   base: string;
-  tool: Tool;
+  tool: Tool | 'hand';
   rewards: readonly Reward[];
   mandatory?: boolean;
   iron?: boolean;

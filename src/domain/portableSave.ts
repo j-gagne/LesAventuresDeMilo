@@ -1,3 +1,4 @@
+import { meadowResources } from '../content/maps/meadow';
 import { bankResources } from '../content/maps/banks';
 import { forestResources } from '../content/maps/forest';
 import { version } from '../../package.json';
@@ -78,7 +79,7 @@ function validatePractice(records: Statistics[]) {
   unique(records.map(practiceKey));
 }
 
-const allResources = [...villageResources, ...forestResources, ...bankResources];
+const allResources = [...villageResources, ...forestResources, ...bankResources, ...meadowResources];
 const actions: Action[] = [
   ...erablesChests.map(chest => ({ chest })), ...erablesPickups.map(pickup => ({ pickup })),
   ...allResources.map(resource => ({ resource })), ...recipes.map(recipe => ({ recipe })),
@@ -96,7 +97,7 @@ function validateAdventure(s: Save) {
   for (const [key, action] of challenges) {
     // Les anciens exports peuvent omettre une zone entière avant sa première visite.
     const prefix = key.split('.')[0];
-    if ((prefix === 'forest' || prefix === 'banks') && !visited.has(prefix)) {
+    if ((prefix === 'forest' || prefix === 'banks' || prefix === 'meadow') && !visited.has(prefix)) {
       check(!s.harvest?.[key]);
       continue;
     }
@@ -137,7 +138,9 @@ function validateWorld(s: Save, pos: Position) {
     fields(p, 'revision hits due');
     const r = allResources.find(r => r.id === id);
     check(r && p.revision <= 1e9 && p.due <= s.activeMs + harvestRules[r.tool].delay);
-    if (r.tool === 'watering-can') {
+    if (r.tool === 'hand') {
+      check(!p.hits && p.due > 0);
+    } else if (r.tool === 'watering-can') {
       check(!p.hits && !!p.due === (p.revision % 2 === (r.ripe ? 0 : 1)));
       check(s.inventory[r.tool] || (r.ripe && p.revision === 1));
     } else check(s.inventory[r.tool] && p.revision % 3 === p.hits && !!p.due === !p.hits);

@@ -97,8 +97,8 @@ export class Tools {
     const r = closest.data;
     const ripe = stage(this.state, r) === 'ripe';
     const hits = this.state.harvest?.[r.id]?.hits ?? 0;
-    this.button.querySelector('img')!.src = icon(ripe ? r.rewards[0]!.item : r.tool);
-    this.button.querySelector('span')!.textContent = this.state.adventure?.pending[r.id] ? 'Défi' : ripe ? 'Récolter' :
+    this.button.querySelector('img')!.src = icon(ripe || r.tool === 'hand' ? r.rewards[0]!.item : r.tool);
+    this.button.querySelector('span')!.textContent = this.state.adventure?.pending[r.id] ? 'Défi' : r.tool === 'hand' ? 'Cueillir' : ripe ? 'Récolter' :
       tools[r.tool].label + (hits ? ' ' + hits + '/' + harvestRules[r.tool].blows : '');
   }
 
@@ -108,7 +108,7 @@ export class Tools {
     if (!view || !save || this.busy || this.player.usingTool || document.hidden || document.querySelector('dialog[open]')) return;
     const r = view.data;
     const ripe = stage(save, r) === 'ripe';
-    if (!ripe && !save.inventory[r.tool]) {
+    if (r.tool !== 'hand' && !ripe && !save.inventory[r.tool]) {
       this.notify('Va voir ' + tools[r.tool].name + ' · ' + items.get(r.tool)!.name);
       return;
     }
@@ -128,7 +128,7 @@ export class Tools {
       void this.commit(view, save);
     };
     if (save.adventure?.pending[r.id]) void this.commit(view, save);
-    else if (ripe) impact();
+    else if (ripe || r.tool === 'hand') impact();
     else this.player.use(r.tool, this.movement.facing, impact,
       1 + Math.max(power(save.powers, this.clock(), 'tools'), power(save.powers, this.clock(), r.tool)) / 100);
   }
@@ -147,7 +147,7 @@ export class Tools {
     finally { this.busy = false; }
   }
 
-  private sound(tool: Tool): void {
+  private sound(tool: Tool | 'hand'): void {
     const audio = this.audio;
     if (!audio || audio.state !== 'running') return;
     const notes = tool === 'axe' ? [175] : tool === 'pickaxe' ? [940, 1420] : [550, 735, 640, 880];
