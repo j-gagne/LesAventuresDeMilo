@@ -3,6 +3,7 @@ import { practiceKey, recordPractice, type Outcome, type Practice, type Statisti
 import { emptySave, parseSave, type Save } from '../domain/inventory';
 import { archive, validateSnapshot, type Archive, type Position, type Snapshot } from '../domain/portableSave';
 import { checkpoint } from '../domain/chests';
+import type { ZonePosition } from '../domain/zonePosition';
 
 export interface SaveRepository {
   load(): Promise<Save>;
@@ -66,6 +67,15 @@ export const localSave: SaveRepository = {
   update: change => transact(true, [get('local')], (store, _, [raw]) => updateGame(store, raw, change)),
 };
 
+// Le point de reprise technique reste local. Un transfert a toujours priorité.
+export function readZone() {
+  return transact(false, [get('resume'), get('zone.v1')], (_, __, [resume, zone]) => resume ? undefined : zone);
+}
+
+export function writeZone(position: ZonePosition) {
+  return transact(true, [], store => { store.put(position, 'zone.v1'); });
+}
+
 // Seul le premier démarrage après un transfert doit reprendre à cet endroit.
 export function startGame(change: (s: Save) => Save) {
   return transact(true, [get('local'), get('resume')], (store, _, [raw, resume]) => {
@@ -99,6 +109,7 @@ export function replaceGame(preview: Awaited<ReturnType<typeof snapshot>>, next?
     if (stamp.revision !== preview.revision) throw Error('Partie modifiée. Rouvre les paramètres.');
     if (next) validateSnapshot(next);
     store.put(preview.current, 'backup');
+    store.delete('zone.v1');
     store.delete(historyRange());
     store.put(next?.game ?? emptySave(), 'local');
     if (next) {

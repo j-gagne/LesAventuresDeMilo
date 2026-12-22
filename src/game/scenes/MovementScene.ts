@@ -8,10 +8,10 @@ import { Shop } from '../../ui/shop';
 import { Home } from '../systems/house';
 import { cottage } from '../../content/house';
 import { Pickups } from '../systems/pickups';
-import type { Pickup } from '../../domain/inventory';
+import { ZoneTravel } from '../systems/zoneTravel';
+import { releaseZone, type Arrival, type Zone } from '../zones';
 import { localSave, snapshot } from '../../services/saveRepository';
 import { Residents } from '../systems/residents';
-import type { ResidentDefinition } from '../../domain/resident';
 import Phaser from 'phaser';
 import { settings } from '../../content/prototype-settings';
 import { Movement } from '../../domain/movement';
@@ -24,7 +24,9 @@ import { Diagnostics } from '../../ui/diagnostics';
 import { PerformanceMeter } from '../../platform/performance';
 
 export class MovementScene extends Phaser.Scene {
-  private readonly movement: Movement;
+  private zone?: Zone;
+  private zoneTravel?: ZoneTravel;
+  private movement!: Movement;
   private readonly meter = new PerformanceMeter();
   private home?: Home;
   private get motion() { return this.home?.motion ?? this.movement; }
@@ -43,17 +45,24 @@ export class MovementScene extends Phaser.Scene {
   private lastFrame = 0;
   private telemetryTime = 0;
 
-  constructor(private readonly parent: HTMLElement, private readonly onReady: () => void, private readonly world: World,
-    private readonly people: ResidentDefinition[], private readonly drops: Pickup[],
-    private readonly drawMap?: (scene: Phaser.Scene) => void) {
+  constructor(private readonly parent: HTMLElement, private readonly onReady: () => void) {
     super({ key: 'movement' });
-    this.movement = new Movement(world, settings.footprint, settings.movement);
   }
 
-  create(): void {
-    const world = this.world;
+  create(arrival: Arrival): void {
+    const { zone, position } = arrival;
+    const { world, people, drops, draw } = zone;
+    // restart a détruit la liste d'affichage et les tweens de la zone précédente.
+    if (this.zone) releaseZone(this, this.zone, zone);
+    this.zone = zone;
+    this.movement = new Movement(world, settings.footprint, settings.movement);
+    if (position) {
+      this.movement.position = position.point;
+      this.movement.stop();
+      this.movement.facing = position.facing;
+    }
     this.navigation = new Navigation(world, settings.footprint, settings.navigation.cellSize);
-    if (this.drawMap) this.drawMap(this);
+    if (draw) draw(this);
     else this.drawTerrain(world);
     const gate = this.children.getByName('garden-gate');
     if (gate instanceof Phaser.GameObjects.Image) this.gate = gate;
@@ -85,9 +94,9 @@ export class MovementScene extends Phaser.Scene {
       },
     });
     const adventure = new Adventure(localSave, open => this.controls.setChallenge(open));
-    const village = this.drops.length ? new VillageUI(open => this.controls.setVillage(open), save => this.pickups?.apply(save), save => {
+    const village = drops.length ? new VillageUI(open => this.controls.setVillage(open), save => this.pickups?.apply(save), save => {
       const player = this.movement.position;
-      const residents = this.people.map(({ id }) => ({ ...character(id), id, resident: id, ...this.residents!.positionOf(id)! }));
+      const residents = people.map(({ id }) => ({ ...character(id), id, resident: id, ...this.residents!.positionOf(id)! }));
       return { width: world.width, height: world.height, player, terrain: villageMap(this, save),
         places: [...residents, ...places(save, player, this.navigation)], inside: !!this.home?.inside,
         route: d => itinerary(this.navigation, player, d), travel: d => this.travel(d) };
@@ -96,12 +105,12 @@ export class MovementScene extends Phaser.Scene {
       return snapshot({ outside: point(this.movement.position), facing: this.motion.facing,
         ...(this.home?.inside ? { inside: point(this.motion.position) } : {}) }, await this.pickups!.captureTime());
     }) : undefined;
-    if (this.people.length) {
-      this.residents = new Residents(this, world, this.people, open => this.controls.setDialogue(open),
+    if (people.length) {
+      this.residents = new Residents(this, world, people, open => this.controls.setDialogue(open),
         id => this.pickups!.gift(id), adventure, save => this.pickups?.apply(save), id => village?.gift(id));
     }
-    if (this.drops.length) {
-      this.pickups = new Pickups(this, world, this.drops, localSave, this.player, this.movement, () => this.motion, save => {
+    if (drops.length) {
+      this.pickups = new Pickups(this, world, drops, localSave, this.player, this.movement, () => this.motion, save => {
         this.home?.sync(save);
         this.residents?.sync(save);
         village?.sync(save);
@@ -123,9 +132,16 @@ export class MovementScene extends Phaser.Scene {
         () => { if (!this.controls.suspended) this.navigate(cottage); },
         open => this.controls.setDialogue(open), save => this.pickups?.apply(save));
     }
+    if (this.diagnostics.enabled && zone.debugExit) {
+      this.zoneTravel = new ZoneTravel(this, arrival, this.movement, this.controls,
+        () => !this.home?.inside && !this.player.usingTool && !this.player.eating && (this.pickups?.canLeave ?? true),
+        async () => this.pickups?.captureTime());
+    }
     const cleanup = (): void => {
       this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
       this.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
+      this.zoneTravel?.destroy();
+      delete this.zoneTravel;
       village?.destroy();
       adventure.destroy();
       crafting?.destroy();
@@ -135,6 +151,15 @@ export class MovementScene extends Phaser.Scene {
       this.residents?.destroy();
       this.controls.destroy();
       this.diagnostics.destroy();
+      delete this.pickups;
+      delete this.home;
+      delete this.residents;
+      delete this.gate;
+      this.trip = undefined;
+      this.mapRoute = null;
+      this.lastFrame = this.markerTime = this.telemetryTime = 0;
+      this.meter.reset();
+      for (const key of ['destination', 'destinationX', 'destinationY', 'residentPosition']) delete this.parent.dataset[key];
     };
     // La destruction du jeu (HMR) émet DESTROY sans nécessairement émettre SHUTDOWN.
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, cleanup);
@@ -229,10 +254,25 @@ export class MovementScene extends Phaser.Scene {
       document.querySelector('#destination-feedback')!.textContent = '';
       this.markerTime = 0;
     }
-    this.diagnostics.update(milliseconds, this.cameras.main.zoom);
+    if (this.diagnostics.enabled) this.diagnostics.update(milliseconds, this.cameras.main.zoom, () => {
+      const keys = this.textures.getTextureKeys();
+      const pixels = keys.reduce((sum, key) => {
+        const source = this.textures.get(key).getSourceImage();
+        return sum + source.width * source.height;
+      }, 0);
+      const active = this.children.list.filter(object => object.active).length;
+      const camera = this.cameras.main;
+      const visible = camera.cull(this.children.list.filter(object => object.willRender(camera))).length;
+      return [
+        'Zone : ' + this.motion.world.id + ' · transition : ' + (this.zoneTravel?.duration ?? 0).toFixed() + ' ms',
+        'Textures : ' + keys.length + ' · RGBA ≈ ' + (pixels * 4 / 1048576).toFixed(1) + ' Mio',
+        'Objets actifs : ' + active + ' · visibles : ' + visible,
+      ];
+    });
     this.drawDiagnostics();
     if (now - this.telemetryTime >= 80) {
       this.telemetryTime = now;
+      this.zoneTravel?.checkpoint(now);
       // Observations en lecture seule, sans API de commande ni état global mutable.
       this.parent.dataset.map = this.motion.world.id;
       this.parent.dataset.playerX = this.motion.position.x.toFixed(3);
@@ -257,7 +297,7 @@ export class MovementScene extends Phaser.Scene {
     this.debugGraphics.clear();
     if (this.home?.inside || !this.diagnostics.visible) return;
     this.debugGraphics.lineStyle(2, 0xff799c, 0.9);
-    for (const obstacle of this.world.obstacles) this.debugGraphics.strokeRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+    for (const obstacle of this.movement.world.obstacles) this.debugGraphics.strokeRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
     this.residents?.debug(this.debugGraphics);
     const { x, y } = this.motion.position;
     this.debugGraphics.lineStyle(2, 0xffed65).strokeRect(x - settings.footprint.halfWidth, y - settings.footprint.halfHeight, settings.footprint.halfWidth * 2, settings.footprint.halfHeight * 2);

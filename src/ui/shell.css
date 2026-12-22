@@ -75,6 +75,8 @@ p { margin: 8px 0; }
 #diagnostics-toggle { position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: calc(env(safe-area-inset-right) + 12px); }
 #diagnostics { position: absolute; top: calc(env(safe-area-inset-top) + 62px); right: calc(env(safe-area-inset-right) + 12px); width: min(330px, 46vw); max-height: calc(100% - 130px); overflow: auto; overscroll-behavior: contain; padding: 12px; border-radius: 12px; background: #142b24f2; font-size: 13px; }
 #diagnostics .caption { font-size: 12px; }
+#zone-switch { display: block; margin-top: 6px; }
+#zone-transition, #zone-transition::backdrop { background: transparent; border: 0; padding: 0; }
 #performance-values { white-space: pre-line; font-variant-numeric: tabular-nums; }
 #touch-probe { position: absolute; right: calc(env(safe-area-inset-right) + 18px); bottom: calc(env(safe-area-inset-bottom) + 18px); }
 

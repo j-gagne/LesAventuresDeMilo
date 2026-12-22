@@ -23,6 +23,7 @@ export class Tools {
   private target: ResourceView | undefined;
   private near: ResourceView | undefined;
   private busy = false;
+  get pending() { return this.busy; }
   private audio?: AudioContext;
 
   constructor(scene: Phaser.Scene, private readonly world: World, private readonly repository: SaveRepository,

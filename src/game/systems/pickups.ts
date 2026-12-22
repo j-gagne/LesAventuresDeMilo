@@ -67,6 +67,8 @@ export class Pickups {
 
   private timer = 0;
   private busy = false;
+  private restored = false;
+  get canLeave() { return this.restored && !this.busy && !this.chests.pending && !this.tools.pending; }
   private near: Pickup | undefined;
   private target: Pickup | undefined;
 
@@ -139,6 +141,7 @@ export class Pickups {
       if (this.abort.signal.aborted) return;
       this.apply(game);
       if (position) this.resume(position);
+      this.restored = true;
     } catch {
       this.notify('Sauvegarde inaccessible. Recharge la page pour réessayer.', true);
     }

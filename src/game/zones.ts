@@ -1,0 +1,94 @@
+import Phaser from 'phaser';
+import resources from '../../art/incoming/outils/resources/manifest.json';
+import { erablesPickups } from '../content/erables-pickups';
+import { erablesResidents } from '../content/erables-residents';
+import { clearingWorld, undergrowth } from '../content/maps/clearing';
+import { erablesWorld } from '../content/maps/erables';
+import { chestImage, extensionImages, villageWorld } from '../content/maps/erables-village';
+import { movementTestWorld } from '../content/maps/movement-test';
+import type { World } from '../domain/geometry';
+import type { Pickup } from '../domain/inventory';
+import type { ResidentDefinition } from '../domain/resident';
+import type { ZonePosition } from '../domain/zonePosition';
+import { assetUrl } from '../platform/assetUrl';
+import { drawClearing } from './rendering/clearingView';
+import { drawErables, erablesImages } from './rendering/erablesView';
+import { houseImages } from './rendering/houseView';
+import { drawVillage } from './rendering/villageView';
+import { pickupIcon } from './systems/pickups';
+import { loadResidents } from './systems/residents';
+
+type ImageAsset = readonly [string, string];
+export interface Zone {
+  world: World;
+  draw?: (scene: Phaser.Scene) => void;
+  people: ResidentDefinition[];
+  drops: Pickup[];
+  images: ImageAsset[];
+  sheets?: readonly { key: string; path: string; cell: number }[];
+  debugExit?: { label: string; target: string };
+}
+export interface Arrival {
+  zone: Zone;
+  position?: ZonePosition;
+  started?: number;
+}
+
+const landscape: ImageAsset[] = [...erablesImages, ...extensionImages, chestImage]
+  .map(([key, path]) => [key, 'assets/erables/' + path]);
+const shared = new Set(['terrain', 'ext.maple.green', 'ext.spruce.adult', 'ext.rocks.mossy']);
+const villageImages: ImageAsset[] = [...landscape, ...houseImages];
+for (const asset of resources.assets) villageImages.push([asset.id, 'assets/outils/resources/' + asset.path]);
+for (const id of new Set(erablesPickups.map(pickupIcon))) villageImages.push(['pick.' + id, 'assets/inventory/icons/' + id + '.png']);
+
+export const village: Zone = {
+  world: villageWorld, draw: drawVillage, people: erablesResidents, drops: erablesPickups, images: villageImages,
+  debugExit: { label: 'Tester le sous-bois', target: clearingWorld.id },
+};
+const clearing: Zone = {
+  world: clearingWorld, draw: drawClearing, people: [], drops: [],
+  images: landscape.filter(([key]) => shared.has(key)), sheets: [undergrowth],
+  debugExit: { label: 'Retour au village', target: villageWorld.id },
+};
+export const region = new Map([village, clearing].map(zone => [zone.world.id, zone]));
+
+export function initialZone(map: string | null): Zone {
+  if (map === movementTestWorld.id) return { world: movementTestWorld, people: [], drops: [], images: [] };
+  if (map === 'calibration') return { world: erablesWorld, draw: drawErables, people: [], drops: [],
+    images: landscape.slice(0, erablesImages.length) };
+  return village;
+}
+
+// Charger uniquement les éléments absents. Garder la zone courante intacte en cas d'échec.
+export function loadZone(scene: Phaser.Scene, zone: Zone): Promise<void> {
+  const url = (path: string) => assetUrl(path, import.meta.env.BASE_URL);
+  for (const [key, file] of zone.images) if (!scene.textures.exists(key)) scene.load.image(key, url(file));
+  for (const { key, path, cell } of zone.sheets ?? []) {
+    if (!scene.textures.exists(key)) scene.load.spritesheet(key, url(path), { frameWidth: cell, frameHeight: cell });
+  }
+  if (zone.people.length) loadResidents(scene, zone.people);
+  return new Promise((resolve, reject) => {
+    scene.load.once(Phaser.Loader.Events.COMPLETE, (_loader: Phaser.Loader.LoaderPlugin, _count: number, failed: number) => {
+      if (failed) reject(Error('Chargement de la zone impossible'));
+      else resolve();
+    });
+    scene.load.start();
+  });
+}
+
+// Après destruction des sprites seulement. Milo et ses poses restent en mémoire.
+export function releaseZone(scene: Phaser.Scene, from: Zone, to: Zone) {
+  const keep = new Set(to.images.map(([key]) => key));
+  for (const sheet of to.sheets ?? []) keep.add(sheet.key);
+  const keys = [...from.images.map(([key]) => key), ...(from.sheets ?? []).map(sheet => sheet.key)];
+  for (const resident of from.people) {
+    const key = 'npc.' + resident.id;
+    if (scene.textures.exists(key)) {
+      for (const animation of scene.anims.getAnimsFromTexture(key)) scene.anims.get(animation)?.destroy();
+    }
+    keys.push(key);
+  }
+  if (from === village) keys.push('village.tiles', 'present.vert', 'present.violet',
+    ...scene.textures.getTextureKeys().filter(key => key.startsWith('house.')));
+  for (const key of new Set(keys)) if (!keep.has(key) && scene.textures.exists(key)) scene.textures.remove(key);
+}

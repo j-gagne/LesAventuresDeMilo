@@ -1,16 +1,7 @@
-import { houseImages } from './rendering/houseView';
-import resources from '../../art/incoming/outils/resources/manifest.json';
-import { erablesPickups } from '../content/erables-pickups';
-import { pickupIcon } from './systems/pickups';
-import { erablesResidents } from '../content/erables-residents';
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
 import { MovementScene } from './scenes/MovementScene';
-import { movementTestWorld } from '../content/maps/movement-test';
-import { erablesWorld } from '../content/maps/erables';
-import { chestImage, extensionImages, villageWorld } from '../content/maps/erables-village';
-import { drawErables, erablesImages } from './rendering/erablesView';
-import { drawVillage } from './rendering/villageView';
+import { initialZone } from './zones';
 
 export function createGame(
   parent: HTMLElement,
@@ -18,21 +9,9 @@ export function createGame(
   onError: (message: string) => void,
 ): () => void {
   const map = new URLSearchParams(location.search).get('map');
-  const technical = map === movementTestWorld.id;
-  const calibration = map === 'calibration';
-  const world = technical ? movementTestWorld : calibration ? erablesWorld : villageWorld;
-  const residents = world === villageWorld ? erablesResidents : [];
-  const images = technical ? [] : calibration ? erablesImages : [...erablesImages, ...extensionImages, chestImage];
-  const pickups = world === villageWorld ? erablesPickups : [];
-  const textures: [string, string][] = images.map(([key, path]) => [key, 'assets/erables/' + path]);
-  if (world === villageWorld) for (const [id, path] of houseImages) textures.push([id, path]);
-  if (world === villageWorld) for (const asset of resources.assets) {
-    textures.push([asset.id, 'assets/outils/resources/' + asset.path]);
-  }
-  for (const id of new Set(pickups.map(pickupIcon))) textures.push(['pick.' + id, 'assets/inventory/icons/' + id + '.png']);
-  const draw = technical ? undefined : calibration ? drawErables : drawVillage;
-  parent.dataset.map = world.id;
-  if (technical) document.querySelector('.status-panel .caption')!.textContent = 'Terrain temporaire · phase 1A';
+  const zone = initialZone(map);
+  parent.dataset.map = zone.world.id;
+  if (!zone.draw) document.querySelector('.status-panel .caption')!.textContent = 'Terrain temporaire · phase 1A';
   const game = new Phaser.Game({
     type: Phaser.WEBGL,
     parent,
@@ -50,8 +29,8 @@ export function createGame(
       height: parent.clientHeight,
     },
     scene: [
-      new BootScene(onError, textures, residents),
-      new MovementScene(parent, onReady, world, residents, pickups, draw),
+      new BootScene(onError, zone),
+      new MovementScene(parent, onReady),
     ],
     callbacks: {
       postBoot: (instance) => {

@@ -1,6 +1,7 @@
 import { gardenGate } from '../../../art/incoming/phase4d/manifest.json';
 import { resourceAt } from '../../content/harvest';
 import Phaser from 'phaser';
+import { cullScenery } from './scenery';
 import { tileSize } from '../../content/maps/erables';
 import { columns, rows, villageFrame, waterFrames } from '../../content/maps/erables-terrain';
 import { villageObjects } from '../../content/maps/erables-village';
@@ -32,11 +33,13 @@ export function drawVillage(scene: Phaser.Scene): void {
   const tiles = map.addTilesetImage('village.tiles', 'village.tiles', tileSize, tileSize, 0, 0, 0)!;
   map.createLayer(0, tiles, 0, 0)!.setDepth(-1);
 
+  const scenery: Phaser.GameObjects.Image[] = [];
   for (const place of villageObjects) {
     if (resourceAt(place)) continue;
     const { key, x, y, anchorX, anchorY, depth } = place;
     const gate = key === 'ext.gate.closed';
     const image = gate ? scene.add.image(x, y, 'garden.gate', 0) : scene.add.image(x, y, key);
+    scenery.push(image);
     if (gate) image.setName('garden-gate');
     image.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
     image.setOrigin(anchorX / image.width, anchorY / image.height).setDepth(depth);
@@ -44,6 +47,8 @@ export function drawVillage(scene: Phaser.Scene): void {
       // La lisse avant passe au premier plan, le tablier reste sous les pieds.
       const rail = scene.add.image(x, y, key).setOrigin(image.originX, image.originY);
       rail.setCrop(0, 67, image.width, image.height - 67).setDepth(y);
+      scenery.push(rail);
     }
   }
+  cullScenery(scene.cameras.main, scenery);
 }
