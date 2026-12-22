@@ -56,6 +56,7 @@ export class Controls {
     this.setSuspended('visibility', document.hidden);
   }
 
+  setTransition(active: boolean) { this.setSuspended('transition', active); }
   setVillage(open: boolean) { this.setSuspended('village', open); }
   setChallenge(open: boolean): void { this.setSuspended('challenge', open); }
   setBag(open: boolean): void { this.setSuspended('bag', open); }

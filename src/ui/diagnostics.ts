@@ -27,13 +27,14 @@ export class Diagnostics {
     this.root.hidden = !this.visible;
     this.toggle.setAttribute('aria-expanded', String(this.visible));
   }
-  update(milliseconds: number, cameraZoom: number): void {
+  update(milliseconds: number, cameraZoom: number, details: () => string[]): void {
     if (!this.enabled) return;
     this.elapsed += milliseconds;
     if (this.elapsed < 250) return;
     this.elapsed = 0;
     const values = this.meter.snapshot();
     this.output.textContent = [
+      ...details(),
       `Zoom page : ${(window.visualViewport?.scale ?? 1).toFixed(2)}× · caméra : ${cameraZoom.toFixed(2)}×`,
       `FPS récents : ${values.fps.toFixed(1)}`,
       `FPS moyens : ${values.averageFps.toFixed(1)}`,

@@ -28,6 +28,7 @@
       <aside id="diagnostics" hidden aria-label="Mesures du prototype">
         <strong>Diagnostic · prototype</strong>
         <a class="math-link" href="?debug=1&amp;math=1">Tester les maths</a>
+        <button id="zone-switch" type="button" hidden></button>
         <p id="performance-values"></p>
         <p class="caption">p95/p99 : 600 dernières images. Jaune : pieds · rose : collisions · gris : A* · cyan : chemin simplifié.</p>
         <p class="caption">Ces mesures ne représentent pas les performances du jeu final. Les interruptions sont exclues du temps actif.</p>
@@ -35,6 +36,7 @@
       </aside>
       <button id="touch-probe" type="button" hidden>Test tactile</button>
     </div>
+    <dialog id="zone-transition" aria-label="Changement de zone"></dialog>
     <div id="village-hud" hidden>
       <button id="profile-button" aria-label="Profil de Milo"><img alt=""><b></b></button>
       <span id="purse"><img alt="Pièces"><b></b></span>

@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "assets": [
+    {"id":"region.sous-bois","path":"sous-bois.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/planches/01.png","grid":[6,4],"cell":[128,128],"anchor":[64,120]},
     {"id":"journey.face","path":"phase5d/face.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-5D-5F.zip"},
     {"id":"journey.sac","path":"phase5d/sac.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-5D-5F.zip"},
     {"id":"journey.maison","path":"phase5d/maison.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-5D-5F.zip"},

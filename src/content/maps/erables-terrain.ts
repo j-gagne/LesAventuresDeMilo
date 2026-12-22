@@ -42,7 +42,11 @@ export function villageFrame(x: number, y: number): number {
   const variant = Math.imul(Math.imul(x, 73856093) ^ Math.imul(y, 19349663), 2654435761) >>> 16;
   const water = mask(x, y, wet);
   if (water) return water === 15 ? 21 + variant % 2 : 22 + water;
-  const road = mask(x, y, dirt);
+  return trailFrame(x, y, dirt, variant);
+}
+
+export function trailFrame(x: number, y: number, path: (x: number, y: number) => boolean, variant: number) {
+  const road = mask(x, y, path);
   if (road === 0) return 3 + variant % 4;
   return road === 15 ? variant % 3 : 6 + road;
 }

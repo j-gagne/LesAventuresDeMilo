@@ -25,6 +25,7 @@ export class Chests {
   private nextDue = Infinity;
   private saving = false;
   private busy = false;
+  get pending() { return this.busy; }
 
   constructor(scene: Phaser.Scene, private readonly world: World, definitions: Chest[],
     private readonly repository: SaveRepository, pause: (open: boolean) => void,
