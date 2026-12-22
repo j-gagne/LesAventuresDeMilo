@@ -77,6 +77,7 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 | [6B.2 Berges de la rivière](docs/phase-6b2-berges.md) | Carte de 96 × 100 tuiles, cascades animées, quais, moulin et récoltes à défi obligatoire | Validée par l’utilisateur sur iPhone réel |
 | [6B.3 Prairie sauvage](docs/phase-6b3-prairie.md) | 150 × 80 tuiles, moulin animé, verger, étang et pâturage réservé | Validée par l’utilisateur sur iPhone réel |
 | [6B.4 Ruines oubliées](docs/phase-6b4-ruines.md) | 102 × 80 tuiles, ponts, arches, cristaux et deux chambres secrètes | Validée par l’utilisateur sur iPhone réel |
+| [6B.5 Sanctuaire secret](docs/phase-6b5-sanctuaire.md) | 80 × 48 tuiles, arbre ancestral, bassin, cascades et cercle de pierres | Validée par l’utilisateur sur iPhone réel |
 | 6B La carte déchirée | Première aventure du mystère des Érables | À venir |
 | 7 Érables V1 | Missions du chapitre, 5 compagnons, pêche et soccer, économie | Parcours complet jusqu'à gare, exploration libre, aucune mécanique punitive |
 | 8 Finition | Jour/nuit, météo, musique, PWA, performance | Tests iPhone, reprise fiable, offline après cache, audio contrôlable, lisibilité |

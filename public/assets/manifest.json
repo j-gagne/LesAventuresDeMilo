@@ -1,6 +1,11 @@
 {
   "schemaVersion": 1,
   "assets": [
+    {"id":"sanctuary.back","path":"sanctuary/01-racines-arriere.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / candidats-profondeur/25/01-racines-arriere.png"},
+    {"id":"sanctuary.tree","path":"sanctuary/02-tronc-canopee.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / candidats-profondeur/25/02-tronc-canopee.png (palette rose et violette)"},
+    {"id":"sanctuary.front","path":"sanctuary/03-racines-avant.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / candidats-profondeur/25/03-racines-avant.png"},
+    {"id":"sanctuary.flora","path":"sanctuary/26.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/planches/26.png"},
+    {"id":"sanctuary.stones","path":"sanctuary/27.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/planches/27.png"},
     {"id":"ruins.crystals","path":"ruins/crystals.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/planches/23.png"},
     {"id":"ruins.light","path":"ruins/light.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/planches/24-masque-lumiere.png"},
     {"id":"ruins.engravings","path":"ruins/engravings.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/planches/22.png"},

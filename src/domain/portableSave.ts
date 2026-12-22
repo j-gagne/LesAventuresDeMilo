@@ -1,3 +1,4 @@
+import { sanctuaryResources } from '../content/maps/sanctuary';
 import { ruinResources } from '../content/maps/ruins';
 import { meadowResources } from '../content/maps/meadow';
 import { bankResources } from '../content/maps/banks';
@@ -80,7 +81,7 @@ function validatePractice(records: Statistics[]) {
   unique(records.map(practiceKey));
 }
 
-const allResources = [...villageResources, ...forestResources, ...bankResources, ...meadowResources, ...ruinResources];
+const allResources = [...villageResources, ...forestResources, ...bankResources, ...meadowResources, ...ruinResources, ...sanctuaryResources];
 const actions: Action[] = [
   ...erablesChests.map(chest => ({ chest })), ...erablesPickups.map(pickup => ({ pickup })),
   ...allResources.map(resource => ({ resource })), ...recipes.map(recipe => ({ recipe })),
@@ -97,8 +98,8 @@ function validateAdventure(s: Save) {
   const visited = new Set(Object.keys(a.flags).map(id => id.split('.')[0]));
   for (const [key, action] of challenges) {
     // Les anciens exports peuvent omettre une zone entière avant sa première visite.
-    const prefix = key.split('.')[0];
-    if ((prefix === 'forest' || prefix === 'banks' || prefix === 'meadow' || prefix === 'ruins') && !visited.has(prefix)) {
+    const prefix = key.split('.')[0]!;
+    if (['forest','banks','meadow','ruins','sanctuary'].includes(prefix) && !visited.has(prefix)) {
       check(!s.harvest?.[key]);
       continue;
     }

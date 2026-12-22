@@ -1,3 +1,4 @@
+import { sanctuaryWorld } from '../content/maps/sanctuary';
 import { ruinWorld } from '../content/maps/ruins';
 import { meadowWorld } from '../content/maps/meadow';
 import { bankWorld } from '../content/maps/banks';
@@ -23,7 +24,7 @@ function safe(point: Point | undefined, world: World): Point {
 // Aucun identifiant lu dans le stockage ne sert de chemin de fichier ou de clé de scène.
 export function resumeZone(raw: unknown, debug: boolean): ZonePosition {
   const data = raw as Partial<ZonePosition> | null;
-  const outside = [clearingWorld, forestWorld, bankWorld, meadowWorld, ruinWorld].find(world => world.id === data?.zone);
+  const outside = [clearingWorld, forestWorld, bankWorld, meadowWorld, ruinWorld, sanctuaryWorld].find(world => world.id === data?.zone);
   const villageReturn = safe(outside ? data?.villageReturn : data?.zone === villageWorld.id ? data.point : undefined, villageWorld);
   const facing = data?.facing;
   return {
