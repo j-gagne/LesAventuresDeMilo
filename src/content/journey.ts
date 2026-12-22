@@ -1,3 +1,4 @@
+import { sites, trail, trailTitle } from './tracks';
 import { fragments, quest, slots } from './tornMap';
 import type { ItemId } from './catalog';
 import type { Tool } from './harvest';
@@ -40,6 +41,7 @@ export type Objective =
   | { kind: 'craft'; furniture: string }
   | { kind: 'decorate' }
   | { kind: 'dialogue'; id: string; message: string }
+  | { kind: 'observe'; id: string }
   | { kind: 'piece'; id: string }
   | { kind: 'challenge'; id: string; action: string };
 
@@ -66,6 +68,7 @@ export const chapters = [
 ];
 export const adventures = [
   { id: 'tools', chapter: 'prologue', category: 'main' },
+  { id: trail, chapter: 'mystery', category: 'main' },
   { id: quest, chapter: 'mystery', category: 'main' },
   { id: 'introduction', chapter: 'mystery', category: 'main' },
   { id: 'village', chapter: 'prologue', category: 'side' },
@@ -92,6 +95,13 @@ export const missions: readonly Mission[] = [
       ...fragments.map(({id})=>({kind:'challenge' as const,id,action:id})),
       ...slots.map(id=>({kind:'piece' as const,id})),
       {kind:'dialogue',id:'map.end',message:'Bravo Milo ! Flo a vu quelque chose d’étrange. Va lui parler !'},
+    ] },
+  { id: trail, adventure: trail, guide:'flo', title:trailTitle, requires:[quest],
+    text:'Suis la piste des empreintes.', target:'flo', reward:'50 XP', icon:'maple-leaves',
+    objectives:[
+      {kind:'dialogue',id:'tracks.start',message:'Milo, j’ai vu des empreintes près de la rivière ! Aide-moi à trouver qui les a laissées.'},
+      ...sites.map(({id,family})=>family ? {kind:'challenge' as const,id,action:id} : {kind:'observe' as const,id}),
+      {kind:'dialogue',id:'tracks.end',message:'Bravo Milo ! Ce signe ressemble à celui de ta carte. Va voir Émilie à la bibliothèque. Elle pourra nous aider !'},
     ] },
   { id: 'tree', adventure: 'village', guide: 'za', title: 'Mon premier arbre',
     text: 'Donne trois coups de hache sur un érable. Termine le défi si une étoile brille !',

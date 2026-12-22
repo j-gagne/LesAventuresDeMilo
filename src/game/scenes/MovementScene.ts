@@ -103,7 +103,7 @@ export class MovementScene extends Phaser.Scene {
       const sites = zone.resources ? localPlaces(zone.destinations!,zone.resources,this.navigation)
         : [...residents,...places(save,player,this.navigation)];
       const objective=this.quest?.destination();
-      if (objective && objective.id.startsWith('map.')) sites.unshift(objective);
+      if (objective && /^(map|tracks)\./.test(objective.id)) sites.unshift(objective);
       return { ...(objective ? {objectiveId:objective.id}:{}), width: world.width, height: world.height, player, zoneName:zoneNames[world.id]!,
         terrain: zone.resources ? localMap(this,world.width,world.height) : villageMap(this,save),
         places: [...(this.zoneTravel?.exits ?? []), ...sites], inside: !!this.home?.inside,
@@ -156,7 +156,7 @@ export class MovementScene extends Phaser.Scene {
         },this.diagnostics.enabled);
     }
     if (ui) this.quest=new MapQuest(this,this.navigation,adventure,()=>this.zoneTravel?.exits ?? [],
-      ()=>this.residents?.positionOf('za'),s=>this.pickups?.apply(s),()=>ui.puzzle());
+      id=>this.residents?.positionOf(id),s=>this.pickups?.apply(s),()=>ui.puzzle(),id=>ui.observe(id));
     const cleanup = (): void => {
       delete this.quest;
       this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);

@@ -1,3 +1,4 @@
+import { sites, stone, trail } from '../content/tracks';
 import { fragments, instructions, quest, slots } from '../content/tornMap';
 import { adventures, chapters, interlude, levels, missions, type Level, type Mission, type Objective, type Unlock } from '../content/journey';
 import { cottage } from '../content/house';
@@ -61,6 +62,7 @@ function achieved(s: Save, o: Objective, steps: readonly string[] = []) {
       const old = initial.find(o => pieceKey(o) === pieceKey(p));
       return !!p.at && (!!p.color || old?.at?.x !== p.at.x || old?.at?.y !== p.at.y);
     });
+    case 'observe':
     case 'piece':
     case 'dialogue':
     case 'challenge': return steps.includes(o.id);
@@ -87,7 +89,7 @@ export function reconcile(before: Save, after: Save): Save {
     if (!m.objectives.every(o => achieved(after, o, j.steps))) continue;
     const historic = previous.completed.includes(m.id) || m.objectives.every(o => achieved(before, o, previous.steps));
     after = finish(after, j, m, historic ? undefined : m.prize?.automatic);
-    if (m.id===quest && !historic) after=earn(after,50);
+    if ((m.id===quest || m.id===trail) && !historic) after=earn(after,50);
     j = after.journey!;
   }
   return { ...after, journey: j };
@@ -141,6 +143,7 @@ export function availableMissions(j: Journey) {
 
 export function missionProgress(s: Save, m: Mission) {
   const j = journey(s), done = j.completed.includes(m.id);
+  if (m.id===trail) return {value:sites.filter(f=>f.id!==stone && j.steps?.includes(f.id)).length,total:5};
   if (m.id===quest) return {value:fragmentCount(j),total:4};
   if (m.objectives.length === 1 && m.objectives[0]?.kind === 'harvest' && m.objectives[0].crop === 'tree') {
     const hits = Math.max(0, ...villageResources.filter(r => r.tool === 'axe').map(r => s.harvest?.[r.id]?.hits ?? 0));
@@ -156,6 +159,7 @@ export function dialogue(j: Journey, resident: string) {
     const step = pendingStep(j, m);
     if (step?.kind === 'dialogue') return { text: step.message, step: step.id, last: step === m.objectives.at(-1) };
   }
+  if (resident==='flo' && j.completed.includes(quest)) return {text:trackInstruction(j)};
   if (resident==='za' && j.completed.includes(quest)) return {text:'Merci Milo ! Va parler à Flo.'};
   if (resident==='za' && j.completed.includes('erables.intro')) {
     return {text:fragmentCount(j) ? mapInstruction(j) : interlude.message};
@@ -228,4 +232,20 @@ export function mapInstruction(j:Journey,zone?:string) {
   if (local>=0) return instructions[local]!;
   const i=fragments.findIndex(f=>!j.steps?.includes(f.id));
   return instructions[i>=0 ? i : assembling(j)?4:5]!;
+}
+
+export function nextTrack(j: Journey) {
+  if (j.completed.includes(quest) && j.steps?.includes('tracks.start'))
+    return sites.find(f => !j.steps?.includes(f.id));
+}
+
+export function observeTrack(s: Save, id: string) {
+  const site = nextTrack(journey(s));
+  return site && site.id === id && !site.family ? recordStep(s, id) : s;
+}
+
+export function trackInstruction(j: Journey) {
+  if (j.completed.includes(trail)) return 'Va voir Émilie à la bibliothèque du village.';
+  if (!j.steps?.includes('tracks.start')) return 'Va parler à Flo au village.';
+  return nextTrack(j)?.hint ?? 'La pierre porte le signe de ta carte ! Montre-la à Flo au village.';
 }

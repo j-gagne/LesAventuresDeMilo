@@ -1,3 +1,4 @@
+import { sites, trail } from '../content/tracks';
 import { fragments,quest } from '../content/tornMap';
 import { sanctuaryResources } from '../content/maps/sanctuary';
 import { ruinResources } from '../content/maps/ruins';
@@ -24,7 +25,7 @@ import type { Point } from './geometry';
 import { stage } from './harvest';
 import { arrange, insideWorld, starter } from './house';
 import { parseSave, type Save } from './inventory';
-import { canFind, fragmentCount, availableMissions, journey, villageResources } from './journey';
+import { canFind, nextTrack, fragmentCount, availableMissions, journey, villageResources } from './journey';
 import type { Facing } from './movement';
 import { practiceKey, type Statistics } from './practice';
 
@@ -84,6 +85,7 @@ function validatePractice(records: Statistics[]) {
 
 const allResources = [...villageResources, ...forestResources, ...bankResources, ...meadowResources, ...ruinResources, ...sanctuaryResources];
 const actions: Action[] = [
+  ...sites.filter(f=>f.family).map(f=>({track:f.id})),
   ...fragments.map(f=>({fragment:f.id})),
   ...erablesChests.map(chest => ({ chest })), ...erablesPickups.map(pickup => ({ pickup })),
   ...allResources.map(resource => ({ resource })), ...recipes.map(recipe => ({ recipe })),
@@ -93,8 +95,9 @@ const challenges = new Map(actions.filter(kindOf).map(a => [keyOf(a), a]));
 function validateAdventure(s: Save) {
   const a = s.adventure;
   check(a);
-  fields(a, 'serial flags pending last');
+  fields(a, 'serial flags pending last recentFrench');
   check(a.serial <= 1e9);
+  a.recentFrench?.forEach(identifier);
   if (a.last) identifier(a.last);
   for (const id of Object.keys(a.flags)) check(challenges.has(id));
   const visited = new Set(Object.keys(a.flags).map(id => id.split('.')[0]));
@@ -106,7 +109,7 @@ function validateAdventure(s: Save) {
       continue;
     }
     if ('resource' in action && action.resource.mandatory) check(a.flags[key] === true);
-    if (!('recipe' in action || 'resident' in action || 'fragment' in action)) check(Object.hasOwn(a.flags, key));
+    if (!('recipe' in action || 'resident' in action || 'track' in action || 'fragment' in action)) check(Object.hasOwn(a.flags, key));
     if (education.frequency[kindOf(action)!] === 100) check(a.flags[key] !== false);
   }
   unique(Object.values(a.pending).map(t => t.serial));
@@ -116,6 +119,7 @@ function validateAdventure(s: Save) {
     check(action && a.flags[id] === true && t.seed >= 0 && t.seed < 2 ** 32 && finalStep(s, action));
     check('resident' in action ? t.guide === action.resident : Object.hasOwn(education.guides, t.guide));
     if (t.avoid) identifier(t.avoid);
+    if ('track' in action) check(nextTrack(journey(s))?.id===id && t.guide==='flo');
     if ('fragment' in action) check(canFind(journey(s),id));
     if ('pickup' in action) check(!s.collected.includes(id));
     if ('chest' in action) check(available(s, action.chest));
@@ -172,7 +176,8 @@ function validateJourney(s: Save) {
   const j = s.journey;
   check(j);
   fields(j, 'xp claimed completed seen tracking steps');
-  check(j.xp >= fragmentCount(j)*challengeXP+(j.completed.includes(quest)?50:0));
+  const tracks = sites.filter(f=>f.family && j.steps?.includes(f.id)).length;
+  check(j.xp >= (fragmentCount(j)+tracks)*challengeXP+[quest,trail].filter(id=>j.completed.includes(id)).length*50);
   check(j.xp <= 1e10 && j.xp % challengeXP === 0);
   for (const ids of [j.seen, j.completed]) {
     unique(ids);

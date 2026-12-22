@@ -25,9 +25,12 @@ export interface AdventureState {
   pending: Record<string, Ticket>;
   serial: number;
   last: string;
+  recentFrench?: string[];
 }
 function validAdventure(a: AdventureState) {
   return a && Number.isSafeInteger(a.serial) && a.serial >= 0 && typeof a.last === 'string' &&
+    (a.recentFrench === undefined || (Array.isArray(a.recentFrench) && a.recentFrench.length <= 5 &&
+      a.recentFrench.every(id => typeof id === 'string'))) &&
     a.flags && Object.getPrototypeOf(a.flags) === Object.prototype && Object.values(a.flags).every(v => typeof v === 'boolean') &&
     a.pending && Object.getPrototypeOf(a.pending) === Object.prototype && Object.values(a.pending).every(t =>
       t && (t.subject === undefined || t.subject === 'math' || t.subject === 'fr') && Number.isSafeInteger(t.serial) && t.serial > 0 && t.serial <= a.serial && Number.isSafeInteger(t.seed) &&

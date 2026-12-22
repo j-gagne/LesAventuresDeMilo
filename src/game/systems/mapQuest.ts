@@ -1,5 +1,7 @@
+import { quest } from '../../content/tornMap';
+import { stone, type sites } from '../../content/tracks';
 import type Phaser from 'phaser';
-import { assembling,journey } from '../../domain/journey';
+import { assembling,journey,nextTrack } from '../../domain/journey';
 import { objective,localFragment } from '../../domain/objective';
 import { distance,type Point } from '../../domain/geometry';
 import { canTravel } from '../../domain/collisions';
@@ -14,42 +16,46 @@ export class MapQuest {
   private readonly guide:QuestGuide;
   private readonly marker:Phaser.GameObjects.Container;
   private save?:Save;
-  private fragment:ReturnType<typeof localFragment>;
+  private site:ReturnType<typeof localFragment> | typeof sites[number];
+  private readonly image:Phaser.GameObjects.Image;
   private near=false;
   private busy=false;
   private target:Point|undefined;
-  private followsZa=false;
+  private following:string|undefined;
 
   constructor(private readonly scene:Phaser.Scene, private readonly nav:Navigation,
     private readonly adventure:Adventure, private readonly exits:()=>Passage[],
-    private readonly za:()=>Point|undefined,private readonly apply:(s:Save)=>void,
-    private readonly puzzle:()=>void) {
+    private readonly position:(id:string)=>Point|undefined,private readonly apply:(s:Save)=>void,
+    private readonly puzzle:()=>void, private readonly observe:(id:string)=>Promise<void>) {
     this.guide=new QuestGuide(scene,nav);
     const disc=scene.add.circle(0,0,34,0x69410e).setStrokeStyle(5,0xffde53);
-    const image=scene.add.image(0,0,'quest.paper').setDisplaySize(50,50);
+    const image=this.image=scene.add.image(0,0,'quest.paper').setDisplaySize(50,50);
     const spark=scene.add.text(20,-44,'✦',{color:'#ffed66',fontSize:'30px',stroke:'#6f3800',strokeThickness:4});
     this.marker=scene.add.container(0,0,[disc,image,spark]).setDepth(9200).setVisible(false);
   }
 
   sync(s:Save) {
     this.save=s;
-    this.fragment=localFragment(journey(s),this.nav.world.id);
-    this.marker.setVisible(!!this.fragment);
-    if (this.fragment) this.marker.setPosition(this.fragment.x,this.fragment.y-60);
+    const j=journey(s), track=nextTrack(j);
+    this.site=track?.zone===this.nav.world.id ? track : localFragment(j,this.nav.world.id);
+    this.image.setTexture(this.site?.id===stone?'quest.stone':track?'quest.prints':'quest.paper').setDisplaySize(54,54);
+    this.marker.setVisible(!!this.site);
+    if (this.site) this.marker.setPosition(this.site.x,this.site.y-60);
     const target=this.destination();
-    this.followsZa=!!target && "resident" in target;
+    this.following=target?.resident;
     this.target=target;
   }
 
   destination() {
     if (!this.save) return;
-    const pos=this.za();
+    const id=journey(this.save).completed.includes(quest)?'flo':'za';
+    const pos=this.position(id);
     return objective(journey(this.save),this.nav.world.id,this.exits(),
-      pos ? {x:pos.x,y:pos.y,id:'za',resident:'za',name:'Za'} : undefined);
+      pos ? {x:pos.x,y:pos.y,id,resident:id,name:id==='flo'?'Flo':'Za'} : undefined);
   }
 
   tap(p:Point) {
-    const f=this.fragment;
+    const f=this.site;
     if (f && (distance(p,this.marker)<45 || distance(p,f)<35)) {
       this.near=false;
       return this.destination();
@@ -57,9 +63,9 @@ export class MapQuest {
   }
 
   update(now:number,p:Point,active:boolean) {
-    const f=this.fragment;
+    const f=this.site;
     this.marker.setVisible(active && !!f);
-    if (this.followsZa) this.target=this.za();
+    if (this.following) this.target=this.position(this.following);
     this.guide.update(now,p,active?this.target:undefined);
     if (!active || !f || this.busy || !this.save) return;
     if (distance(p,f)>80) this.near=false;
@@ -71,12 +77,14 @@ export class MapQuest {
 
   private async collect(save:Save,id:string) {
     try {
-      const result=await this.adventure.run(save,{fragment:id});
+      const track=nextTrack(journey(save));
+      if (track && !track.family) return await this.observe(id);
+      const result=await this.adventure.run(save,track?{track:id}:{fragment:id});
       if (!this.scene.sys.isActive()) return;
       this.apply(result.save);
       if (result.earned && assembling(journey(result.save))) this.puzzle();
     } catch {
-      document.querySelector('#destination-feedback')!.textContent='Touche le morceau pour réessayer.';
+      document.querySelector('#destination-feedback')!.textContent='Touche le repère pour réessayer.';
     } finally { this.busy=false; }
   }
 }

@@ -31,7 +31,13 @@ export function schoolCatalog(payload: unknown, random = Math.random) {
   const eligible = (week: number) => exerciseScope.mode === 'all' || exerciseScope.selectedWeeks.includes(week);
   const words = service.getAvailableWords().filter(w => eligible(w.introducedInWeek));
   const completions = getCompleteWordChallenges(service).challenges.filter(c =>
-    c.targetType === 'word' && eligible(c.introducedInWeek) && c.slots.length && c.activityType !== 'spell');
+    eligible(c.introducedInWeek) && c.slots.length);
+  const weeks = program.weeks.map(w => w.number).filter(w => w <= activeWeek && eligible(w)).sort((a,b) => b-a);
+  const pools = [weeks.slice(0,3), weeks.slice(3,6), weeks.slice(6)].map((group,i) => ({
+    weight: [70,20,10][i]!,
+    boards: completions.filter(c => group.includes(c.introducedInWeek)),
+    words: words.filter(w => group.includes(w.introducedInWeek)),
+  }));
 
   function spell(word: Word, rng = random): Puzzle | undefined {
     // Ne jamais transformer un bloc littéral ou muet en lettre à trouver.
@@ -62,15 +68,38 @@ export function schoolCatalog(payload: unknown, random = Math.random) {
       emoji: c.image.emoji };
   }
 
-  function pick(mode: Mode): Puzzle | undefined {
-    if (mode === 'complete') {
-      const picked = completions[Math.floor(random() * completions.length)];
-      return picked && complete(picked);
+  function draw(rng: () => number, recent: string[], requested?: Mode) {
+    const options = pools.filter(p => p.boards.some(c => !requested || (c.activityType === 'spell') === (requested === 'spell')) ||
+      (requested !== 'complete' && p.words.length));
+    let roll = rng() * options.reduce((n,p) => n + p.weight, 0);
+    const first = options.find(p => (roll -= p.weight) < 0);
+    if (!first) return;
+    const modes: Mode[] = requested ? [requested] : rng() < 0.5 ? ['complete','spell'] : ['spell','complete'];
+    // Même tranche pour les deux modes. Assouplir la mémoire seulement si nécessaire.
+    for (const pool of [first, ...options.filter(p => p !== first)]) {
+      for (const avoid of recent.length ? [recent, []] : [[]]) {
+        for (const mode of modes) {
+          const boards = pool.boards.filter(c => !avoid.includes(c.wordId) && (c.activityType === 'spell') === (mode === 'spell'));
+          const harder = boards.filter(c => c.slots.length > 1 || c.segments.length >= 3);
+          const choices = harder.length && rng() >= 0.3 ? harder : boards;
+          const c = choices[Math.floor(rng() * choices.length)];
+          if (c) return { mode, puzzle: complete(c) };
+          if (mode !== 'spell') continue;
+          for (const word of shuffle(pool.words, rng)) {
+            if (avoid.includes(word.id)) continue;
+            const puzzle = spell(word, rng);
+            if (puzzle) return { mode, puzzle };
+          }
+        }
+      }
     }
-    for (const word of shuffle(words, random)) {
-      const puzzle = spell(word);
-      if (puzzle) return puzzle;
-    }
+  }
+
+  let recent: string[] = [];
+  function pick(mode: Mode) {
+    const puzzle = draw(random, recent, mode)?.puzzle;
+    if (puzzle) recent = [puzzle.contentId, ...recent].slice(0, 5);
+    return puzzle;
   }
 
   return Object.assign(pick, {
@@ -81,24 +110,7 @@ export function schoolCatalog(payload: unknown, random = Math.random) {
     question(seed: number, avoid: string) {
       // Un même tirage reconstruit aussi l’ordre des tuiles après rechargement.
       const rng = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
-      const modes: Mode[] = rng() < 0.5 ? ['complete', 'spell'] : ['spell', 'complete'];
-      let fallback: { mode: Mode; puzzle: Puzzle } | undefined;
-      for (const mode of modes) {
-        if (mode === 'complete') {
-          const list = completions.filter(c => c.wordId !== avoid);
-          const c = list[Math.floor(rng() * list.length)];
-          if (c) return { mode, puzzle: complete(c) };
-          if (completions.length) fallback ??= { mode, puzzle: complete(completions[0]!) };
-        } else {
-          for (const word of shuffle(words, rng)) {
-            const puzzle = spell(word, rng);
-            if (!puzzle) continue;
-            if (word.id !== avoid) return { mode, puzzle };
-            fallback ??= { mode, puzzle };
-          }
-        }
-      }
-      return fallback;
+      return draw(rng, avoid.split('|'));
     },
     reading() {
       const spoken = new Map(program.units.map(u => [u.id, u]));

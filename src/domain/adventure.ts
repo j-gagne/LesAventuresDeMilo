@@ -1,4 +1,4 @@
-import { canFind, journey, earn, solvedObjective } from './journey';
+import { canFind, nextTrack, journey, earn, solvedObjective } from './journey';
 import { challengeXP } from '../content/journey';
 import { education } from '../content/education';
 import { chestDelayMs } from '../content/erables-chests';
@@ -10,9 +10,10 @@ import { boosted, yieldType } from './food';
 import { harvest, stage } from './harvest';
 import { collect, grant, type AdventureState, type Pickup, type Reward, type Save, type Ticket } from './inventory';
 
-export type Action = { fragment: string } | { resource: Resource } | { pickup: Pickup } | { chest: Chest } | { recipe: Recipe } | { resident: string };
+export type Action = { track: string } | { fragment: string } | { resource: Resource } | { pickup: Pickup } | { chest: Chest } | { recipe: Recipe } | { resident: string };
 type Kind = keyof typeof education.frequency;
 export function keyOf(a: Action) {
+  if ('track' in a) return a.track;
   if ('fragment' in a) return a.fragment;
   if ('resident' in a) return 'resident.' + a.resident;
   if ('recipe' in a) return 'craft.' + a.recipe.furniture;
@@ -21,7 +22,7 @@ export function keyOf(a: Action) {
 
 export function kindOf(a: Action): Kind | undefined {
   if ('recipe' in a) return 'craft';
-  if ('resident' in a || 'fragment' in a) return 'resident';
+  if ('resident' in a || 'fragment' in a || 'track' in a) return 'resident';
   if ('chest' in a) return a.chest.kind;
   if ('resource' in a) {
     if (a.resource.tool === 'axe') return 'tree';
@@ -54,6 +55,10 @@ export function chooseGuide(random: () => number) {
 
 // La révision de l'action et le numéro du défi sont contrôlés dans la transaction IndexedDB.
 function eligible(s: Save, before: Save, a: Action) {
+  if ('track' in a) {
+    const site = nextTrack(journey(s));
+    return !!site?.family && site.id === a.track;
+  }
   if ('fragment' in a) return canFind(journey(s),a.fragment);
   if ('resident' in a) return true;
   if ('recipe' in a) return revision(s) === revision(before) && requirements(a.recipe, s.inventory).every(c => !c.missing);
@@ -84,9 +89,11 @@ export function attempt(current: Save, before: Save, a: Action, solved?: { seria
   if (gated && !solved) {
     if (ticket) return { save, ticket };
     const serial = data.serial + 1;
-    const next: Ticket = { serial, subject: random() < education.mathShare ? 'math' : 'fr',
-      seed: Math.floor(random() * 4294967296), avoid: data.last, helped: false,
-      guide: 'resident' in a ? a.resident : key==='map.za' ? 'za' : chooseGuide(random) };
+    const subject = random() < education.mathShare ? 'math' : 'fr';
+    const history = subject === 'fr' ? data.recentFrench?.join('|') : undefined;
+    const next: Ticket = { serial, subject,
+      seed: Math.floor(random() * 4294967296), avoid: history && history.length <= 512 ? history : data.last, helped: false,
+      guide: 'resident' in a ? a.resident : 'track' in a ? 'flo' : key==='map.za' ? 'za' : chooseGuide(random) };
     return { save: { ...save, adventure: { ...data, serial, pending: { ...data.pending, [key]: next } } }, ticket: next };
   }
   if (solved && !gated) return { save: current };
@@ -110,7 +117,7 @@ export function attempt(current: Save, before: Save, a: Action, solved?: { seria
       if (quantity) extra.push({ item, quantity });
     }
   } else next = save;
-  if (next === save && !('resident' in a || 'fragment' in a)) return { save: current };
+  if (next === save && !('resident' in a || 'fragment' in a || 'track' in a)) return { save: current };
   const rewards = base.map(r => 'chest' in a ? { ...r } : boosted(save, r));
   if (solved && kind) {
     if ('resource' in a || 'pickup' in a) base.forEach(({ item, quantity }, i) => {
@@ -130,7 +137,9 @@ export function attempt(current: Save, before: Save, a: Action, solved?: { seria
     const pending = { ...data.pending };
     delete pending[key];
     const flags = { ...data.flags, [key]: draw(kind, random, a) };
-    next = { ...next, adventure: { ...data, flags, pending, last: solved?.word ?? data.last } };
+    const recentFrench = solved && ticket?.subject === 'fr'
+      ? [...new Set([solved.word, ...data.recentFrench ?? []])].slice(0,5) : data.recentFrench;
+    next = { ...next, adventure: { ...data, ...(recentFrench ? { recentFrench } : {}), flags, pending, last: solved?.word ?? data.last } };
   }
   return { save: next, rewards, earned: !!solved };
 }

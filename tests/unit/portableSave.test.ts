@@ -1,3 +1,7 @@
+import { sites } from '../../src/content/tracks';
+import { forestWorld } from '../../src/content/maps/forest';
+import { nextTrack, observeTrack } from '../../src/domain/journey';
+import { objective } from '../../src/domain/objective';
 import { fragments,slots } from '../../src/content/tornMap';
 import { placePiece, fragmentCount, journey } from '../../src/domain/journey';
 import { bankWorld } from '../../src/content/maps/banks';
@@ -91,7 +95,7 @@ it('importe une archive 5G puis conserve la progression de Za sans valider un sa
   expect(() => transfer({ ...legacy.game, journey: { ...legacy.game.journey!, steps: ['za.tools'] } })).toThrow();
 });
 
-it('conserve les quatre défis, le puzzle et les 50 XP de Za une seule fois',()=>{
+it('conserve les quatre défis, le puzzle et les 50 XP de Za, puis la piste et les 50 XP uniques de Flo',()=>{
   const data=parseArchive(JSON.stringify(example())).data;
   const transfer=(game:typeof data.game)=>parseArchive(JSON.stringify(archive({...data,game}))).data.game;
   let game=reconcile(data.game,{...data.game,inventory:{axe:1,pickaxe:1,'watering-can':1}});
@@ -127,4 +131,32 @@ it('conserve les quatre défis, le puzzle et les 50 XP de Za une seule fois',()=
   expect(journey(game).xp).toBe(start+90);
   expect(acknowledge(game,'za','map.end')).toBe(game);
   expect(journey(game).completed).toContain('torn-map');
+  expect(nextTrack(journey(game))).toBeUndefined();
+  game=transfer(acknowledge(game,'flo','tracks.start'));
+  expect(observeTrack(game,'tracks.stone')).toBe(game);
+  expect(attempt(game,game,{track:'tracks.3'}).ticket).toBeUndefined();
+  for (const site of sites) {
+    expect(objective(journey(game),site.zone,[])?.id).toBe(site.id);
+    const world=site.zone===bankWorld.id?bankWorld:forestWorld;
+    expect(new Navigation(world,settings.footprint,32).findPath(world.spawn,site,0).status).toBe('found');
+    const action={track:site.id};
+    if (site.family) {
+      expect(observeTrack(game,site.id)).toBe(game);
+      const first=attempt(game,game,action);
+      game=transfer(first.save);
+      expect(attempt(game,game,action).ticket).toEqual(first.ticket);
+      expect(nextTrack(journey(game))).toEqual(site);
+      const answer={serial:first.ticket!.serial,word:'word-ami'};
+      game=transfer(attempt(game,game,action,answer).save);
+      expect(attempt(game,game,action,answer).save).toBe(game);
+    } else {
+      expect(attempt(game,game,action).ticket).toBeUndefined();
+      game=transfer(observeTrack(game,site.id));
+    }
+  }
+  expect(journey(game).xp).toBe(start+120);
+  game=transfer(acknowledge(game,'flo','tracks.end'));
+  expect(journey(game).xp).toBe(start+170);
+  expect(acknowledge(game,'flo','tracks.end')).toBe(game);
+  expect(journey(game).completed).toContain('tracks');
 });

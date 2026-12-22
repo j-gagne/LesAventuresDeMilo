@@ -1,3 +1,7 @@
+import { trail, stone, trailTitle } from '../content/tracks';
+import { observeTrack, trackInstruction } from '../domain/journey';
+import prints from './prints.svg';
+import symbol from './symbol.svg';
 import './assembly.css';
 import { assembly } from './assembly';
 import { quest } from '../content/tornMap';
@@ -73,7 +77,7 @@ export class VillageUI {
 
   sync(s: Save) {
     if (this.exploring) {
-      this.hud.classList.toggle('with-quest',availableMissions(journey(s)).some(m=>m.id===quest));
+      this.hud.classList.toggle('with-quest',availableMissions(journey(s)).some(m=>m.id===quest || m.id===trail));
       this.save = s;
       this.hud.hidden = false;
       return;
@@ -191,6 +195,18 @@ export class VillageUI {
     this.content.append(el('h2', label(l)), people, el('p', l.gift === 'both' ? 'Une surprise de tes deux sœurs !' : 'J’ai une surprise pour toi !'), take);
   }
 
+  async observe(id:string) {
+    const save=await this.update((_,s)=>observeTrack(s,id));
+    if (!save?.journey?.steps?.includes(id)) return;
+    const message=trackInstruction(save.journey);
+    this.open('gift',trailTitle);
+    this.content.append(el('h2',id===stone?'La pierre mystérieuse':'Des empreintes !'),
+      pictureOf(id===stone?symbol:prints),el('strong',message),
+      action('🔊 Écouter',()=>this.narration.speak(message)),
+      action('Continuer',()=>this.panel.close(),'green'));
+    this.narration.speak(message);
+  }
+
   puzzle() {
     if (!this.save || !assembling(journey(this.save))) return;
     this.open('assembly','La carte déchirée');
@@ -216,9 +232,9 @@ export class VillageUI {
     const select = (m: Mission) => {
       const state = status(j, m), figure = el('div', '', 'mission-art');
       for (const b of list.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.mission === m.id));
-      figure.append(pictureOf(character(m.guide).image, character(m.guide).name), pictureOf(illustration(m)));
+      figure.append(pictureOf(character(m.guide).image, character(m.guide).name), pictureOf(m.id===trail ? (j.steps?.includes(stone)?symbol:prints) : illustration(m)));
       const done = state === 'Terminée';
-      const text = m.id===quest && !done ? mapInstruction(j,this.zone) : done && m.unlocks?.some(u => u.id === interlude.event) ? interlude.journal :
+      const text = m.id===trail ? trackInstruction(j) : m.id===quest && !done ? mapInstruction(j,this.zone) : done && m.unlocks?.some(u => u.id === interlude.event) ? interlude.journal :
         done ? 'Bravo ! Mission terminée.' : m.text;
       const meter = el('progress');
       const { value, total } = missionProgress(this.save!, m);
@@ -232,7 +248,7 @@ export class VillageUI {
           const saved = await this.update((old,s) => ({ ...s, journey: { ...old,
             tracking: old.completed.includes(m.id) || (!go && old.tracking === m.id) ? '' : m.id } }));
           if (!saved || !this.panel.open || this.panel.dataset.screen !== 'book') return;
-          if (go) this.map(m.id===quest ? quest : m.target);
+          if (go) this.map(m.id===quest || m.id===trail ? m.id : m.target);
           else { this.book(); }
         };
         if (m.id===quest && assembling(j)) buttons.append(action('Assembler',()=>this.puzzle(),'green'));
@@ -242,10 +258,10 @@ export class VillageUI {
       details.replaceChildren(figure, el('strong', text), meter, el('span', value + '/' + total + ' · Récompense · ' + m.reward), buttons);
       this.narration.speak(text);
     };
-    const visible = missions.filter(m => (!this.exploring || m.id===quest) && status(j, m) !== 'Verrouillée');
+    const visible = missions.filter(m => (!this.exploring || m.id===quest || m.id===trail) && status(j, m) !== 'Verrouillée');
     const waiting = unlocked(j, 'event', interlude.event);
     const preferred = visible.find(m => m.id === j.tracking) ??
-      (waiting ? visible.find(m => m.id===quest) : undefined) ??
+      (waiting ? visible.find(m => (m.id===quest || m.id===trail) && !j.completed.includes(m.id)) : undefined) ??
       availableMissions(j)[0] ?? visible[0]!;
     const show = (group: string) => {
       for (const b of header.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.group === group));
@@ -257,7 +273,7 @@ export class VillageUI {
         b.dataset.mission = m.id;
         const text = el('span', m.title);
         text.append(el('small', character(m.guide).name + ' · ' + status(j,m)));
-        b.append(pictureOf(illustration(m)), text);
+        b.append(pictureOf(m.id===trail ? (j.steps?.includes(stone)?symbol:prints) : illustration(m)), text);
         list.append(b);
       }
       select(entries.includes(preferred) ? preferred : entries[0]!);
@@ -285,8 +301,8 @@ export class VillageUI {
     }
     if (data.objectiveId) {
       const target=data.places.find(d=>d.id===data.objectiveId);
-      if (target && target.id!=='za') target.note=[target.note,'La carte déchirée'].filter(Boolean).join(' · ');
-      if (focus===quest) focus=data.objectiveId;
+      if (target && !target.resident) target.note=[target.note,j.completed.includes(quest)?trailTitle:'La carte déchirée'].filter(Boolean).join(' · ');
+      if (focus===quest || focus===trail) focus=data.objectiveId;
     }
     this.disposeMap = showMap(this.content, { ...data, travel: d => {
       this.after = () => data.travel(d);
