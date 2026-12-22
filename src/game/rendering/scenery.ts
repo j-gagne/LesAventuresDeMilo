@@ -11,8 +11,8 @@ export function cullScenery(camera: Phaser.Cameras.Scene2D.Camera, images: Phase
     lastWidth = width;
     lastHeight = height;
     for (const image of images) {
-      const x = image.x - image.displayOriginX, y = image.y - image.displayOriginY;
-      image.visible = x < right && x + image.width > left && y < bottom && y + image.height > top;
+      const x = image.x - image.displayOriginX * image.scaleX, y = image.y - image.displayOriginY * image.scaleY;
+      image.visible = x < right && x + image.displayWidth > left && y < bottom && y + image.displayHeight > top;
     }
   });
 }

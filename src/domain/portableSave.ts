@@ -1,3 +1,4 @@
+import { bankResources } from '../content/maps/banks';
 import { forestResources } from '../content/maps/forest';
 import { version } from '../../package.json';
 import { mathi } from '../content/commerce';
@@ -77,7 +78,7 @@ function validatePractice(records: Statistics[]) {
   unique(records.map(practiceKey));
 }
 
-const allResources = [...villageResources, ...forestResources];
+const allResources = [...villageResources, ...forestResources, ...bankResources];
 const actions: Action[] = [
   ...erablesChests.map(chest => ({ chest })), ...erablesPickups.map(pickup => ({ pickup })),
   ...allResources.map(resource => ({ resource })), ...recipes.map(recipe => ({ recipe })),
@@ -91,12 +92,15 @@ function validateAdventure(s: Save) {
   check(a.serial <= 1e9);
   if (a.last) identifier(a.last);
   for (const id of Object.keys(a.flags)) check(challenges.has(id));
+  const visited = new Set(Object.keys(a.flags).map(id => id.split('.')[0]));
   for (const [key, action] of challenges) {
-    // Les exports antérieurs à la première visite n'ont aucun tirage forestier.
-    if (key.startsWith('forest.') && !Object.hasOwn(a.flags, key)) {
-      check(!s.harvest?.[key] && !Object.keys(a.flags).some(id => id.startsWith('forest.')));
+    // Les anciens exports peuvent omettre une zone entière avant sa première visite.
+    const prefix = key.split('.')[0];
+    if ((prefix === 'forest' || prefix === 'banks') && !visited.has(prefix)) {
+      check(!s.harvest?.[key]);
       continue;
     }
+    if ('resource' in action && action.resource.mandatory) check(a.flags[key] === true);
     if (!('recipe' in action || 'resident' in action)) check(Object.hasOwn(a.flags, key));
     if (education.frequency[kindOf(action)!] === 100) check(a.flags[key] !== false);
   }

@@ -1,6 +1,11 @@
 {
   "schemaVersion": 1,
   "assets": [
+    {"id":"banks.mill","path":"banks/mill.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/structures/12-moulin-eau.png"},
+    {"id":"banks.wheel","path":"banks/wheel.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / candidats-animations/13.png (cellule 1)"},
+    {"id":"banks.pier","path":"banks/pier.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / candidats-modules/planches/08.png (tablier assemblé)"},
+    {"id":"banks.post","path":"banks/post.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / candidats-modules/planches/08.png (poteau)"},
+    {"id":"banks.sand","path":"banks/sand.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / textures/06-sable.png et transitions des Érables"},
     {"id":"forest.tent","path":"forest/tent.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/sprites/10/01.png"},
     {"id":"forest.fire","path":"forest/fire.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/sprites/10/05.png"},
     {"id":"forest.wood","path":"forest/wood.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/sprites/10/06.png"},

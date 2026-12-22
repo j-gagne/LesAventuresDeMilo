@@ -13,7 +13,7 @@ export class ZoneTravel {
   private readonly abort = new AbortController();
   private readonly button = document.querySelector<HTMLButtonElement>('#zone-switch')!;
   private readonly destinations = document.createElement('select');
-  private readonly extra = document.createElement('button');
+  private readonly extra = document.createElement('div');
   private readonly curtain = document.querySelector<HTMLDialogElement>('#zone-transition')!;
   private readonly feedback = document.querySelector<HTMLElement>('#destination-feedback')!;
   private saved: ZonePosition;
@@ -28,16 +28,17 @@ export class ZoneTravel {
     this.button.hidden = false;
     this.button.textContent = arrival.zone.debugExit!.label;
     this.button.addEventListener('click', () => void this.switchZone(arrival.zone.debugExit!.target), options);
-    const exit = arrival.zone.extraExit;
-    if (exit) {
-      this.extra.textContent = exit.label;
-      this.extra.addEventListener('click', () => void this.switchZone(exit.target), options);
-      this.button.after(this.extra);
+    for (const exit of arrival.zone.extraExits ?? []) {
+      const button = document.createElement('button');
+      button.textContent = exit.label;
+      button.addEventListener('click', () => void this.switchZone(exit.target), options);
+      this.extra.append(button);
     }
+    this.button.after(this.extra);
     const places = arrival.zone.destinations;
     if (places) {
       const select = this.destinations;
-      select.setAttribute('aria-label', 'Sentiers de la forêt');
+      select.setAttribute('aria-label', 'Sentiers de la zone');
       select.add(new Option('Marcher vers…', ''));
       for (const label of Object.keys(places)) select.add(new Option(label, label));
       select.addEventListener('change', () => {
