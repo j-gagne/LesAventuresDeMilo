@@ -1,3 +1,5 @@
+import prints from '../../ui/prints.svg?no-inline';
+import symbol from '../../ui/symbol.svg?no-inline';
 import poses from '../../../art/incoming/phase4d/manifest.json';
 import { foodIds } from '../../content/food';
 import kit from '../../../art/incoming/outils/animations/manifest.json';
@@ -33,6 +35,10 @@ export class BootScene extends Phaser.Scene {
       this.load.spritesheet('garden.gate', assetUrl('assets/phase4d/' + gate.file, import.meta.env.BASE_URL),
         { frameWidth: gate.cellWidth, frameHeight: gate.cellHeight });
       for (const id of foodIds) this.load.image('meal.' + id, assetUrl('assets/inventory/icons/' + id + '.png', import.meta.env.BASE_URL));
+    }
+    if (this.initial===village) {
+      this.load.svg('quest.prints',prints);
+      this.load.svg('quest.stone',symbol);
     }
     if (this.initial===village) this.load.image('quest.paper',assetUrl('assets/inventory/icons/treasure-map.png',import.meta.env.BASE_URL));
     this.load.json('asset-manifest', assetUrl('assets/manifest.json', import.meta.env.BASE_URL));

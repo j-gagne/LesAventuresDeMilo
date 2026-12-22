@@ -112,9 +112,9 @@ export class ChallengePanel {
     }, options);
   }
 
-  async ask(guide: Guide, ticket: Ticket, assist: () => void, solve: (word: string) => void) {
+  async ask(guide: Guide, ticket: Ticket, assist: () => void, solve: (word: string) => void, family?: 'COUNT' | 'COMPARE') {
     const catalog = this.source.open();
-    const math = ticket.subject === 'math' ? catalog.math(ticket.seed, ticket.avoid) : undefined;
+    const math = ticket.subject === 'math' ? catalog.math(ticket.seed, ticket.avoid, family) : undefined;
     const question = math ? undefined : catalog.question(ticket.seed, ticket.avoid);
     if (!question) {
       const exercise = math ?? catalog.math(ticket.seed, ticket.avoid);

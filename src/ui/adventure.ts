@@ -1,3 +1,4 @@
+import { sites } from '../content/tracks';
 import { fragmentCount,journey } from '../domain/journey';
 import { challengeXP } from '../content/journey';
 import kit from '../../art/incoming/pnj-v2/manifest.json';
@@ -63,7 +64,7 @@ export class Adventure {
           } catch { /* Le jeu reste disponible sans audio. */ }
         }
         result = transact({ serial: ticket.serial, word }).catch(() => { failed = true; return first; });
-      });
+      },sites.find(site=>site.id===key)?.family);
       const final = result ? await result : { save: await this.repository.load() };
       if (failed) throw Error('Sauvegarde impossible');
       if (final.earned && final.rewards && !this.destroyed && !('chest' in action)) {

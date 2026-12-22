@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { createAnswerBank, placeOccurrence, type OccurrencePlacements } from '@j-gagne/milo-learning-engine';
+import { parseSchoolProgram, createAnswerBank, placeOccurrence, type OccurrencePlacements } from '@j-gagne/milo-learning-engine';
 import { schoolCatalog } from '../../src/domain/challenge';
 import { schoolSource } from '../../src/services/school';
 import bundled from '../../src/content/school.json';
@@ -65,4 +65,29 @@ it('charge le dernier programme valide et ne remplace jamais le défi en cours',
   const offline = schoolSource(() => { throw Error(); }, async () => { throw Error(); });
   expect(offline.open()('complete')).toBeDefined();
   await offline.refreshed();
+});
+
+it('pondère les dernières semaines actives et garde un défi reproductible', () => {
+  const program = parseSchoolProgram(bundled);
+  const weeks = new Map(program.units.map(u=>[u.id,u.introducedInWeek]));
+  let rolls: number[] = [];
+  const catalog = schoolCatalog(bundled, () => rolls.shift() ?? 0);
+  const latest = bundled.defaults.activeWeek;
+  const counts = [0,0,0];
+  let syllable = false;
+  for (let i=0;i<100;i++) {
+    // Tirages indépendants pour la tranche, la difficulté et la variante.
+    rolls = [(i+0.5)/100, 0.1, ((i*37)%100)/100];
+    const { contentId } = catalog('complete')!;
+    const age = latest-weeks.get(contentId)!;
+    const bucket = age<3 ? 0 : age<6 ? 1 : 2;
+    counts[bucket] = counts[bucket]! + 1;
+    if (contentId.startsWith('syllable-')) syllable = true;
+  }
+  expect(counts).toEqual([70,20,10]);
+  expect(syllable).toBe(true);
+  const recent = [1,2,3].map(seed=>catalog.question(seed,'')!.puzzle.contentId);
+  const q = catalog.question(1,recent.join('|'))!;
+  expect(recent).not.toContain(q.puzzle.contentId);
+  expect(q).toEqual(catalog.question(1,recent.join('|')));
 });
