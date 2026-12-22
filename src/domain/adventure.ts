@@ -30,7 +30,8 @@ export function kindOf(a: Action): Kind | undefined {
   return type === 'fruit' || type === 'vegetable' ? type : undefined;
 }
 
-function draw(kind: Kind, random: () => number) {
+function draw(kind: Kind, random: () => number, action: Action) {
+  if ('resource' in action && action.resource.mandatory) return true;
   return random() * 100 < Math.max(50, education.frequency[kind]);
 }
 
@@ -39,7 +40,7 @@ export function spawn(save: Save, actions: Action[], random = Math.random): Save
   const flags = { ...data.flags };
   for (const a of actions) {
     const key = keyOf(a), kind = kindOf(a);
-    if (kind && flags[key] === undefined) flags[key] = draw(kind, random);
+    if (kind && flags[key] === undefined) flags[key] = draw(kind, random, a);
   }
   return { ...save, adventure: { ...data, flags } };
 }
@@ -77,7 +78,7 @@ export function attempt(current: Save, before: Save, a: Action, solved?: { seria
   const save = spawn(current, [a], random);
   const data = save.adventure!;
   const final = finalStep(save, a);
-  const gated = !!kind && final && (data.flags[key] || ticket || education.frequency[kind] === 100);
+  const gated = !!kind && final && (('resource' in a && a.resource.mandatory) || data.flags[key] || ticket || education.frequency[kind] === 100);
   if (gated && !solved) {
     if (ticket) return { save, ticket };
     const serial = data.serial + 1;
@@ -126,7 +127,7 @@ export function attempt(current: Save, before: Save, a: Action, solved?: { seria
   if (final && kind) {
     const pending = { ...data.pending };
     delete pending[key];
-    const flags = { ...data.flags, [key]: draw(kind, random) };
+    const flags = { ...data.flags, [key]: draw(kind, random, a) };
     next = { ...next, adventure: { ...data, flags, pending, last: solved?.word ?? data.last } };
   }
   return { save: next, rewards, earned: !!solved };

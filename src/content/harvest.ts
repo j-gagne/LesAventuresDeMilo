@@ -21,6 +21,7 @@ export interface Resource extends Placement {
   base: string;
   tool: Tool;
   rewards: readonly Reward[];
+  mandatory?: boolean;
   iron?: boolean;
   ripe?: boolean;
 }

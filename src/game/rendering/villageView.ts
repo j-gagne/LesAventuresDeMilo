@@ -19,11 +19,11 @@ export function drawVillage(scene: Phaser.Scene): void {
   drawScenery(scene, villageObjects.filter(place => !resourceAt(place)));
 }
 
-export function drawGround(scene: Phaser.Scene, key: string, width: number, height: number, frameAt: typeof villageFrame) {
+export function drawGround(scene: Phaser.Scene, key: string, width: number, height: number, frameAt: typeof villageFrame, beach?: string) {
   // Un seul petit atlas pour la couche de sol. Phaser écarte les tuiles hors champ.
   const atlas = document.createElement('canvas');
   atlas.width = 7 * tileSize;
-  atlas.height = 6 * tileSize;
+  atlas.height = (beach ? 11 : 6) * tileSize;
   const ctx = atlas.getContext('2d')!;
   ctx.imageSmoothingEnabled = false;
   const source = (key: string) => scene.textures.get(key).getSourceImage() as HTMLImageElement;
@@ -32,6 +32,7 @@ export function drawGround(scene: Phaser.Scene, key: string, width: number, heig
     const frame = 21 + index;
     ctx.drawImage(source('ext.' + key), frame % 7 * tileSize, Math.floor(frame / 7) * tileSize);
   });
+  if (beach) ctx.drawImage(source(beach), 0, 6 * tileSize);
   scene.textures.addCanvas(key, atlas)!.setFilter(Phaser.Textures.FilterMode.NEAREST);
   const data = Array.from({ length: height }, (_, y) => Array.from({ length: width }, (_, x) => frameAt(x, y)));
   const map = scene.make.tilemap({ data, tileWidth: tileSize, tileHeight: tileSize });

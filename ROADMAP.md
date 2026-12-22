@@ -74,6 +74,7 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 | [6A Moteur narratif et prologue](docs/phase-6a-narration.md) | Trois outils dans l’ordre choisi, introduction de Za, carnet et dialogues audio | Terminée et validée par l’utilisateur sur iPhone réel, 9 points sur 9 réussis |
 | [6B.0 Fondation multizone](docs/phase-6b0-multizone.md) | Village et aller-retour dans une clairière technique, gestion des ressources par zone | Kit graphique approuvé, validation du moteur sur iPhone réel en attente |
 | [6B.1 Forêt des Érables](docs/phase-6b1-foret.md) | Carte de 144 × 100 tuiles, sentiers, repères et récoltes avec défis | Accès debug, validation iPhone en attente |
+| [6B.2 Berges de la rivière](docs/phase-6b2-berges.md) | Carte de 96 × 100 tuiles, cascades animées, quais, moulin et récoltes à défi obligatoire | Validée par l’utilisateur sur iPhone réel |
 | 6B La carte déchirée | Première aventure du mystère des Érables | À venir |
 | 7 Érables V1 | Missions du chapitre, 5 compagnons, pêche et soccer, économie | Parcours complet jusqu'à gare, exploration libre, aucune mécanique punitive |
 | 8 Finition | Jour/nuit, météo, musique, PWA, performance | Tests iPhone, reprise fiable, offline après cache, audio contrôlable, lisibilité |

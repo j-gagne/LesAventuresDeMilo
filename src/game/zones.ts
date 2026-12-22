@@ -1,3 +1,5 @@
+import { bankWorld, bankPlaces, bankResources, bankObjects, bankFrame } from '../content/maps/banks';
+import { drawFalls } from './rendering/falls';
 import Phaser from 'phaser';
 import resources from '../../art/incoming/outils/resources/manifest.json';
 import { erablesPickups } from '../content/erables-pickups';
@@ -30,7 +32,7 @@ export interface Zone {
   sheets?: readonly { key: string; path: string; cell: number; height?: number }[];
   resources?: Resource[];
   destinations?: Record<string, Point>;
-  extraExit?: { label: string; target: string };
+  extraExits?: { label: string; target: string }[];
   debugExit?: { label: string; target: string };
 }
 export interface Arrival {
@@ -48,7 +50,10 @@ for (const id of new Set(erablesPickups.map(pickupIcon))) villageImages.push(['p
 
 export const village: Zone = {
   world: villageWorld, draw: drawVillage, people: erablesResidents, drops: erablesPickups, images: villageImages,
-  extraExit: { label: 'Forêt des Érables', target: forestWorld.id },
+  extraExits: [
+    { label: 'Forêt des Érables', target: forestWorld.id },
+    { label: 'Berges de la rivière', target: bankWorld.id },
+  ],
   debugExit: { label: 'Tester le sous-bois', target: clearingWorld.id },
 };
 const clearing: Zone = {
@@ -74,7 +79,23 @@ const forest: Zone = {
   sheets: [undergrowth, { key: 'forest.waterfall', path: 'assets/forest/waterfall.png', cell: 192, height: 128 }],
   debugExit: { label: 'Retour au village', target: villageWorld.id },
 };
-export const region = new Map([village, clearing, forest].map(zone => [zone.world.id, zone]));
+const banks: Zone = {
+  world: bankWorld, people: [], drops: [], resources: bankResources, destinations: bankPlaces,
+  draw: scene => {
+    drawGround(scene, 'banks.tiles', bankWorld.width / 32, bankWorld.height / 32, bankFrame, 'banks.sand');
+    drawScenery(scene, bankObjects);
+    drawFalls(scene);
+  },
+  images: [
+    ...landscape.filter(([key]) => key.startsWith('ext.') && !forest.images.some(([id]) => id === key) &&
+      bankObjects.some(o => o.key === key)),
+    ...forest.images.filter(([key]) => !key.startsWith('forest.') || bankObjects.some(o => o.key === key)),
+    ...['sand','mill','wheel','pier','post'].map(name => ['banks.' + name, 'assets/banks/' + name + '.png'] as const),
+  ],
+  sheets: forest.sheets!,
+  debugExit: { label: 'Retour au village', target: villageWorld.id },
+};
+export const region = new Map([village, clearing, forest, banks].map(zone => [zone.world.id, zone]));
 
 export function initialZone(map: string | null): Zone {
   if (map === movementTestWorld.id) return { world: movementTestWorld, people: [], drops: [], images: [] };
@@ -112,6 +133,7 @@ export function releaseZone(scene: Phaser.Scene, from: Zone, to: Zone) {
     }
     keys.push(key);
   }
+  if (from === banks) keys.push('banks.tiles');
   if (from === forest) keys.push('forest.tiles');
   if (from === village) keys.push('village.tiles', 'present.vert', 'present.violet',
     ...scene.textures.getTextureKeys().filter(key => key.startsWith('house.')));
