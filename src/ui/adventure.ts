@@ -1,3 +1,4 @@
+import { fragmentCount,journey } from '../domain/journey';
 import { challengeXP } from '../content/journey';
 import kit from '../../art/incoming/pnj-v2/manifest.json';
 import { attempt, keyOf, type Action, type Resolution } from '../domain/adventure';
@@ -66,7 +67,8 @@ export class Adventure {
       const final = result ? await result : { save: await this.repository.load() };
       if (failed) throw Error('Sauvegarde impossible');
       if (final.earned && final.rewards && !this.destroyed && !('chest' in action)) {
-        this.celebrate(final.rewards, 'recipe' in action ? parent : null);
+        this.celebrate(final.rewards, 'recipe' in action ? parent : null,
+          'fragment' in action ? fragmentCount(journey(final.save)) : 0);
       }
       return final;
     } finally {
@@ -75,7 +77,7 @@ export class Adventure {
     }
   }
 
-  private celebrate(rewards: Reward[], parent: HTMLElement | null) {
+  private celebrate(rewards: Reward[], parent: HTMLElement | null, count:number) {
     const banner = document.createElement('div');
     banner.className = 'earned';
     banner.setAttribute('role', 'status');
@@ -85,6 +87,12 @@ export class Adventure {
       image.alt = items.get(item)!.name;
       banner.append(image);
       if (quantity) banner.append('+' + quantity);
+    }
+    if (count) {
+      const paper=new Image();
+      paper.src=icon('treasure-map');
+      paper.alt='Morceaux de carte';
+      banner.append(paper,count+'/4');
     }
     (parent ?? document.body).append(banner);
     window.setTimeout(() => banner.remove(), 1600);

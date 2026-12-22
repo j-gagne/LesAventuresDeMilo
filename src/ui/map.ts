@@ -5,6 +5,7 @@ import type { Destination } from '../domain/destinations';
 import { action, art, el, pictureOf } from './villageArt';
 
 export interface MapData {
+  objectiveId?: string;
   zoneName: string;
   width: number;
   height: number;

@@ -1,3 +1,10 @@
+import { fragments,slots } from '../../src/content/tornMap';
+import { placePiece, fragmentCount, journey } from '../../src/domain/journey';
+import { bankWorld } from '../../src/content/maps/banks';
+import { meadowWorld } from '../../src/content/maps/meadow';
+import { villageWorld } from '../../src/content/maps/erables-village';
+import { settings } from '../../src/content/prototype-settings';
+import { Navigation } from '../../src/domain/navigation';
 import { expect, it } from 'vitest';
 import { erablesChests } from '../../src/content/erables-chests';
 import { erablesPickups } from '../../src/content/erables-pickups';
@@ -82,4 +89,42 @@ it('importe une archive 5G puis conserve la progression de Za sans valider un sa
     expect(() => transfer(bad)).toThrow();
   }
   expect(() => transfer({ ...legacy.game, journey: { ...legacy.game.journey!, steps: ['za.tools'] } })).toThrow();
+});
+
+it('conserve les quatre défis, le puzzle et les 50 XP de Za une seule fois',()=>{
+  const data=parseArchive(JSON.stringify(example())).data;
+  const transfer=(game:typeof data.game)=>parseArchive(JSON.stringify(archive({...data,game}))).data.game;
+  let game=reconcile(data.game,{...data.game,inventory:{axe:1,pickaxe:1,'watering-can':1}});
+  for (const id of ['za.tools','za.map','za.forest']) game=acknowledge(game,'za',id);
+  const start=journey(game).xp;
+  expect(attempt(game,game,{fragment:'map.garden'}).ticket).toBeUndefined();
+  expect(placePiece(game,slots[0]!)).toBe(game);
+  let count=0;
+  for (const index of [0,3,1,2]) {
+    const f=fragments[index]!;
+    if (index) {
+      const world=[villageWorld,bankWorld,meadowWorld].find(w=>w.id===f.zone)!;
+      expect(new Navigation(world,settings.footprint,32).findPath(world.spawn,f,0).status,f.id).toBe('found');
+    }
+    const action={fragment:f.id};
+    const first=attempt(game,game,action);
+    game=transfer(first.save);
+    expect(fragmentCount(journey(game))).toBe(count);
+    expect(attempt(game,game,action).ticket).toEqual(first.ticket);
+    const answer={serial:first.ticket!.serial,word:'word-ami'};
+    const next=transfer(attempt(game,game,action,answer).save);
+    expect(attempt(next,game,action,answer).save).toBe(next);
+    game=next;
+    expect(fragmentCount(journey(game))).toBe(++count);
+  }
+  expect(acknowledge(game,'za','map.end')).toBe(game);
+  for(const id of [...slots].reverse()){
+    game=transfer(placePiece(game,id));
+    expect(placePiece(game,id)).toBe(game);
+  }
+  expect(journey(game).xp).toBe(start+40);
+  game=transfer(acknowledge(game,'za','map.end'));
+  expect(journey(game).xp).toBe(start+90);
+  expect(acknowledge(game,'za','map.end')).toBe(game);
+  expect(journey(game).completed).toContain('torn-map');
 });

@@ -196,3 +196,4 @@ body:has(#diagnostics-toggle:not([hidden])) #village-hud { right: max(125px, env
 .map-exit::before { content: attr(data-arrow); font: bold 18px/1 system-ui; }
 .map-exit span { white-space: nowrap; }
 .map-side h2 { font-size: clamp(16px, 2.5vw, 22px); }
+#village-hud.exploring.with-quest #journal-button { display:flex; }

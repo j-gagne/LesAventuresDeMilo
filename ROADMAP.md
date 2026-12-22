@@ -80,6 +80,7 @@ Les autres interactions envisagées restent hors du périmètre livré. Voir le
 | [6B.5 Sanctuaire secret](docs/phase-6b5-sanctuaire.md) | 80 × 48 tuiles, arbre ancestral, bassin, cascades et cercle de pierres | Validée par l’utilisateur sur iPhone réel |
 | [6B.6 Passages et cartes locales](docs/phase-6b6-connexions.md) | Cinq liaisons à pied entre les six zones, cartes locales et accès aux quatre zones voisines avec les trois outils | Passages et cartes validés sur iPhone réel. Sanctuaire verrouillé en mode normal. |
 | 6B.7 Carte régionale | Carte d’ensemble des six zones | Reportée |
+| [6C.1 La carte déchirée](docs/phase-6c1-carte-dechiree.md) | Quatre fragments, défis, flèche directionnelle, assemblage tactile et retour chez Za | Validée sur iPhone réel |
 | 6B La carte déchirée | Première aventure du mystère des Érables | À venir |
 | 7 Érables V1 | Missions du chapitre, 5 compagnons, pêche et soccer, économie | Parcours complet jusqu'à gare, exploration libre, aucune mécanique punitive |
 | 8 Finition | Jour/nuit, météo, musique, PWA, performance | Tests iPhone, reprise fiable, offline après cache, audio contrôlable, lisibilité |

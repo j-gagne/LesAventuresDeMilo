@@ -240,12 +240,12 @@ test('prologue de Za, voix, reprise, nouvelle partie, import et secours', async 
   await next.tap();
   await heard('forêt');
   await button(page, 'Terminer').tap();
-  await heard('amuse-toi');
+  await heard('Retrouve les trois autres');
   await expect(next).toBeHidden();
   await button(page, 'Au revoir !').tap();
   await page.locator('#journal-button').tap();
   await expect(page.locator('.mission-header')).toContainText('Le mystère des Érables');
-  await expect(page.locator('.mission-detail')).toContainText('à ton rythme');
+  await expect(page.locator('.mission-detail')).toContainText('0/4');
   await page.getByText('Missions secondaires').tap();
   const text = await page.locator('.mission-detail strong').innerText();
   await expect(body).toHaveAttribute('data-speaking', text);
@@ -282,7 +282,7 @@ test('prologue de Za, voix, reprise, nouvelle partie, import et secours', async 
   await button(page, 'Continuer').tap();
   await approve(page, 'Remplacer ma partie');
   await visitResident(page, 'za', 'Za');
-  await heard('amuse-toi');
+  await heard('Retrouve les trois autres');
   await expect(next).toBeHidden();
   expect(await savedGame(page)).toEqual(done);
 });

@@ -1,3 +1,7 @@
+import './assembly.css';
+import { assembly } from './assembly';
+import { quest } from '../content/tornMap';
+import { assembling, mapInstruction, placePiece } from '../domain/journey';
 import { interlude, levels, missions, type Level, type Mission } from '../content/journey';
 import { Narration } from './narration';
 import { furnishing } from '../content/house';
@@ -38,7 +42,7 @@ export class VillageUI {
 
   constructor(private readonly pause: (open: boolean) => void, private readonly apply: (s: Save) => void,
     private readonly data: (s: Save) => MapData, canOpen: () => boolean, private readonly capture: () => ReturnType<typeof snapshot>,
-    private readonly exploring = false) {
+    private readonly exploring = false, private readonly zone?:string) {
     const options = { signal: this.abort.signal };
     const image = (id: string, url: string) => { byId(id).querySelector('img')!.src = url; };
     image('profile-button', art('face'));
@@ -51,9 +55,10 @@ export class VillageUI {
     }, options);
     if (!exploring) {
       on('profile-button', () => this.profile());
-      on('journal-button', () => this.book());
+
       on('tracking', () => this.book());
     }
+    on('journal-button', () => this.book());
     on('map-button', () => this.map());
     byId('village-close').onclick = () => this.panel.close();
     this.panel.addEventListener('close', () => {
@@ -68,6 +73,7 @@ export class VillageUI {
 
   sync(s: Save) {
     if (this.exploring) {
+      this.hud.classList.toggle('with-quest',availableMissions(journey(s)).some(m=>m.id===quest));
       this.save = s;
       this.hud.hidden = false;
       return;
@@ -185,6 +191,15 @@ export class VillageUI {
     this.content.append(el('h2', label(l)), people, el('p', l.gift === 'both' ? 'Une surprise de tes deux sœurs !' : 'J’ai une surprise pour toi !'), take);
   }
 
+  puzzle() {
+    if (!this.save || !assembling(journey(this.save))) return;
+    this.open('assembly','La carte déchirée');
+    assembly(this.content,journey(this.save).steps ?? [],this.narration,async id=>{
+      const saved=await this.update((_,s)=>placePiece(s,id));
+      return !!saved?.journey?.steps?.includes(id);
+    },()=>this.panel.close());
+  }
+
   private book() {
     this.open('book', 'Mes missions');
     const j = journey(this.save!);
@@ -203,7 +218,7 @@ export class VillageUI {
       for (const b of list.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.mission === m.id));
       figure.append(pictureOf(character(m.guide).image, character(m.guide).name), pictureOf(illustration(m)));
       const done = state === 'Terminée';
-      const text = done && m.unlocks?.some(u => u.id === interlude.event) ? interlude.journal :
+      const text = m.id===quest && !done ? mapInstruction(j,this.zone) : done && m.unlocks?.some(u => u.id === interlude.event) ? interlude.journal :
         done ? 'Bravo ! Mission terminée.' : m.text;
       const meter = el('progress');
       const { value, total } = missionProgress(this.save!, m);
@@ -217,19 +232,20 @@ export class VillageUI {
           const saved = await this.update((old,s) => ({ ...s, journey: { ...old,
             tracking: old.completed.includes(m.id) || (!go && old.tracking === m.id) ? '' : m.id } }));
           if (!saved || !this.panel.open || this.panel.dataset.screen !== 'book') return;
-          if (go) this.map(m.target);
+          if (go) this.map(m.id===quest ? quest : m.target);
           else { this.book(); }
         };
-        buttons.append(action(j.tracking === m.id ? 'Ne plus suivre' : 'Suivre', () => void follow(false)),
+        if (m.id===quest && assembling(j)) buttons.append(action('Assembler',()=>this.puzzle(),'green'));
+        else buttons.append(action(j.tracking === m.id ? 'Ne plus suivre' : 'Suivre', () => void follow(false)),
           action('M’y conduire', () => void follow(true), 'green'));
       }
       details.replaceChildren(figure, el('strong', text), meter, el('span', value + '/' + total + ' · Récompense · ' + m.reward), buttons);
       this.narration.speak(text);
     };
-    const visible = missions.filter(m => status(j, m) !== 'Verrouillée');
+    const visible = missions.filter(m => (!this.exploring || m.id===quest) && status(j, m) !== 'Verrouillée');
     const waiting = unlocked(j, 'event', interlude.event);
     const preferred = visible.find(m => m.id === j.tracking) ??
-      (waiting ? visible.find(m => m.unlocks?.some(u => u.id === interlude.event)) : undefined) ??
+      (waiting ? visible.find(m => m.id===quest) : undefined) ??
       availableMissions(j)[0] ?? visible[0]!;
     const show = (group: string) => {
       for (const b of header.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.group === group));
@@ -254,7 +270,7 @@ export class VillageUI {
       header.append(b);
     }
     show(adventureOf(preferred).category);
-    const ids = availableMissions(j).map(m => m.id);
+    const ids = availableMissions(j).filter(m=>visible.includes(m)).map(m => m.id);
     if (ids.some(id => !j.seen.includes(id))) void this.update((old,s) => ({ ...s,
       journey: { ...old, seen: [...new Set([...old.seen, ...ids])] } }));
   }
@@ -267,6 +283,11 @@ export class VillageUI {
       d.note = availableMissions(j).filter(m => m.target === d.id).map(m => m.title).join(' · ');
       d.gift = !!gifts(j, d.id).length;
     }
+    if (data.objectiveId) {
+      const target=data.places.find(d=>d.id===data.objectiveId);
+      if (target && target.id!=='za') target.note=[target.note,'La carte déchirée'].filter(Boolean).join(' · ');
+      if (focus===quest) focus=data.objectiveId;
+    }
     this.disposeMap = showMap(this.content, { ...data, travel: d => {
       this.after = () => data.travel(d);
       this.panel.close();
@@ -274,6 +295,7 @@ export class VillageUI {
   }
 
   destroy() {
+    this.hud.classList.remove("with-quest");
     this.abort.abort();
     this.cleanup();
     this.panel.close();

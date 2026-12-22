@@ -1,3 +1,4 @@
+import { MapQuest } from '../systems/mapQuest';
 import { zoneNames } from '../../domain/passages';
 import { VillageUI } from '../../ui/village';
 import { character } from '../../ui/villageArt';
@@ -25,6 +26,7 @@ import { Diagnostics } from '../../ui/diagnostics';
 import { PerformanceMeter } from '../../platform/performance';
 
 export class MovementScene extends Phaser.Scene {
+  private quest?:MapQuest;
   private zone?: Zone;
   private zoneTravel?: ZoneTravel;
   private movement!: Movement;
@@ -100,7 +102,9 @@ export class MovementScene extends Phaser.Scene {
       const residents = people.map(({ id }) => ({ ...character(id), id, resident: id, ...this.residents!.positionOf(id)! }));
       const sites = zone.resources ? localPlaces(zone.destinations!,zone.resources,this.navigation)
         : [...residents,...places(save,player,this.navigation)];
-      return { width: world.width, height: world.height, player, zoneName:zoneNames[world.id]!,
+      const objective=this.quest?.destination();
+      if (objective && objective.id.startsWith('map.')) sites.unshift(objective);
+      return { ...(objective ? {objectiveId:objective.id}:{}), width: world.width, height: world.height, player, zoneName:zoneNames[world.id]!,
         terrain: zone.resources ? localMap(this,world.width,world.height) : villageMap(this,save),
         places: [...(this.zoneTravel?.exits ?? []), ...sites], inside: !!this.home?.inside,
         route: d => itinerary(this.navigation, player, d), travel: d => this.travel(d) };
@@ -108,7 +112,7 @@ export class MovementScene extends Phaser.Scene {
       const point = ({ x, y }: Point) => ({ x, y });
       return snapshot({ outside: point(this.movement.position), facing: this.motion.facing,
         ...(this.home?.inside ? { inside: point(this.motion.position) } : {}) }, await this.pickups!.captureTime());
-    }, !!zone.resources) : undefined;
+    }, !!zone.resources, world.id) : undefined;
     const village = drops.length ? ui : undefined;
     if (people.length) {
       this.residents = new Residents(this, world, people, open => this.controls.setDialogue(open),
@@ -120,6 +124,7 @@ export class MovementScene extends Phaser.Scene {
         this.residents?.sync(save);
         ui?.sync(save);
         this.zoneTravel?.sync(save);
+        this.quest?.sync(save);
       }, open => {
         this.controls.setBag(open);
         if (open) this.scene.pause();
@@ -150,7 +155,10 @@ export class MovementScene extends Phaser.Scene {
           this.movement.follow(route);
         },this.diagnostics.enabled);
     }
+    if (ui) this.quest=new MapQuest(this,this.navigation,adventure,()=>this.zoneTravel?.exits ?? [],
+      ()=>this.residents?.positionOf('za'),s=>this.pickups?.apply(s),()=>ui.puzzle());
     const cleanup = (): void => {
+      delete this.quest;
       this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
       this.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
       this.zoneTravel?.destroy();
@@ -207,7 +215,7 @@ export class MovementScene extends Phaser.Scene {
     if (this.home?.inside) { this.home.tap(point); return; }
     this.home?.cancel();
     this.residents?.cancel();
-    const exit=this.zoneTravel?.tap(point);
+    const exit=this.quest?.tap(point) ?? this.zoneTravel?.tap(point);
     if (exit) { this.travel(exit); return; }
     const selection = this.home?.approach(point) ?? this.residents?.select(point, this.movement.position) ?? this.pickups?.select(point);
     if (selection === 'talk') return;
@@ -272,6 +280,7 @@ export class MovementScene extends Phaser.Scene {
       }
     } else this.lastFrame = 0;
     if (!this.home?.inside) this.player.update(this.movement.renderPosition, this.movement.facing, this.movement.moving);
+    this.quest?.update(now,this.movement.position,!this.home?.inside && !this.controls.suspended && !!this.pickups?.canLeave);
     if (this.markerTime && now - this.markerTime > 1600 && this.movement.mode !== 'auto') {
       this.marker.clear();
       document.querySelector('#destination-feedback')!.textContent = '';

@@ -1,4 +1,4 @@
-import { acknowledge, dialogue, journey } from '../domain/journey';
+import { canFind, acknowledge, dialogue, journey } from '../domain/journey';
 import type { Save } from '../domain/inventory';
 import { localSave } from '../services/saveRepository';
 import { Narration } from './narration';
@@ -37,6 +37,8 @@ export class Conversation {
     const display = (save: Save | undefined, giftText?: string) => {
       if (!active()) return;
       const line = save && dialogue(journey(save), id);
+      const challenge=this.dialog.querySelector<HTMLInputElement>('#paid-challenge')!;
+      challenge.value=id==='za' && save && canFind(journey(save),'map.za') ? 'Défi de la carte' : 'Défi';
       const text = giftText || line?.text || greeting;
       this.message.textContent = text;
       this.replay.disabled = false;
