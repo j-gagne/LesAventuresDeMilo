@@ -65,10 +65,13 @@ const river = Array.from({ length: rows + 1 }, (_, y) => {
 });
 const wet = (x: number, y: number) => (x >= river[y]! - 2 && x <= river[y]! + 3) ||
   ((x - 21) / 10) ** 2 + ((y - 93) / 5) ** 2 <= 1;
+// Raccord de l’arche sans modifier le semis déterministe de la forêt.
+const forestPath = (x: number,y: number) => dirt(x,y) ||
+  (y>=48 && y<=54 && Math.abs(x-(129+(54-y)*0.6))<=1.6);
 export function forestFrame(x: number, y: number) {
   const variant = Math.imul(x * 379 ^ y * 113, 2654435761) >>> 16;
   const mask = +wet(x,y) + 2 * +wet(x+1,y) + 4 * +wet(x+1,y+1) + 8 * +wet(x,y+1);
-  return mask ? mask === 15 ? 21 + variant % 2 : 22 + mask : trailFrame(x, y, dirt, variant);
+  return mask ? mask === 15 ? 21 + variant % 2 : 22 + mask : trailFrame(x, y, forestPath, variant);
 }
 function block(id: string, x: number, y: number, width: number, height: number) {
   obstacles.push({ id: id + '.' + x + '.' + y, x: x - width / 2, y: y - height, width, height });

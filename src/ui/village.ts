@@ -37,7 +37,8 @@ export class VillageUI {
   private after: (() => void) | undefined;
 
   constructor(private readonly pause: (open: boolean) => void, private readonly apply: (s: Save) => void,
-    private readonly data: (s: Save) => MapData, canOpen: () => boolean, private readonly capture: () => ReturnType<typeof snapshot>) {
+    private readonly data: (s: Save) => MapData, canOpen: () => boolean, private readonly capture: () => ReturnType<typeof snapshot>,
+    private readonly exploring = false) {
     const options = { signal: this.abort.signal };
     const image = (id: string, url: string) => { byId(id).querySelector('img')!.src = url; };
     image('profile-button', art('face'));
@@ -48,9 +49,11 @@ export class VillageUI {
     const on = (id: string, run: () => void) => byId(id).addEventListener('click', () => {
       if (!document.querySelector('dialog[open]') && canOpen() && this.save) run();
     }, options);
-    on('profile-button', () => this.profile());
-    on('journal-button', () => this.book());
-    on('tracking', () => this.book());
+    if (!exploring) {
+      on('profile-button', () => this.profile());
+      on('journal-button', () => this.book());
+      on('tracking', () => this.book());
+    }
     on('map-button', () => this.map());
     byId('village-close').onclick = () => this.panel.close();
     this.panel.addEventListener('close', () => {
@@ -64,6 +67,11 @@ export class VillageUI {
   }
 
   sync(s: Save) {
+    if (this.exploring) {
+      this.save = s;
+      this.hud.hidden = false;
+      return;
+    }
     const j = journey(s), p = progress(j.xp);
     if (this.save) {
       const old = progress(journey(this.save).xp).number;
@@ -255,7 +263,7 @@ export class VillageUI {
     this.open('map', 'Ma carte');
     const data = this.data(this.save!);
     const j = journey(this.save!);
-    for (const d of data.places) {
+    if (!this.exploring) for (const d of data.places) {
       d.note = availableMissions(j).filter(m => m.target === d.id).map(m => m.title).join(' · ');
       d.gift = !!gifts(j, d.id).length;
     }

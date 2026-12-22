@@ -1,3 +1,5 @@
+import type { Facing } from './movement';
+import type { Resource } from '../content/harvest';
 import { cottage } from '../content/house';
 import { villageObjects } from '../content/maps/erables-village';
 import { bridge } from '../content/maps/erables-terrain';
@@ -12,6 +14,7 @@ import type { Save } from './inventory';
 export interface Destination extends Point {
   id: string;
   name: string;
+  direction?: Facing;
   resident?: string;
   image?: string;
   note?: string;
@@ -44,6 +47,23 @@ export function places(save: Save, player: Point, nav: Navigation): Destination[
       result.push({ ...p, id, name: id === 'tree' ? 'Érable' : 'Légume' });
       break;
     }
+  }
+  return result;
+}
+
+export function localPlaces(landmarks: Record<string,Point>, resources: Resource[], nav: Navigation): Destination[] {
+  const result: Destination[] = Object.entries(landmarks).map(([name,p]) => ({
+    x:p.x,y:p.y,id:'site.'+name,name:name.charAt(0).toUpperCase()+name.slice(1),
+  }));
+  const counts = new Map<string,number>();
+  for (const r of resources) {
+    const p = resourceApproach(r,nav.world);
+    if (!p) continue;
+    const label = r.tool==='axe' ? 'Érable' : r.tool==='pickaxe' ? (r.iron?'Fer':'Rocher') :
+      r.base==='strawberry' ? 'Fraisier' : 'Pommier';
+    const count = (counts.get(label) ?? 0)+1;
+    counts.set(label,count);
+    result.push({...p,id:r.id,name:label+' '+count});
   }
   return result;
 }
