@@ -62,7 +62,7 @@ export class MovementScene extends Phaser.Scene {
       this.movement.facing = position.facing;
     }
     this.navigation = new Navigation(world, settings.footprint, settings.navigation.cellSize);
-    if (draw) draw(this);
+    if (draw) draw(this, () => this.movement.position);
     else this.drawTerrain(world);
     const gate = this.children.getByName('garden-gate');
     if (gate instanceof Phaser.GameObjects.Image) this.gate = gate;

@@ -3,9 +3,9 @@ import { cascades } from '../../content/maps/banks';
 import { tileSize } from '../../content/maps/erables';
 import { cullScenery } from './scenery';
 
-export function drawFalls(scene: Phaser.Scene) {
+export function drawFalls(scene: Phaser.Scene, sites = cascades) {
   const camera = scene.cameras.main;
-  const layers = cascades.flatMap(({ x, y, scale }) => {
+  const layers = sites.flatMap(({ x, y, scale }) => {
     const layer = (row: number, offset: number, size: number) => {
       const image = scene.add.image(x*tileSize, y*tileSize + offset*scale, 'forest.waterfall', row*4)
         .setScale(size*scale).setDepth(3+row);

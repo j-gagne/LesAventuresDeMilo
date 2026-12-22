@@ -1,3 +1,5 @@
+import { ruinWorld, ruinObjects, ruinResources, ruinPlaces, arches } from '../content/maps/ruins';
+import { drawRuins } from './rendering/ruinsView';
 import { meadowObjects, meadowWorld, meadowResources, meadowPlaces } from '../content/maps/meadow';
 import { drawMeadow } from './rendering/meadowView';
 import { bankWorld, bankPlaces, bankResources, bankObjects, bankFrame } from '../content/maps/banks';
@@ -27,7 +29,7 @@ import { loadResidents } from './systems/residents';
 type ImageAsset = readonly [string, string];
 export interface Zone {
   world: World;
-  draw?: (scene: Phaser.Scene) => void;
+  draw?: (scene: Phaser.Scene, player: () => Point) => void;
   people: ResidentDefinition[];
   drops: Pickup[];
   images: ImageAsset[];
@@ -56,6 +58,7 @@ export const village: Zone = {
     { label: 'Forêt des Érables', target: forestWorld.id },
     { label: 'Berges de la rivière', target: bankWorld.id },
     { label: 'Prairie sauvage', target: meadowWorld.id },
+    { label: 'Ruines oubliées', target: ruinWorld.id },
   ],
   debugExit: { label: 'Tester le sous-bois', target: clearingWorld.id },
 };
@@ -115,7 +118,24 @@ const meadow: Zone = {
   sheets: [{ key:'meadow.flowers', path:'assets/meadow/02.png', cell:128 }],
   debugExit: { label:'Retour au village', target:villageWorld.id },
 };
-export const region = new Map([village, clearing, forest, banks, meadow].map(zone => [zone.world.id, zone]));
+const ruinKeys = new Set([...ruinObjects, ...arches].map(o => o.key));
+const ruins: Zone = {
+  world: ruinWorld, people: [], drops: [], resources: ruinResources,
+  destinations: ruinPlaces, draw: drawRuins,
+  images: [
+    ...forest.images.filter(([key]) => key !== 'ext.bridge.wood' && (!key.startsWith('forest.') || ruinKeys.has(key))),
+    ...landscape.filter(([key]) => ruinKeys.has(key) && !forest.images.some(([id]) => key === id)),
+    ...['stairs','tunnel','ivy','wall','upright','bridge','paving']
+      .map(name => ['ruins.' + name, 'assets/ruins/' + name + '.png'] as const),
+  ],
+  sheets: [
+    ...forest.sheets!,
+    { key:'ruins.engravings', path:'assets/ruins/engravings.png', cell:128 },
+    ...['crystals','light'].map(name => ({key:'ruins.'+name,path:'assets/ruins/'+name+'.png',cell:256,height:192})),
+  ],
+  debugExit: { label:'Retour au village', target:villageWorld.id },
+};
+export const region = new Map([village, clearing, forest, banks, meadow, ruins].map(zone => [zone.world.id, zone]));
 
 export function initialZone(map: string | null): Zone {
   if (map === movementTestWorld.id) return { world: movementTestWorld, people: [], drops: [], images: [] };
@@ -153,6 +173,7 @@ export function releaseZone(scene: Phaser.Scene, from: Zone, to: Zone) {
     }
     keys.push(key);
   }
+  if (from === ruins) keys.push('ruins.tiles','ruins.seal');
   if (from === meadow) keys.push('meadow.tiles','meadow.green-apples');
   if (from === banks) keys.push('banks.tiles');
   if (from === forest) keys.push('forest.tiles');
