@@ -59,7 +59,7 @@ function eligible(s: Save, before: Save, a: Action) {
   if ('pickup' in a) return !s.collected.includes(a.pickup.id);
   const r = a.resource;
   return s.harvest?.[r.id]?.revision === before.harvest?.[r.id]?.revision && stage(s, r) !== 'waiting' &&
-    (stage(s, r) === 'ripe' || !!s.inventory[r.tool]);
+    (stage(s, r) === 'ripe' || (r.tool !== 'hand' && !!s.inventory[r.tool]));
 }
 
 export function finalStep(s: Save, a: Action) {

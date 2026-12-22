@@ -1,6 +1,11 @@
 {
   "schemaVersion": 1,
   "assets": [
+    {"id":"meadow.flowers","path":"meadow/02.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/planches/02.png"},
+    {"id":"meadow.willow1","path":"meadow/15-saule-1.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/structures/15-saule-1.png"},
+    {"id":"meadow.willow2","path":"meadow/15-saule-2.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/structures/15-saule-2.png"},
+    {"id":"meadow.mill","path":"meadow/16-moulin-vent.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/structures/16-moulin-vent.png"},
+    {"id":"meadow.rotor","path":"meadow/16-ailes-vent.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/structures/16-ailes-vent.png"},
     {"id":"banks.mill","path":"banks/mill.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / normalises/structures/12-moulin-eau.png"},
     {"id":"banks.wheel","path":"banks/wheel.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / candidats-animations/13.png (cellule 1)"},
     {"id":"banks.pier","path":"banks/pier.png","author":"Utilisateur","license":"Kit fourni pour ce projet","source":"Milo-6B0-Ressources.zip / candidats-modules/planches/08.png (tablier assemblé)"},

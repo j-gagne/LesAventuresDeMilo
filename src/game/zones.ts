@@ -1,3 +1,5 @@
+import { meadowObjects, meadowWorld, meadowResources, meadowPlaces } from '../content/maps/meadow';
+import { drawMeadow } from './rendering/meadowView';
 import { bankWorld, bankPlaces, bankResources, bankObjects, bankFrame } from '../content/maps/banks';
 import { drawFalls } from './rendering/falls';
 import Phaser from 'phaser';
@@ -53,6 +55,7 @@ export const village: Zone = {
   extraExits: [
     { label: 'Forêt des Érables', target: forestWorld.id },
     { label: 'Berges de la rivière', target: bankWorld.id },
+    { label: 'Prairie sauvage', target: meadowWorld.id },
   ],
   debugExit: { label: 'Tester le sous-bois', target: clearingWorld.id },
 };
@@ -95,7 +98,24 @@ const banks: Zone = {
   sheets: forest.sheets!,
   debugExit: { label: 'Retour au village', target: villageWorld.id },
 };
-export const region = new Map([village, clearing, forest, banks].map(zone => [zone.world.id, zone]));
+const meadowKeys = new Set([...meadowObjects, ...meadowResources].map(o => o.key));
+meadowKeys.add('ext.strawberry.young');
+const meadow: Zone = {
+  world: meadowWorld, people: [], drops: [], resources: meadowResources,
+  destinations: meadowPlaces, draw: drawMeadow,
+  images: [
+    ...villageImages.filter(([key]) => meadowKeys.has(key) || key === 'terrain' ||
+      key.startsWith('ext.water') || ['maple.green.stump','rocks.mossy.cracked','rocks.mossy.depleted'].includes(key)),
+    ...forest.images.filter(([key]) => key.startsWith('forest.') && meadowKeys.has(key)),
+    ['meadow.mill','assets/meadow/16-moulin-vent.png'],
+    ['meadow.rotor','assets/meadow/16-ailes-vent.png'],
+    ['meadow.willow1','assets/meadow/15-saule-1.png'],
+    ['meadow.willow2','assets/meadow/15-saule-2.png'],
+  ],
+  sheets: [{ key:'meadow.flowers', path:'assets/meadow/02.png', cell:128 }],
+  debugExit: { label:'Retour au village', target:villageWorld.id },
+};
+export const region = new Map([village, clearing, forest, banks, meadow].map(zone => [zone.world.id, zone]));
 
 export function initialZone(map: string | null): Zone {
   if (map === movementTestWorld.id) return { world: movementTestWorld, people: [], drops: [], images: [] };
@@ -133,6 +153,7 @@ export function releaseZone(scene: Phaser.Scene, from: Zone, to: Zone) {
     }
     keys.push(key);
   }
+  if (from === meadow) keys.push('meadow.tiles','meadow.green-apples');
   if (from === banks) keys.push('banks.tiles');
   if (from === forest) keys.push('forest.tiles');
   if (from === village) keys.push('village.tiles', 'present.vert', 'present.violet',

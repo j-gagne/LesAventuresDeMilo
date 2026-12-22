@@ -14,6 +14,7 @@ export function stage(save: Save, resource: Resource) {
   const progress = save.harvest?.[resource.id];
   const crop = resource.tool === 'watering-can';
   if (progress?.due && progress.due > save.activeMs) return 'waiting';
+  if (resource.tool === 'hand') return 'ripe';
   if (crop && (progress ? progress.due > 0 : resource.ripe)) return 'ripe';
   return 'ready';
 }
@@ -23,11 +24,11 @@ export function harvest(save: Save, resource: Resource, expected: number): Save 
   const current = save.harvest?.[resource.id];
   const action = stage(save, resource);
   if ((current?.revision ?? 0) !== expected || action === 'waiting' ||
-      (action !== 'ripe' && !save.inventory[resource.tool])) return save;
+      (resource.tool !== 'hand' && action !== 'ripe' && !save.inventory[resource.tool])) return save;
   const rules = harvestRules[resource.tool];
   const hits = (current?.hits ?? 0) + 1;
   const done = hits >= rules.blows;
-  const due = done && action !== 'ripe' ? save.activeMs + rules.delay : 0;
+  const due = done && (resource.tool === 'hand' || action !== 'ripe') ? save.activeMs + rules.delay : 0;
   const progress = { revision: expected + 1, hits: done ? 0 : hits, due };
   const rewards = done && (resource.tool !== 'watering-can' || action === 'ripe') ? resource.rewards : [];
   return grant({ ...save, harvest: { ...save.harvest, [resource.id]: progress } }, rewards.map(r => boosted(save, r)));

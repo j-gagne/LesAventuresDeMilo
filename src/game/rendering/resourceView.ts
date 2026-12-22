@@ -49,7 +49,11 @@ export class ResourceView {
     const state = stage(save, r);
     this.stars.setVisible(!!save.adventure?.flags[r.id] && state !== 'waiting' && (!this.soil || state === 'ripe'));
     const hits = save.harvest?.[r.id]?.hits ?? 0;
-    if (this.soil) {
+    if (r.tool === 'hand') {
+      if (state !== 'waiting') texture(this.image, r.key, r);
+      else if (r.base === 'strawberry') texture(this.image, 'ext.strawberry.young');
+      else this.image.setTexture('meadow.green-apples').setOrigin(r.anchorX / this.image.width, r.anchorY / this.image.height);
+    } else if (this.soil) {
       texture(this.soil, state === 'waiting' ? 'soil.patch.wet' : 'ext.soil.patch');
       // Certaines pousses incluent déjà leur motte et masquent le sol humide.
       this.drops?.setVisible(state === 'waiting');
@@ -77,6 +81,7 @@ export class ResourceView {
   finish() {
     this.impact();
     const { x, y, tool } = this.data;
+    if (tool === 'hand') return;
     const copy = this.scene.add.image(x, y, this.image.texture.key)
       .setOrigin(this.image.originX, this.image.originY).setDepth(y + 1);
     const tree = tool === 'axe';
