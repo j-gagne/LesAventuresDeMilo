@@ -69,8 +69,8 @@ it('ne valide que le message courant, une fois, puis laisse le village libre', (
   const j = journey(s);
   expect(status(j, intro)).toBe('Terminée');
   expect(unlocked(j, 'event', 'erables.introduced')).toBe(true);
-  expect(availableMissions(j).every(m => adventureOf(m).category === 'side')).toBe(true);
-  expect(dialogue(j, 'za').text).toContain('village');
+  expect(availableMissions(j).filter(m => adventureOf(m).category === 'main').map(m=>m.id)).toEqual(['torn-map']);
+  expect(dialogue(j, 'za').text).toContain('Retrouve les trois autres');
   expect(meet(s, 'za')).toEqual(s);
   expect([j.xp, s.coins]).toEqual([0, 0]);
 });

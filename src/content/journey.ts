@@ -1,3 +1,4 @@
+import { fragments, quest, slots } from './tornMap';
 import type { ItemId } from './catalog';
 import type { Tool } from './harvest';
 
@@ -39,6 +40,7 @@ export type Objective =
   | { kind: 'craft'; furniture: string }
   | { kind: 'decorate' }
   | { kind: 'dialogue'; id: string; message: string }
+  | { kind: 'piece'; id: string }
   | { kind: 'challenge'; id: string; action: string };
 
 export type Unlock = { kind: 'area' | 'interaction' | 'event'; id: string };
@@ -64,6 +66,7 @@ export const chapters = [
 ];
 export const adventures = [
   { id: 'tools', chapter: 'prologue', category: 'main' },
+  { id: quest, chapter: 'mystery', category: 'main' },
   { id: 'introduction', chapter: 'mystery', category: 'main' },
   { id: 'village', chapter: 'prologue', category: 'side' },
 ] as const;
@@ -83,6 +86,13 @@ export const missions: readonly Mission[] = [
       { kind: 'dialogue', id: 'za.map', message: 'J’ai trouvé un morceau de vieille carte près de la rivière. Je crois qu’elle cache un secret !' },
       { kind: 'dialogue', id: 'za.forest', message: 'Flo a aussi remarqué quelque chose d’étrange près de la forêt. Nous allons avoir besoin de ton aide.' },
     ], unlocks: [{ kind: 'event', id: 'erables.introduced' }] },
+  { id: quest, adventure: quest, guide:'za', title:'La carte déchirée',
+    text:'Rassemble les quatre morceaux de la carte.', target:'za', reward:'50 XP', icon:'treasure-map',
+    objectives:[
+      ...fragments.map(({id})=>({kind:'challenge' as const,id,action:id})),
+      ...slots.map(id=>({kind:'piece' as const,id})),
+      {kind:'dialogue',id:'map.end',message:'Bravo Milo ! Flo a vu quelque chose d’étrange. Va lui parler !'},
+    ] },
   { id: 'tree', adventure: 'village', guide: 'za', title: 'Mon premier arbre',
     text: 'Donne trois coups de hache sur un érable. Termine le défi si une étoile brille !',
     requires: ['axe'], target: 'tree', reward: 'Bûches et branches', icon: 'log', objectives: [{ kind: 'harvest', crop: 'tree' }] },
@@ -99,5 +109,5 @@ export const interlude = {
   event: 'erables.introduced',
   journal: 'Za t’a confié son secret. Tu peux explorer le village à ton rythme !',
   guide: 'za',
-  message: 'Merci de ton aide, Milo ! En attendant la suite, amuse-toi au village !',
+  message: 'Relève mon défi pour gagner ce morceau de carte. Retrouve les trois autres !',
 };

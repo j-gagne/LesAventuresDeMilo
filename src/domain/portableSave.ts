@@ -1,3 +1,4 @@
+import { fragments,quest } from '../content/tornMap';
 import { sanctuaryResources } from '../content/maps/sanctuary';
 import { ruinResources } from '../content/maps/ruins';
 import { meadowResources } from '../content/maps/meadow';
@@ -23,7 +24,7 @@ import type { Point } from './geometry';
 import { stage } from './harvest';
 import { arrange, insideWorld, starter } from './house';
 import { parseSave, type Save } from './inventory';
-import { availableMissions, journey, villageResources } from './journey';
+import { canFind, fragmentCount, availableMissions, journey, villageResources } from './journey';
 import type { Facing } from './movement';
 import { practiceKey, type Statistics } from './practice';
 
@@ -83,6 +84,7 @@ function validatePractice(records: Statistics[]) {
 
 const allResources = [...villageResources, ...forestResources, ...bankResources, ...meadowResources, ...ruinResources, ...sanctuaryResources];
 const actions: Action[] = [
+  ...fragments.map(f=>({fragment:f.id})),
   ...erablesChests.map(chest => ({ chest })), ...erablesPickups.map(pickup => ({ pickup })),
   ...allResources.map(resource => ({ resource })), ...recipes.map(recipe => ({ recipe })),
   ...erablesResidents.map(person => ({ resident: person.id })),
@@ -104,7 +106,7 @@ function validateAdventure(s: Save) {
       continue;
     }
     if ('resource' in action && action.resource.mandatory) check(a.flags[key] === true);
-    if (!('recipe' in action || 'resident' in action)) check(Object.hasOwn(a.flags, key));
+    if (!('recipe' in action || 'resident' in action || 'fragment' in action)) check(Object.hasOwn(a.flags, key));
     if (education.frequency[kindOf(action)!] === 100) check(a.flags[key] !== false);
   }
   unique(Object.values(a.pending).map(t => t.serial));
@@ -114,6 +116,7 @@ function validateAdventure(s: Save) {
     check(action && a.flags[id] === true && t.seed >= 0 && t.seed < 2 ** 32 && finalStep(s, action));
     check('resident' in action ? t.guide === action.resident : Object.hasOwn(education.guides, t.guide));
     if (t.avoid) identifier(t.avoid);
+    if ('fragment' in action) check(canFind(journey(s),id));
     if ('pickup' in action) check(!s.collected.includes(id));
     if ('chest' in action) check(available(s, action.chest));
     if ('resource' in action) check(stage(s, action.resource) !== 'waiting');
@@ -169,6 +172,7 @@ function validateJourney(s: Save) {
   const j = s.journey;
   check(j);
   fields(j, 'xp claimed completed seen tracking steps');
+  check(j.xp >= fragmentCount(j)*challengeXP+(j.completed.includes(quest)?50:0));
   check(j.xp <= 1e10 && j.xp % challengeXP === 0);
   for (const ids of [j.seen, j.completed]) {
     unique(ids);

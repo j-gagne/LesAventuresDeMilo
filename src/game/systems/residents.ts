@@ -1,4 +1,4 @@
-import { gifts, journey } from '../../domain/journey';
+import { canFind, gifts, journey } from '../../domain/journey';
 import { Conversation } from '../../ui/conversation';
 import type { Adventure } from '../../ui/adventure';
 import type { Save } from '../../domain/inventory';
@@ -74,7 +74,8 @@ export class Residents {
       try {
         const before = await localSave.load();
         if (!this.dialog.open || this.speaking !== resident) return;
-        const result = await adventure.run(before, { resident });
+        const fragment=resident==='za' && canFind(journey(before),'map.za');
+        const result = await adventure.run(before, fragment ? {fragment:'map.za'} : { resident });
         apply(result.save);
         this.dialog.close();
       } catch { this.dialog.querySelector('p')!.textContent = 'Défi indisponible. Réessaie !'; }

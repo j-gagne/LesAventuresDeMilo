@@ -34,6 +34,7 @@ export class BootScene extends Phaser.Scene {
         { frameWidth: gate.cellWidth, frameHeight: gate.cellHeight });
       for (const id of foodIds) this.load.image('meal.' + id, assetUrl('assets/inventory/icons/' + id + '.png', import.meta.env.BASE_URL));
     }
+    if (this.initial===village) this.load.image('quest.paper',assetUrl('assets/inventory/icons/treasure-map.png',import.meta.env.BASE_URL));
     this.load.json('asset-manifest', assetUrl('assets/manifest.json', import.meta.env.BASE_URL));
     this.load.spritesheet('milo.base', assetUrl('assets/characters/milo/milo-spritesheet.png', import.meta.env.BASE_URL), { frameWidth: 80, frameHeight: 80 });
     this.load.spritesheet('milo.idle', assetUrl('assets/characters/milo/milo-idle-original.png', import.meta.env.BASE_URL), { frameWidth: 80, frameHeight: 80 });
