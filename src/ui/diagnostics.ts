@@ -1,3 +1,5 @@
+import { frenchVoices, Narration, settingsFor, speakers } from './narration';
+import { education } from '../content/education';
 import type { PerformanceMeter } from '../platform/performance';
 
 export class Diagnostics {
@@ -8,9 +10,58 @@ export class Diagnostics {
   private readonly toggle = document.querySelector<HTMLButtonElement>('#diagnostics-toggle')!;
   private readonly probe = document.querySelector<HTMLButtonElement>('#touch-probe')!;
   private readonly abort = new AbortController();
+  private readonly audio = new Narration(u => {
+    const last = this.root.querySelector('details output');
+    if (last) last.textContent = 'Dernier essai — ' + (u.voice?.name ?? 'Choix natif') +
+      ' (' + u.lang + ') · vitesse ' + u.rate.toFixed(2) + ' · tonalité ' + u.pitch.toFixed(2);
+  });
   private elapsed = 0;
 
   constructor(private readonly meter: PerformanceMeter) {
+    if (this.enabled) {
+      const section = document.createElement('details');
+      const title = document.createElement('summary');
+      title.textContent = 'Essayer les voix';
+      const list = document.createElement('p');
+      section.append(title, document.createElement('output'), list);
+      const synth = window.speechSynthesis;
+      const rows: ((voices: SpeechSynthesisVoice[]) => void)[] = [];
+      const refresh = () => {
+        const voices = synth?.getVoices() ?? [];
+        const names = frenchVoices(voices).map(v => v.voice.name + ' (' + v.lang + ')');
+        list.textContent = 'Voix françaises disponibles — ' + (names.join(', ') || 'Aucune pour le moment');
+        for (const update of rows) update(voices);
+      };
+      const add = (label: string, text: string, speaker?: string, learning = false) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        const info = document.createElement('div');
+        rows.push(voices => {
+          const s = settingsFor(voices, speaker, learning);
+          info.textContent = (s.voice?.name ?? 'Choix natif') + ' (' + s.lang + ') · vitesse ' +
+            s.rate.toFixed(2) + ' · tonalité ' + s.pitch.toFixed(2);
+        });
+        button.onclick = () => {
+          refresh();
+          if (speaker) this.audio.speak(text, speaker);
+          else this.audio.play([{ text, learning }]);
+        };
+        section.append(button, info);
+      };
+      for (const p of speakers) add(p.name, 'Bonjour Milo ! ' + p.sample, p.id);
+      for (const learning of [false, true]) {
+        const rate = learning ? education.rates.learning : education.rates.normal;
+        add('Éducation ' + rate.toFixed(2), 'Range les lettres', undefined, learning);
+      }
+      section.ontoggle = () => { if (section.open) refresh(); else this.audio.stop(); };
+      synth?.addEventListener?.('voiceschanged', refresh, { signal: this.abort.signal });
+      refresh();
+      this.root.prepend(section);
+      this.abort.signal.addEventListener('abort', () => { this.audio.stop(); section.remove(); });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) this.audio.stop(); },
+        { signal: this.abort.signal });
+    }
     this.visible = this.enabled;
     this.toggle.hidden = !this.enabled;
     this.probe.hidden = !this.enabled;
@@ -24,6 +75,7 @@ export class Diagnostics {
     }, { signal: this.abort.signal });
   }
   private applyVisibility(): void {
+    if (!this.visible) this.audio.stop();
     this.root.hidden = !this.visible;
     this.toggle.setAttribute('aria-expanded', String(this.visible));
   }

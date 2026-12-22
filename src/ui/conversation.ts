@@ -8,10 +8,11 @@ export class Conversation {
   private readonly message = document.querySelector<HTMLElement>('#resident-message')!;
   private readonly next = document.querySelector<HTMLButtonElement>('#resident-next')!;
   private readonly replay = document.querySelector<HTMLButtonElement>('#resident-replay')!;
+  private speaker = '';
   private session = 0;
 
   constructor(private readonly dialog: HTMLDialogElement, private readonly apply: (s: Save) => void, signal: AbortSignal) {
-    this.replay.addEventListener('click', () => this.voice.speak(this.message.textContent ?? ''), { signal });
+    this.replay.addEventListener('click', () => this.voice.speak(this.message.textContent ?? '', this.speaker), { signal });
     // Les activités ouvrent un autre dialogue par-dessus la conversation.
     dialog.addEventListener('click', e => {
       if (e.target instanceof Element && e.target.closest('form')) this.voice.stop();
@@ -29,6 +30,7 @@ export class Conversation {
 
   async open(id: string, greeting: string, gift: Promise<string | undefined>, current: () => Save | undefined) {
     const session = ++this.session;
+    this.speaker = id;
     this.next.hidden = this.replay.disabled = true;
     this.message.textContent = '';
     this.dialog.showModal();
@@ -45,7 +47,7 @@ export class Conversation {
       this.next.disabled = false;
       this.next.hidden = !line?.step;
       this.next.textContent = !giftText && line?.last ? 'Terminer' : 'Suite →';
-      if (!document.querySelector('dialog[open]:not(#greeting)')) this.voice.speak(text);
+      if (!document.querySelector('dialog[open]:not(#greeting)')) this.voice.speak(text, id);
       const step = line?.step;
       if (!step) return;
       this.next.onclick = async () => {
@@ -59,7 +61,7 @@ export class Conversation {
           if (!active()) return;
           this.next.disabled = false;
           this.message.textContent = 'Je n’ai pas pu noter la suite. Réessaie !';
-          this.voice.speak(this.message.textContent);
+          this.voice.speak(this.message.textContent, id);
         }
       };
     };

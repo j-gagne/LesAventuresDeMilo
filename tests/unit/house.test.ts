@@ -64,6 +64,18 @@ it('protège le passage, les meubles, les limites et les pieds de Milo', () => {
   expect(arrange(home, { id: 'boat' }, room.door)).toBeUndefined();
 });
 
+it('pose et range les petits objets sans meuble dans la maison initiale', () => {
+  for (const { id } of houseCatalog.filter(a => a.placement === 'surface')) {
+    const home = starter();
+    const item = { id, copy: 2 };
+    home.pieces.push(item);
+    const placed = arrange(home, snap(item, { x: 240, y: 208 }, home.pieces), room.door)!;
+    const stored = arrange(placed, item, room.door)!;
+    expect(stored).toEqual(home);
+    expect(arrange(stored, snap(item, { x: 320, y: 240 }, stored.pieces), room.door)).toBeDefined();
+  }
+});
+
 it('accroche les rideaux et garde les objets sur leur support', () => {
   const home = trial(starter());
   const curtains = snap({ id: 'window-curtains' }, room.door, home.pieces);

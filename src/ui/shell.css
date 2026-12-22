@@ -74,6 +74,8 @@ p { margin: 8px 0; }
 #diagnostics-ui select, #diagnostics-ui button { min-height: 44px; min-width: 44px; border: 1px solid #e6d4a9; border-radius: 10px; padding: 8px 12px; background: #20352de8; color: #fff7df; font: inherit; touch-action: manipulation; }
 #diagnostics-toggle { position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: calc(env(safe-area-inset-right) + 12px); }
 #diagnostics { position: absolute; top: calc(env(safe-area-inset-top) + 62px); right: calc(env(safe-area-inset-right) + 12px); width: min(330px, 46vw); max-height: calc(100% - 130px); overflow: auto; overscroll-behavior: contain; padding: 12px; border-radius: 12px; background: #142b24f2; font-size: 13px; }
+#diagnostics summary { cursor: pointer; line-height: 44px; font-weight: bold; }
+#diagnostics details button { margin: 2px; }
 #diagnostics .caption { font-size: 12px; }
 #zone-switch { display: block; margin-top: 6px; }
 #zone-transition, #zone-transition::backdrop { background: transparent; border: 0; padding: 0; }

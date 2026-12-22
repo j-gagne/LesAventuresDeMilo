@@ -75,7 +75,7 @@ export const adventures = [
 ] as const;
 
 export const missions: readonly Mission[] = [
-  { id: 'axe', adventure: 'tools', guide: 'za', title: 'Ma première hache', text: 'Va voir Za. Elle te donnera ta hache !',
+  { id: 'axe', adventure: 'tools', guide: 'za', title: 'Ma première hache', text: 'Va voir Za pour recevoir ta hache !',
     target: 'za', reward: 'Hache', icon: 'axe', objectives: [{ kind: 'tool', item: 'axe' }] },
   { id: 'pickaxe', adventure: 'tools', guide: 'jo', title: 'Ma première pioche', text: 'Va voir Jo sur la place. Il te donnera ta pioche !',
     target: 'jo', reward: 'Pioche', icon: 'pickaxe', objectives: [{ kind: 'tool', item: 'pickaxe' }] },

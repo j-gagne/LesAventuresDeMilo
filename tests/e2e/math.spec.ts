@@ -42,7 +42,7 @@ test('les huit essais tactiles restent hors de la sauvegarde', async ({ page }, 
     await page.locator('#math-debug [data-family="' + family + '"]').tap();
     await expect(root).toBeVisible();
     await expect(root).toHaveAttribute('data-family', family);
-    expect(Number(await body.getAttribute('data-rate'))).toBeCloseTo(.6);
+    expect(Number(await body.getAttribute('data-rate'))).toBeCloseTo(1);
     const prompt = await body.getAttribute('data-spoken');
     expect(prompt).toBeTruthy();
     await expect.poll(() => root.evaluate(e => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight)).toBe(true);

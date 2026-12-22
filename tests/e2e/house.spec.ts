@@ -71,6 +71,24 @@ test('Maison : coffre, décoration, sortie et persistance sur écran tactile', a
   expect((await readHome(page)).inventory.branches).toBe(1);
 });
 
+test('Maison : sélectionner, déplacer, ranger et replacer le bouquet', async ({ page }) => {
+  await page.goto('./?debug=1');
+  await enter(page);
+  await page.locator('#decorate').tap();
+  const bouquet = page.locator('[data-piece="bouquet"]');
+  await bouquet.tap();
+  await expect(page.locator('#place')).toBeEnabled();
+  await page.touchscreen.tap(370, 234);
+  await page.locator('#place').tap();
+  await expect(bouquet).toHaveClass(/placed/);
+  await page.touchscreen.tap(370, 234);
+  await page.locator('#store-piece').tap();
+  await expect(bouquet).not.toHaveClass(/placed/);
+  await bouquet.tap();
+  await page.locator('#place').tap();
+  await expect(bouquet).toHaveClass(/placed/);
+});
+
 test('Maison : catalogue d’essai réservé au mode debug', async ({ page }) => {
   await page.goto('./?debug=1');
   await expect(page.locator('#touch-probe')).toBeVisible();

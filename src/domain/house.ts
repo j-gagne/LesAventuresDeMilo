@@ -121,7 +121,11 @@ export function snap(piece: Piece, point: Point, pieces: Piece[]): Piece {
       return top && Math.abs(top.x - point.x) <= 40 && Math.abs(top.y - point.y) <= 32;
     });
     if (support) at = tabletop(support)!;
-    else return { ...piece, at: { x: -100, y: -100 } };
+    else {
+      const margin = Math.ceil(a.width / 2 / room.step) * room.step;
+      at.x = Math.max(margin, Math.min(room.width - margin, at.x));
+      at.y = Math.max(room.wall + Math.ceil(a.height / room.step) * room.step, Math.min(room.height, at.y));
+    }
   }
   return { ...piece, at };
 }
@@ -140,18 +144,17 @@ export function layoutValid(pieces: Piece[]): boolean {
     if (!Number.isInteger(x) || !Number.isInteger(y) || x % room.step || box.x < 0 || box.y < 0 ||
         box.x + box.width > room.width || box.y + box.height > room.height) return false;
     const rect = footprint(p);
-    if (a.placement === 'wall') {
+    const layer = a.placement === 'surface' && !supportAt(pieces, p.at) ? 'floor-object' : a.placement;
+    if (layer === 'wall') {
       if (y !== 40 || (p.id === 'window-curtains' ? x !== room.window : Math.abs(x - room.window) < 48 + a.width / 2) ||
           Math.abs(x - room.door.x) < 36 + a.width / 2) return false;
-    } else if (a.placement === 'surface') {
-      if (!supportAt(pieces, p.at)) return false;
-    } else {
+    } else if (layer !== 'surface') {
       if (y % room.step || rect.y < room.wall ||
           overlap(rect, { x: 192, y: 80, width: 96, height: 80 })) return false;
     }
     const area = { ...rect, x: box.x, width: box.width };
-    if (occupied.some(o => o.layer === a.placement && overlap(o.rect, area))) return false;
-    occupied.push({ layer: a.placement, rect: area });
+    if (occupied.some(o => o.layer === layer && overlap(o.rect, area))) return false;
+    occupied.push({ layer, rect: area });
   }
   return true;
 }
@@ -171,6 +174,11 @@ export function arrange(house: House, change: Piece, player: Point): House | und
   const key = pieceKey(change);
   if (!house.pieces.some(p => pieceKey(p) === key)) return;
   const pieces = house.pieces.map(p => pieceKey(p) === key ? change : p);
+  if (supports.has(change.id)) {
+    const previous = house.pieces.find(p => pieceKey(p) === key);
+    if (house.pieces.some(p => p.at && furnishing.get(p.id)?.placement === 'surface' &&
+      supportAt(house.pieces, p.at) === previous && !supportAt(pieces, p.at))) return;
+  }
   const next = { ...house, pieces };
   if (!validHouse(next)) return;
   const world = insideWorld(pieces);

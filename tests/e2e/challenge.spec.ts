@@ -17,6 +17,7 @@ test('Émilie, défi tactile et retour au village', async ({ page }, info) => {
         const d = document.body.dataset;
         d.played = String(Number(d.played ?? 0) + 1);
         d.rate = String(u.rate);
+        d.rates = (d.rates ?? '') + u.rate.toFixed(2) + ' ';
         d.spoken = u.text;
         setTimeout(() => u.onend?.(new Event('end') as SpeechSynthesisEvent), 400);
       },
@@ -46,10 +47,11 @@ test('Émilie, défi tactile et retour au village', async ({ page }, info) => {
   await visit();
   const panel = page.locator('#challenge');
   const body = page.locator('body');
-  await expect(body).toHaveAttribute('data-played', '2');
+  await expect(body).toHaveAttribute('data-played', '3');
   expect(Number(await body.getAttribute('data-rate'))).toBeCloseTo(0.6);
   await panel.locator('#listen').tap();
-  await expect(body).toHaveAttribute('data-played', '3');
+  await expect(body).toHaveAttribute('data-played', '5');
+  await expect(body).toHaveAttribute('data-rates', '1.00 1.00 0.60 1.00 0.60 ');
   await panel.getByText('Je lis').tap();
   const reading = panel.locator('#reading');
   const stats = () => page.evaluate(() => new Promise<unknown[]>((resolve, reject) => {
@@ -107,6 +109,8 @@ test('Émilie, défi tactile et retour au village', async ({ page }, info) => {
   for (const letter of ['a', 'm', 'a']) await answer(letter).tap();
   await expect(panel.locator('#encourage')).toHaveText('Bravo Milo !');
   await expect(panel).toBeHidden();
+  await expect(body).toHaveAttribute('data-spoken', 'lama');
+  await expect(body).toHaveAttribute('data-rates', /1\.00 0\.60 $/);
   const results = await stats();
   expect(results).toHaveLength(3);
   expect(results).toEqual(expect.arrayContaining([

@@ -216,7 +216,7 @@ test('prologue de Za, voix, reprise, nouvelle partie, import et secours', async 
     await expect(message).toContainText(part);
     await expect(body).toHaveAttribute('data-speaking', await message.innerText());
     // SpeechSynthesisUtterance.rate est exposé en simple précision.
-    expect(Math.fround(Number(await body.getAttribute('data-rate')))).toBe(Math.fround(0.6));
+    expect(Math.fround(Number(await body.getAttribute('data-rate')))).toBe(Math.fround(1));
   }
   await page.locator('#talk').tap();
   await heard('hache');

@@ -106,7 +106,8 @@ export class HouseUI {
       b.title = a.category;
       b.classList.toggle('placed', !!p.at);
       b.append(image(picture(p.id)), a.name + (p.copy && p.copy > 1 ? ' ' + p.copy : ''));
-      b.onclick = () => this.select(p);
+      b.onclick = () => this.select(!p.at && a.placement === 'surface'
+        ? snap(p, { x: 240, y: 208 }, this.house.pieces) : p);
       return b;
     }));
     this.select();
@@ -168,7 +169,7 @@ export class HouseUI {
       const placed = this.house.pieces.some(piece => pieceKey(piece) === pieceKey(p) && piece.at);
       button('store-piece').hidden = !placed;
       element('selected').replaceChildren(image(picture(p.id)), asset.name);
-      this.hint.textContent = asset.placement === 'surface' ? 'Touche une table ou une commode.' :
+      this.hint.textContent = asset.placement === 'surface' ? 'Touche le sol ou un meuble libre.' :
         asset.placement === 'wall' ? 'Touche le mur.' : 'Touche le sol pour le placer.';
       if (this.valid) this.hint.textContent = 'Déplace ou valide ton choix.';
       else if (p.at && asset.placement !== 'surface') this.hint.textContent = 'Pas ici ! Essaie ailleurs.';

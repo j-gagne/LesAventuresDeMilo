@@ -1,3 +1,4 @@
+import { Narration, type Line } from './narration';
 import {
   availableAnswers, createAnswerBank, placementTexts, placeOccurrence, removeOccurrence,
   type AnswerOccurrence, type OccurrencePlacements,
@@ -56,7 +57,7 @@ export class ChallengePanel {
   private drag: Drag | undefined;
   private done = false;
   private timer = 0;
-  private speech: SpeechSynthesisUtterance | undefined;
+  private readonly audio = new Narration();
   private onReturn: (() => void) | undefined;
 
   constructor(private readonly pause: (open: boolean) => void) {
@@ -141,7 +142,7 @@ export class ChallengePanel {
     root.hidden = title.hidden = replay.hidden = false;
     const closed = new Promise<void>(resolve => { this.onReturn = resolve; });
     this.dialog.showModal();
-    this.math = new MathPanel(root, title, replay, exercise, text => this.listen(text), correct => {
+    this.math = new MathPanel(root, title, replay, exercise, text => this.play([{ text }]), correct => {
       const activity: Practice = { type: 'math', contentId: exercise.id, skill: exercise.type };
       if (!correct) {
         if (paid) {
@@ -199,7 +200,7 @@ export class ChallengePanel {
     this.dialog.querySelector('section')!.hidden = mode === 'read';
     if (mode === 'read') {
       this.puzzle = undefined;
-      this.reading = new ReadingPanel(root, this.source.open().reading(), text => this.listen(text),
+      this.reading = new ReadingPanel(root, this.source.open().reading(), (text, learning = true) => this.play([{ text, learning }]),
         p => this.record(p, 'guided'), () => this.dialog.close());
       return;
     }
@@ -284,7 +285,7 @@ export class ChallengePanel {
           }
         }
       }
-      this.listen();
+      this.listen(this.message.textContent);
       return;
     }
     this.placed = result.placements;
@@ -302,8 +303,7 @@ export class ChallengePanel {
       this.record(activity, this.errors ? 'assisted' : 'independent');
       this.answers.replaceChildren();
       this.listen();
-      this.timer = window.setTimeout(() => this.dialog.close(), education.voiceTimeout);
-    }
+    } else this.play([{ text: this.message.textContent }]);
   }
 
   private destination(e: PointerEvent) {
@@ -318,36 +318,29 @@ export class ChallengePanel {
     if (drag?.button.hasPointerCapture(drag.pointer)) drag.button.releasePointerCapture(drag.pointer);
   }
 
-  private stopAudio() {
-    if (!this.speech) return;
-    this.speech = undefined;
-    window.speechSynthesis?.cancel();
+  private stopAudio() { this.audio.stop(); }
+
+  private listen(prompt = this.mode === 'spell' ? 'Épelle le mot suivant.' : 'Complète le mot suivant.') {
+    if (!this.puzzle) return;
+    if (this.done) {
+      prompt = this.message.textContent;
+      clearTimeout(this.timer);
+      this.timer = window.setTimeout(() => this.dialog.close(), education.voiceTimeout);
+    }
+    this.play([{ text: prompt }, { text: this.puzzle.spoken, learning: true }]);
   }
 
-  private listen(text = this.puzzle?.spoken) {
-    this.stopAudio();
-    if (!text) return;
-    const fallback = () => {
+  private play(lines: Line[]) {
+    if (!lines[0]?.text) { this.stopAudio(); return; }
+    this.audio.play(lines, () => {
+      if (this.done && !this.math) {
+        clearTimeout(this.timer);
+        this.timer = window.setTimeout(() => this.dialog.close(), education.returnDelay);
+      }
+    }, () => {
       const status = this.dialog.querySelector<HTMLElement>('.math-feedback, .read-status') ?? this.message;
       if (!this.done) status.textContent = 'Son indisponible. Touche Réécouter.';
-    };
-    try {
-      const synth = window.speechSynthesis;
-      const voice = new SpeechSynthesisUtterance(text);
-      voice.lang = education.language;
-      voice.rate = education.rate;
-      const voices = synth.getVoices();
-      voice.voice = voices.find(v => v.lang.toLowerCase() === education.language.toLowerCase()) ?? voices.find(v => v.lang.startsWith('fr')) ?? null;
-      voice.onend = () => {
-        if (this.done && !this.math && this.speech === voice) {
-          clearTimeout(this.timer);
-          this.timer = window.setTimeout(() => this.dialog.close(), education.returnDelay);
-        }
-      };
-      voice.onerror = () => { if (this.speech === voice) fallback(); };
-      this.speech = voice;
-      synth.speak(voice);
-    } catch { fallback(); }
+    });
   }
 
   private finish() {

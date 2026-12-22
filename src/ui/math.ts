@@ -221,6 +221,7 @@ export class MathPanel {
       this.replay.disabled = true;
       this.root.classList.add('solved');
       this.feedback.textContent = education.praise[Math.floor(Math.random() * education.praise.length)]!;
+      this.say(this.feedback.textContent);
       if (q.type === 'ORDER_NUMBERS') {
         const more = element('button', 'math-next', 'Continuer');
         more.onclick = () => this.root.closest('dialog')!.close();

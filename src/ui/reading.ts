@@ -85,7 +85,7 @@ export class ReadingPanel {
   private hints = 0;
 
   constructor(private readonly root: HTMLElement, private readonly session: Reading,
-    private readonly speak: (text: string) => void, private readonly record: (p: Practice) => void,
+    private readonly speak: (text: string, learning?: boolean) => void, private readonly record: (p: Practice) => void,
     exit: () => void) {
     this.state = createReadingState(session.pages);
     if (!session.pages.length) { root.textContent = 'Pas de lecture pour le moment.'; return; }
@@ -109,7 +109,7 @@ export class ReadingPanel {
       target.scrollIntoView({ block: 'nearest' });
       const first = this.hints++ === 0;
       this.status.textContent = first ? 'Glisse le bouton doré vers la droite.' : 'Écoute, puis dis-le en glissant.';
-      speak(first ? this.status.textContent : target.dataset.sound!);
+      speak(first ? this.status.textContent : target.dataset.sound!, !first);
     };
     controls.append(this.previous, replay, this.dots, help, this.next);
     root.replaceChildren(this.status, this.area, controls);
