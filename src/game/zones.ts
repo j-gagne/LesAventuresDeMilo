@@ -1,3 +1,5 @@
+import { sanctuaryWorld, sanctuaryPlaces, sanctuaryResources, sanctuaryObjects } from '../content/maps/sanctuary';
+import { drawSanctuary } from './rendering/sanctuaryView';
 import { ruinWorld, ruinObjects, ruinResources, ruinPlaces, arches } from '../content/maps/ruins';
 import { drawRuins } from './rendering/ruinsView';
 import { meadowObjects, meadowWorld, meadowResources, meadowPlaces } from '../content/maps/meadow';
@@ -59,6 +61,7 @@ export const village: Zone = {
     { label: 'Berges de la rivière', target: bankWorld.id },
     { label: 'Prairie sauvage', target: meadowWorld.id },
     { label: 'Ruines oubliées', target: ruinWorld.id },
+    { label: 'Sanctuaire secret', target: sanctuaryWorld.id },
   ],
   debugExit: { label: 'Tester le sous-bois', target: clearingWorld.id },
 };
@@ -135,7 +138,24 @@ const ruins: Zone = {
   ],
   debugExit: { label:'Retour au village', target:villageWorld.id },
 };
-export const region = new Map([village, clearing, forest, banks, meadow, ruins].map(zone => [zone.world.id, zone]));
+const sanctuary: Zone = {
+  world:sanctuaryWorld, people:[], drops:[], resources:sanctuaryResources,
+  destinations:sanctuaryPlaces, draw:drawSanctuary,
+  images:[
+    ...forest.images.filter(([key]) => !key.startsWith('forest.') || key==='forest.arch' ||
+      sanctuaryObjects.some(o=>o.key===key)),
+    ['sanctuary.back','assets/sanctuary/01-racines-arriere.png'],
+    ['sanctuary.tree','assets/sanctuary/02-tronc-canopee.png'],
+    ['sanctuary.front','assets/sanctuary/03-racines-avant.png'],
+  ],
+  sheets:[
+    ...ruins.sheets!.filter(s => ['forest.waterfall','ruins.crystals','ruins.light'].includes(s.key)),
+    {key:'sanctuary.flora', path:'assets/sanctuary/26.png', cell:128},
+    {key:'sanctuary.stones', path:'assets/sanctuary/27.png', cell:256},
+  ],
+  debugExit:{label:'Retour au village',target:villageWorld.id},
+};
+export const region = new Map([village, clearing, forest, banks, meadow, ruins, sanctuary].map(zone => [zone.world.id, zone]));
 
 export function initialZone(map: string | null): Zone {
   if (map === movementTestWorld.id) return { world: movementTestWorld, people: [], drops: [], images: [] };
@@ -173,6 +193,7 @@ export function releaseZone(scene: Phaser.Scene, from: Zone, to: Zone) {
     }
     keys.push(key);
   }
+  if (from === sanctuary) keys.push('sanctuary.tiles','sanctuary.halo','sanctuary.seal');
   if (from === ruins) keys.push('ruins.tiles','ruins.seal');
   if (from === meadow) keys.push('meadow.tiles','meadow.green-apples');
   if (from === banks) keys.push('banks.tiles');
