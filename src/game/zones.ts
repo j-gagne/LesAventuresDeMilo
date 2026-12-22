@@ -6,7 +6,7 @@ import { clearingWorld, undergrowth } from '../content/maps/clearing';
 import { erablesWorld } from '../content/maps/erables';
 import { chestImage, extensionImages, villageWorld } from '../content/maps/erables-village';
 import { movementTestWorld } from '../content/maps/movement-test';
-import type { World } from '../domain/geometry';
+import type { Point, World } from '../domain/geometry';
 import type { Pickup } from '../domain/inventory';
 import type { ResidentDefinition } from '../domain/resident';
 import type { ZonePosition } from '../domain/zonePosition';
@@ -14,7 +14,9 @@ import { assetUrl } from '../platform/assetUrl';
 import { drawClearing } from './rendering/clearingView';
 import { drawErables, erablesImages } from './rendering/erablesView';
 import { houseImages } from './rendering/houseView';
-import { drawVillage } from './rendering/villageView';
+import { forestAnchors, forestFrame, forestResources, forestWorld, forestObjects, landmarks } from '../content/maps/forest';
+import type { Resource } from '../content/harvest';
+import { drawScenery, drawGround, drawVillage } from './rendering/villageView';
 import { pickupIcon } from './systems/pickups';
 import { loadResidents } from './systems/residents';
 
@@ -25,7 +27,10 @@ export interface Zone {
   people: ResidentDefinition[];
   drops: Pickup[];
   images: ImageAsset[];
-  sheets?: readonly { key: string; path: string; cell: number }[];
+  sheets?: readonly { key: string; path: string; cell: number; height?: number }[];
+  resources?: Resource[];
+  destinations?: Record<string, Point>;
+  extraExit?: { label: string; target: string };
   debugExit?: { label: string; target: string };
 }
 export interface Arrival {
@@ -43,6 +48,7 @@ for (const id of new Set(erablesPickups.map(pickupIcon))) villageImages.push(['p
 
 export const village: Zone = {
   world: villageWorld, draw: drawVillage, people: erablesResidents, drops: erablesPickups, images: villageImages,
+  extraExit: { label: 'Forêt des Érables', target: forestWorld.id },
   debugExit: { label: 'Tester le sous-bois', target: clearingWorld.id },
 };
 const clearing: Zone = {
@@ -50,7 +56,25 @@ const clearing: Zone = {
   images: landscape.filter(([key]) => shared.has(key)), sheets: [undergrowth],
   debugExit: { label: 'Retour au village', target: villageWorld.id },
 };
-export const region = new Map([village, clearing].map(zone => [zone.world.id, zone]));
+const forest: Zone = {
+  destinations: Object.fromEntries(Object.entries(landmarks).map(([label, [x, y]]) =>
+    [label, { x: x * 32, y: y * 32 }])),
+  world: forestWorld, people: [], drops: [], resources: forestResources,
+  draw: scene => {
+    drawGround(scene, 'forest.tiles', forestWorld.width / 32, forestWorld.height / 32, forestFrame);
+    drawScenery(scene, forestObjects);
+  },
+  images: [
+    ...landscape.filter(([key]) => shared.has(key) || key.startsWith('ext.water') ||
+      key === 'ext.bridge.wood' || key === 'maple.autumn'),
+    ...resources.assets.filter(a => /^(maple|rocks)\./.test(a.id))
+      .map(a => [a.id, 'assets/outils/resources/' + a.path] as const),
+    ...Object.keys(forestAnchors).map(name => ['forest.' + name, 'assets/forest/' + name + '.png'] as const),
+  ],
+  sheets: [undergrowth, { key: 'forest.waterfall', path: 'assets/forest/waterfall.png', cell: 192, height: 128 }],
+  debugExit: { label: 'Retour au village', target: villageWorld.id },
+};
+export const region = new Map([village, clearing, forest].map(zone => [zone.world.id, zone]));
 
 export function initialZone(map: string | null): Zone {
   if (map === movementTestWorld.id) return { world: movementTestWorld, people: [], drops: [], images: [] };
@@ -63,8 +87,8 @@ export function initialZone(map: string | null): Zone {
 export function loadZone(scene: Phaser.Scene, zone: Zone): Promise<void> {
   const url = (path: string) => assetUrl(path, import.meta.env.BASE_URL);
   for (const [key, file] of zone.images) if (!scene.textures.exists(key)) scene.load.image(key, url(file));
-  for (const { key, path, cell } of zone.sheets ?? []) {
-    if (!scene.textures.exists(key)) scene.load.spritesheet(key, url(path), { frameWidth: cell, frameHeight: cell });
+  for (const { key, path, cell, height } of zone.sheets ?? []) {
+    if (!scene.textures.exists(key)) scene.load.spritesheet(key, url(path), { frameWidth: cell, frameHeight: height ?? cell });
   }
   if (zone.people.length) loadResidents(scene, zone.people);
   return new Promise((resolve, reject) => {
@@ -88,6 +112,7 @@ export function releaseZone(scene: Phaser.Scene, from: Zone, to: Zone) {
     }
     keys.push(key);
   }
+  if (from === forest) keys.push('forest.tiles');
   if (from === village) keys.push('village.tiles', 'present.vert', 'present.violet',
     ...scene.textures.getTextureKeys().filter(key => key.startsWith('house.')));
   for (const key of new Set(keys)) if (!keep.has(key) && scene.textures.exists(key)) scene.textures.remove(key);

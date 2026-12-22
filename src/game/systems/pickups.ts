@@ -1,3 +1,4 @@
+import type { Resource } from '../../content/harvest';
 import type { Adventure } from '../../ui/adventure';
 import { spawn, type Action } from '../../domain/adventure';
 import { educationGlow } from '../rendering/educationGlow';
@@ -75,7 +76,7 @@ export class Pickups {
   constructor(scene: Phaser.Scene, private readonly world: World, pickups: Pickup[],
     private readonly repository: SaveRepository, player: PlayerView, movement: Movement, motion: () => Movement,
     private readonly syncHome: (s: Save) => void, pause: (open: boolean) => void, private readonly adventure: Adventure,
-    private readonly resume: (position: Position) => void) {
+    private readonly resume: (position: Position) => void, resources?: Resource[]) {
     this.hud.id = 'powers';
     document.body.append(this.hud);
     this.bag = new Bag(pause, () => player.canEat && !document.body.classList.contains('decorating'), async (id, expected) => {
@@ -108,10 +109,11 @@ export class Pickups {
       });
       return done;
     });
-    this.chests = new Chests(scene, world, erablesChests, repository, pause,
+    const chests = resources ? [] : erablesChests;
+    this.chests = new Chests(scene, world, chests, repository, pause,
       save => this.apply(save), message => this.notify(message, true), adventure);
     this.tools = new Tools(scene, world, repository, player, movement, () => this.chests.activeMs,
-      save => this.apply(save), (message, error) => this.notify(message, error), adventure);
+      save => this.apply(save), (message, error) => this.notify(message, error), adventure, resources);
     const options = { signal: this.abort.signal };
     const gather = () => { if (this.near) void this.take(this.near); };
     this.button.addEventListener('click', gather, options);
@@ -130,12 +132,12 @@ export class Pickups {
       this.stars.set(pickup, educationGlow(scene, pickup, 34));
       this.sprites.set(pickup, sprite);
     }
-    void this.restore();
+    void this.restore(chests);
   }
 
-  private async restore(): Promise<void> {
+  private async restore(chests: typeof erablesChests): Promise<void> {
     try {
-      const actions: Action[] = [...this.tools.resources(), ...erablesChests.map(chest => ({ chest })),
+      const actions: Action[] = [...this.tools.resources(), ...chests.map(chest => ({ chest })),
         ...Array.from(this.sprites.keys(), pickup => ({ pickup }))];
       const { game, position } = await startGame(current => spawn(current, actions));
       if (this.abort.signal.aborted) return;

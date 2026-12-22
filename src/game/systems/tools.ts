@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { items } from '../../content/catalog';
-import { harvestRules, resourceAt, toolIds, tools, type Tool } from '../../content/harvest';
-import { villageObjects } from '../../content/maps/erables-village';
+import { harvestRules, type Resource, toolIds, tools, type Tool } from '../../content/harvest';
+import { villageResources } from '../../domain/journey';
 import { settings } from '../../content/prototype-settings';
 import type { Adventure } from '../../ui/adventure';
 import { canTravel } from '../../domain/collisions';
@@ -29,11 +29,8 @@ export class Tools {
   constructor(scene: Phaser.Scene, private readonly world: World, private readonly repository: SaveRepository,
     private readonly player: PlayerView, private readonly movement: Movement, private readonly clock: () => number,
     private readonly apply: (save: Save) => void, private readonly notify: (message: string, error?: boolean) => void,
-    private readonly adventure: Adventure) {
-    this.views = villageObjects.flatMap(place => {
-      const resource = resourceAt(place);
-      return resource ? [new ResourceView(scene, resource)] : [];
-    }).sort((a, b) => b.data.y - a.data.y);
+    private readonly adventure: Adventure, resources: Resource[] = villageResources) {
+    this.views = resources.map(resource => new ResourceView(scene, resource)).sort((a, b) => b.data.y - a.data.y);
     const options = { signal: this.abort.signal };
     this.button.addEventListener('click', () => this.use(), options);
     this.button.addEventListener('pointerup', e => { if (e.pointerType === 'touch') this.use(); }, options);
