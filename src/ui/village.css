@@ -128,7 +128,7 @@ body:has(#diagnostics-toggle:not([hidden])) #village-hud { right: max(125px, env
 #village-panel .map-plane button, .map-milo, .pin-end {
   position: absolute; transform: translate(-50%,-50%); border-radius: 50%; min-height: 0; padding: 0; box-shadow: 0 2px 3px #361d0b88;
 }
-#village-panel .map-person, .map-milo { width: 36px; height: 36px; background: #fff0cd; border: 2px solid #734316; z-index: 1; }
+#village-panel .map-person, .map-face { width: 36px; height: 36px; background: #fff0cd; border: 2px solid #734316; z-index: 1; }
 .map-person img, .map-milo img { width: 100%; height: 100%; border-radius: 50%; }
 .map-person img + img, .map-person b, .map-site b {
   position: absolute; width: 22px; height: 22px; top: -12px; right: -8px; background: #be3615;
@@ -138,7 +138,10 @@ body:has(#diagnostics-toggle:not([hidden])) #village-hud { right: max(125px, env
 .map-site span { position: absolute; display: none; transform: translate(-50%,6px); background: #632e0c; padding: 2px 5px; border-radius: 6px; }
 .wide .map-site:hover span, .map-site.selected span { display: block; }
 #village-panel .map-plane button.selected { outline: 4px solid #63ffb4; z-index: 3; }
-.map-milo { pointer-events: none; border-color: #28ffb8; z-index: 2; transform: translate(-50%,0); }
+.map-milo { pointer-events: none; background: #28ffb8; border: 2px solid #193c28; z-index: 2; width: 10px; height: 10px; }
+.map-face { position: absolute; left: calc(3px + var(--offset)); top: 10px; border-radius: 50%; border-color: #28ffb8; }
+.map-milo.above .map-face { top: -56px; }
+.map-zooms.upper { bottom: auto; top: 9px; }
 .map-milo span { display: block; border-radius: 15px; color: #fffbbe; background: #67350d; text-align: center; font-weight: bold; font-size: 13px; }
 .pin-end { width: 16px; height: 16px; background: #ffb723; border: 2px solid #fff5bc; pointer-events: none; }
 .map-zooms { position: absolute; z-index: 3; bottom: 9px; left: 9px; display: flex; gap: 5px; }
@@ -186,4 +189,10 @@ body:has(#diagnostics-toggle:not([hidden])) #village-hud { right: max(125px, env
   .save-settings { padding-inline: 30px; gap: 8px; }
   .save-settings :is(td,th) { padding: 1px; }
 }
-#village-hud.bag-only > :not(#bag-open) { display: none; }
+#village-hud.exploring > :not(#bag-open,#map-button) { display: none; }
+#village-panel .map-plane .map-exit {
+  width: 27px; height: 27px; background: #126254; border: 2px solid #ffe79e; z-index: 2;
+}
+.map-exit::before { content: attr(data-arrow); font: bold 18px/1 system-ui; }
+.map-exit span { white-space: nowrap; }
+.map-side h2 { font-size: clamp(16px, 2.5vw, 22px); }

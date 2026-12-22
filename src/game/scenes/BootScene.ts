@@ -3,7 +3,7 @@ import { foodIds } from '../../content/food';
 import kit from '../../../art/incoming/outils/animations/manifest.json';
 import { toolIds } from '../../content/harvest';
 import { resumeZone } from '../../domain/zonePosition';
-import { readZone } from '../../services/saveRepository';
+import { localSave, readZone } from '../../services/saveRepository';
 import { loadZone, region, releaseZone, village, type Zone } from '../zones';
 import Phaser from 'phaser';
 import { assetUrl } from '../../platform/assetUrl';
@@ -47,8 +47,10 @@ export class BootScene extends Phaser.Scene {
   }
 
   private async startZone() {
-    const technical = this.initial === village && new URLSearchParams(location.search).get('debug') === '1';
-    const position = technical ? resumeZone(await readZone().catch(() => undefined), true) : undefined;
+    const debug = new URLSearchParams(location.search).get('debug') === '1';
+    const saved = this.initial === village ? await readZone().catch(() => undefined) : undefined;
+    const save = saved && !debug ? await localSave.load().catch(() => undefined) : undefined;
+    const position = saved ? resumeZone(saved, debug, save) : undefined;
     let zone = position ? region.get(position.zone)! : this.initial;
     if (!this.scene.isActive()) return;
     try {

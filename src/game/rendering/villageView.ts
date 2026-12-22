@@ -37,7 +37,7 @@ export function drawGround(scene: Phaser.Scene, key: string, width: number, heig
   const data = Array.from({ length: height }, (_, y) => Array.from({ length: width }, (_, x) => frameAt(x, y)));
   const map = scene.make.tilemap({ data, tileWidth: tileSize, tileHeight: tileSize });
   const tiles = map.addTilesetImage(key, key, tileSize, tileSize, 0, 0, 0)!;
-  map.createLayer(0, tiles, 0, 0)!.setDepth(-1);
+  map.createLayer(0, tiles, 0, 0)!.setDepth(-1).setName('local-ground').setData({key,frameAt});
 
 }
 

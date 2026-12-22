@@ -5,6 +5,7 @@ import type { Destination } from '../domain/destinations';
 import { action, art, el, pictureOf } from './villageArt';
 
 export interface MapData {
+  zoneName: string;
   width: number;
   height: number;
   player: Point;
@@ -23,7 +24,7 @@ export function showMap(root: HTMLElement, map: MapData, focus?: string) {
   const list = el('select');
   list.setAttribute('aria-label', 'Destination');
   list.append(new Option('Choisir un lieu', ''));
-  side.append(el('h2', 'Ma carte'), list, info);
+  side.append(el('h2', map.zoneName), list, info);
   const zooms = el('div', '', 'map-zooms');
   viewport.append(plane, zooms);
   root.replaceChildren(viewport, side);
@@ -38,7 +39,7 @@ export function showMap(root: HTMLElement, map: MapData, focus?: string) {
     plane.append(node);
   };
   let scale = 1, x = 0, y = 0;
-  const base = () => Math.min(viewport.clientWidth / map.width, viewport.clientHeight / map.height);
+  const base = () => Math.min((viewport.clientWidth-16) / map.width, (viewport.clientHeight-16) / map.height);
   const clamp = (offset: number, size: number, content: number) =>
     content < size ? (size - content) / 2 : Math.max(size - content, Math.min(0, offset));
   function position() {
@@ -47,6 +48,12 @@ export function showMap(root: HTMLElement, map: MapData, focus?: string) {
     y = clamp(y, viewport.clientHeight, h);
     Object.assign(plane.style, { width: w + 'px', height: h + 'px', transform: 'translate(' + x + 'px,' + y + 'px)' });
     plane.classList.toggle('wide', scale >= 1.6);
+    const px=x+w*map.player.x/map.width, py=y+h*map.player.y/map.height;
+    milo.classList.toggle('above',py>viewport.clientHeight-64);
+    milo.style.setProperty('--offset',px<24?'6px':px>viewport.clientWidth-24?'-40px':'-18px');
+    zooms.classList.toggle('upper',map.places.some(p=>p.direction &&
+      x+w*p.x/map.width<136 && y+h*p.y/map.height>viewport.clientHeight-76) ||
+      (px<136 && py>viewport.clientHeight-88));
   }
   function zoom(value: number, center = { x: viewport.clientWidth / 2, y: viewport.clientHeight / 2 }) {
     const next = Math.max(1, Math.min(5, value));
@@ -85,6 +92,10 @@ export function showMap(root: HTMLElement, map: MapData, focus?: string) {
     list.append(new Option(d.name + (d.gift ? ' 🎁' : d.note ? ' !' : ''), d.id));
     const b = action('', () => select(d), d.resident ? 'map-person' : 'map-site');
     b.dataset.pin = d.id;
+    if (d.direction) {
+      b.classList.add('map-exit');
+      b.dataset.arrow = {north:'↑',south:'↓',east:'→',west:'←'}[d.direction];
+    }
     b.setAttribute('aria-label', d.name);
     b.title = d.name;
     if (d.image) b.append(pictureOf(d.image));
@@ -94,7 +105,9 @@ export function showMap(root: HTMLElement, map: MapData, focus?: string) {
     pin(d, b);
   }
   const milo = el('div', '', 'map-milo');
-  milo.append(pictureOf(art('face'), 'Milo'), el('span', 'Milo'));
+  const portrait=el('div','','map-face');
+  portrait.append(pictureOf(art('face'), 'Milo'), el('span', 'Milo'));
+  milo.append(portrait);
   pin(map.player, milo);
   const choose = (id: string) => {
     const d = map.places.find(p => p.id === id);
