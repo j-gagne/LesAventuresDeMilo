@@ -186,3 +186,4 @@ body:has(#diagnostics-toggle:not([hidden])) #village-hud { right: max(125px, env
   .save-settings { padding-inline: 30px; gap: 8px; }
   .save-settings :is(td,th) { padding: 1px; }
 }
+#village-hud.bag-only > :not(#bag-open) { display: none; }

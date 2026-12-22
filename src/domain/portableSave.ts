@@ -1,3 +1,4 @@
+import { forestResources } from '../content/maps/forest';
 import { version } from '../../package.json';
 import { mathi } from '../content/commerce';
 import { education } from '../content/education';
@@ -76,9 +77,10 @@ function validatePractice(records: Statistics[]) {
   unique(records.map(practiceKey));
 }
 
+const allResources = [...villageResources, ...forestResources];
 const actions: Action[] = [
   ...erablesChests.map(chest => ({ chest })), ...erablesPickups.map(pickup => ({ pickup })),
-  ...villageResources.map(resource => ({ resource })), ...recipes.map(recipe => ({ recipe })),
+  ...allResources.map(resource => ({ resource })), ...recipes.map(recipe => ({ recipe })),
   ...erablesResidents.map(person => ({ resident: person.id })),
 ];
 const challenges = new Map(actions.filter(kindOf).map(a => [keyOf(a), a]));
@@ -90,6 +92,11 @@ function validateAdventure(s: Save) {
   if (a.last) identifier(a.last);
   for (const id of Object.keys(a.flags)) check(challenges.has(id));
   for (const [key, action] of challenges) {
+    // Les exports antérieurs à la première visite n'ont aucun tirage forestier.
+    if (key.startsWith('forest.') && !Object.hasOwn(a.flags, key)) {
+      check(!s.harvest?.[key] && !Object.keys(a.flags).some(id => id.startsWith('forest.')));
+      continue;
+    }
     if (!('recipe' in action || 'resident' in action)) check(Object.hasOwn(a.flags, key));
     if (education.frequency[kindOf(action)!] === 100) check(a.flags[key] !== false);
   }
@@ -124,7 +131,7 @@ function validateWorld(s: Save, pos: Position) {
   }
   for (const [id, p] of Object.entries(s.harvest ?? {})) {
     fields(p, 'revision hits due');
-    const r = villageResources.find(r => r.id === id);
+    const r = allResources.find(r => r.id === id);
     check(r && p.revision <= 1e9 && p.due <= s.activeMs + harvestRules[r.tool].delay);
     if (r.tool === 'watering-can') {
       check(!p.hits && !!p.due === (p.revision % 2 === (r.ripe ? 0 : 1)));

@@ -15,6 +15,11 @@ export function advanceGate(image: Phaser.GameObjects.Image, x: number, y: numbe
 }
 
 export function drawVillage(scene: Phaser.Scene): void {
+  drawGround(scene, 'village.tiles', columns, rows, villageFrame);
+  drawScenery(scene, villageObjects.filter(place => !resourceAt(place)));
+}
+
+export function drawGround(scene: Phaser.Scene, key: string, width: number, height: number, frameAt: typeof villageFrame) {
   // Un seul petit atlas pour la couche de sol. Phaser écarte les tuiles hors champ.
   const atlas = document.createElement('canvas');
   atlas.width = 7 * tileSize;
@@ -27,18 +32,20 @@ export function drawVillage(scene: Phaser.Scene): void {
     const frame = 21 + index;
     ctx.drawImage(source('ext.' + key), frame % 7 * tileSize, Math.floor(frame / 7) * tileSize);
   });
-  scene.textures.addCanvas('village.tiles', atlas)!.setFilter(Phaser.Textures.FilterMode.NEAREST);
-  const data = Array.from({ length: rows }, (_, y) => Array.from({ length: columns }, (_, x) => villageFrame(x, y)));
+  scene.textures.addCanvas(key, atlas)!.setFilter(Phaser.Textures.FilterMode.NEAREST);
+  const data = Array.from({ length: height }, (_, y) => Array.from({ length: width }, (_, x) => frameAt(x, y)));
   const map = scene.make.tilemap({ data, tileWidth: tileSize, tileHeight: tileSize });
-  const tiles = map.addTilesetImage('village.tiles', 'village.tiles', tileSize, tileSize, 0, 0, 0)!;
+  const tiles = map.addTilesetImage(key, key, tileSize, tileSize, 0, 0, 0)!;
   map.createLayer(0, tiles, 0, 0)!.setDepth(-1);
 
+}
+
+export function drawScenery(scene: Phaser.Scene, objects: readonly (typeof villageObjects[number] & { frame?: number })[]) {
   const scenery: Phaser.GameObjects.Image[] = [];
-  for (const place of villageObjects) {
-    if (resourceAt(place)) continue;
+  for (const place of objects) {
     const { key, x, y, anchorX, anchorY, depth } = place;
     const gate = key === 'ext.gate.closed';
-    const image = gate ? scene.add.image(x, y, 'garden.gate', 0) : scene.add.image(x, y, key);
+    const image = gate ? scene.add.image(x, y, 'garden.gate', 0) : scene.add.image(x, y, key, place.frame);
     scenery.push(image);
     if (gate) image.setName('garden-gate');
     image.texture.setFilter(Phaser.Textures.FilterMode.NEAREST);

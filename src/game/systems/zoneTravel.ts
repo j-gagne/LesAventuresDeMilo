@@ -1,3 +1,4 @@
+import type { Point } from '../../domain/geometry';
 import Phaser from 'phaser';
 import type { Movement } from '../../domain/movement';
 import { resumeZone, type ZonePosition } from '../../domain/zonePosition';
@@ -11,6 +12,8 @@ const fadeMs = 170;
 export class ZoneTravel {
   private readonly abort = new AbortController();
   private readonly button = document.querySelector<HTMLButtonElement>('#zone-switch')!;
+  private readonly destinations = document.createElement('select');
+  private readonly extra = document.createElement('button');
   private readonly curtain = document.querySelector<HTMLDialogElement>('#zone-transition')!;
   private readonly feedback = document.querySelector<HTMLElement>('#destination-feedback')!;
   private saved: ZonePosition;
@@ -19,12 +22,31 @@ export class ZoneTravel {
 
   constructor(private readonly scene: Phaser.Scene, private readonly arrival: Arrival,
     private readonly movement: Movement, private readonly controls: Controls,
-    private readonly canLeave: () => boolean, private readonly flush: () => Promise<unknown>) {
+    private readonly canLeave: () => boolean, private readonly flush: () => Promise<unknown>, walk: (point: Point) => void) {
     this.saved = arrival.position ?? resumeZone(undefined, true);
     const options = { signal: this.abort.signal };
     this.button.hidden = false;
     this.button.textContent = arrival.zone.debugExit!.label;
-    this.button.addEventListener('click', () => void this.switchZone(), options);
+    this.button.addEventListener('click', () => void this.switchZone(arrival.zone.debugExit!.target), options);
+    const exit = arrival.zone.extraExit;
+    if (exit) {
+      this.extra.textContent = exit.label;
+      this.extra.addEventListener('click', () => void this.switchZone(exit.target), options);
+      this.button.after(this.extra);
+    }
+    const places = arrival.zone.destinations;
+    if (places) {
+      const select = this.destinations;
+      select.setAttribute('aria-label', 'Sentiers de la forêt');
+      select.add(new Option('Marcher vers…', ''));
+      for (const label of Object.keys(places)) select.add(new Option(label, label));
+      select.addEventListener('change', () => {
+        const point = places[select.value];
+        select.selectedIndex = 0;
+        if (point && this.canLeave() && !this.controls.suspended) walk(point);
+      }, options);
+      this.button.after(select);
+    }
     this.curtain.addEventListener('cancel', event => event.preventDefault(), options);
     window.addEventListener('pagehide', () => this.checkpoint(), options);
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.checkpoint(); }, options);
@@ -59,10 +81,10 @@ export class ZoneTravel {
     });
   }
 
-  private async switchZone() {
+  private async switchZone(target: string) {
     if (this.controls.suspended || !this.canLeave() || document.querySelector('dialog[open]')) return;
     const from = this.arrival.zone;
-    const zone = region.get(from.debugExit!.target)!;
+    const zone = region.get(target)!;
     const started = performance.now();
     this.curtain.showModal();
     this.controls.setTransition(true);
@@ -94,6 +116,8 @@ export class ZoneTravel {
 
   destroy() {
     this.abort.abort();
+    this.extra.remove();
+    this.destinations.remove();
     this.button.hidden = true;
   }
 }

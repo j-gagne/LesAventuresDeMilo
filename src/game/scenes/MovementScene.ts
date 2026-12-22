@@ -1,5 +1,5 @@
 import { VillageUI } from '../../ui/village';
-import { character } from '../../ui/villageArt';
+import { art, character } from '../../ui/villageArt';
 import { itinerary, places, type Destination } from '../../domain/destinations';
 import { villageMap } from '../rendering/mapView';
 import { Adventure } from '../../ui/adventure';
@@ -109,7 +109,7 @@ export class MovementScene extends Phaser.Scene {
       this.residents = new Residents(this, world, people, open => this.controls.setDialogue(open),
         id => this.pickups!.gift(id), adventure, save => this.pickups?.apply(save), id => village?.gift(id));
     }
-    if (drops.length) {
+    if (drops.length || zone.resources) {
       this.pickups = new Pickups(this, world, drops, localSave, this.player, this.movement, () => this.motion, save => {
         this.home?.sync(save);
         this.residents?.sync(save);
@@ -123,11 +123,17 @@ export class MovementScene extends Phaser.Scene {
         this.movement.stop();
         if (position.inside) this.home!.enter(position.inside);
         this.motion.facing = position.facing;
-      });
+      }, zone.resources);
     }
-    const crafting = this.pickups && new Crafting(localSave, save => this.pickups?.apply(save), adventure);
-    const shop = this.pickups && new Shop(localSave, save => this.pickups?.apply(save));
-    if (this.pickups) {
+    const hud = document.querySelector<HTMLElement>('#village-hud')!;
+    if (zone.resources) {
+      hud.classList.add('bag-only');
+      hud.querySelector<HTMLImageElement>('#bag-open img')!.src = art('sac');
+      hud.hidden = false;
+    }
+    const crafting = village && new Crafting(localSave, save => this.pickups?.apply(save), adventure);
+    const shop = village && new Shop(localSave, save => this.pickups?.apply(save));
+    if (village) {
       this.home = new Home(this, this.movement, this.player, this.diagnostics.enabled,
         () => { if (!this.controls.suspended) this.navigate(cottage); },
         open => this.controls.setDialogue(open), save => this.pickups?.apply(save));
@@ -135,13 +141,20 @@ export class MovementScene extends Phaser.Scene {
     if (this.diagnostics.enabled && zone.debugExit) {
       this.zoneTravel = new ZoneTravel(this, arrival, this.movement, this.controls,
         () => !this.home?.inside && !this.player.usingTool && !this.player.eating && (this.pickups?.canLeave ?? true),
-        async () => this.pickups?.captureTime());
+        async () => this.pickups?.captureTime(), point => {
+          this.controls.reset();
+          const route = this.navigation.findPath(this.movement.position, point, 0);
+          this.mapRoute = route;
+          this.movement.follow(route);
+        });
     }
     const cleanup = (): void => {
       this.events.off(Phaser.Scenes.Events.SHUTDOWN, cleanup);
       this.events.off(Phaser.Scenes.Events.DESTROY, cleanup);
       this.zoneTravel?.destroy();
       delete this.zoneTravel;
+      hud.classList.remove('bag-only');
+      hud.hidden = true;
       village?.destroy();
       adventure.destroy();
       crafting?.destroy();
